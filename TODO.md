@@ -34,6 +34,5 @@
 
 ## Follow-up
 
-- [ ] Replace the placeholder vanilla lamp artwork with purpose-built floodlight graphics.
 - [ ] Tune light intensity and power consumption from in-game results.
 - [ ] Review Pyanodon recipe balance after testing.
