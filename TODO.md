@@ -9,7 +9,7 @@
 - [x] Verify held-item and cursor-ghost guards.
 - [x] Verify ordinary entities are unaffected.
 - [x] Verify no tick polling is registered.
-- [x] Confirm all nine diagnostic light prototypes load with their intended settings.
+- [x] Confirm all ten diagnostic light prototypes load with their intended settings.
 
 ## Directional-light investigation
 
@@ -19,11 +19,13 @@
 - [x] Test picture scale 4 with light size fixed at 2; the cone remains directional and is visibly larger and wider.
 - [x] Test picture scale 6 with light size fixed at 2; a clean test shows a broad, long directional beam.
 - [x] Test picture scale 8 with light size fixed at 2; the cone remains directional and illuminates a substantially broader area.
-- [ ] Test picture scale 10 with light size fixed at 2.
+- [x] Test picture scale 10 with light size fixed at 2; the cone remains directional and is extremely broad.
 - [ ] Compare the remaining light sizes 8, 16, and 32 with picture scale fixed at 2 if needed after the sprite-scale experiment.
 - [ ] Measure the useful beam length and width in the graphical game.
-- [ ] Establish how to position the light source so the beam starts at the floodlight rather than being displaced.
-- [ ] Select a beam geometry suitable for the intended tier coverage without producing diffuse illumination.
+- [ ] Compare the vanilla character light source offset against a zero offset, keeping size 2 and picture scale 10 fixed.
+- [ ] Establish the production source offset so the beam begins at the floodlight rather than being displaced.
+- [ ] Select cone picture scales and light radii suitable for each tier after source placement and ribbon-world coverage are measured.
+- [ ] Update production prototypes so the cone picture scale is independently configurable per tier; do not reuse the lamp-body picture scale.
 - [ ] Remove the diagnostic prototypes and test-only runtime code before release.
 
 ## Remaining in-game validation

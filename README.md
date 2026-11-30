@@ -45,7 +45,7 @@ In a base-game installation, tiers without a matching distribution technology fa
 GitHub Actions runs Factorio 2.1.25 headless and checks:
 
 - All 16 production lamp prototypes are generated with the expected cardinal orientation, configured radius, and source offset.
-- All nine diagnostic light prototypes load with their intended size and sprite scale.
+- All ten diagnostic light prototypes load with their intended size, sprite scale, and source offset.
 - The linked Rotate handler cycles through all four directions.
 - A held item or cursor ghost prevents rotation.
 - Ordinary entities are unaffected.
@@ -55,7 +55,7 @@ These tests validate prototype loading and runtime Lua behaviour. Headless Facto
 
 ## Directional-light investigation
 
-The investigation branch temporarily includes nine hidden diagnostic lamps. All use the vanilla character's oriented flashlight light, without its separate ambient light. They use an independent power source and render regardless of daylight.
+The investigation branch temporarily includes ten hidden diagnostic lamps. All use the vanilla character's oriented flashlight light, without its separate ambient light. They use an independent power source and render regardless of daylight.
 
 The first screenshot test confirmed that `pylights-test-cone` produces a clearly visible north-facing cone when used by a lamp.
 
@@ -72,6 +72,7 @@ The diagnostic variants isolate two properties:
 | `pylights-test-scale-6` | 2 | 6 | Sprite dimensions |
 | `pylights-test-scale-8` | 2 | 8 | Sprite dimensions |
 | `pylights-test-scale-10` | 2 | 10 | Sprite dimensions |
+| `pylights-test-shift-zero` | 2 | 10 | Source offset (zero) |
 
 Every variant keeps the vanilla light's shift, orientation, intensity, and colour. Only the listed light size or picture scale changes.
 
@@ -80,19 +81,21 @@ Every variant keeps the vanilla light's shift, orientation, intensity, and colou
 - The vanilla baseline (`size = 2`, `picture.scale = 2`) renders as a visible directional cone.
 - The `size = 75` variant (`picture.scale = 2`) was observed in-game as broad, diffuse ambient illumination rather than a useful extended cone.
 
-The scale-4, scale-6, and scale-8 variants have all been visually confirmed to retain a directional cone. Scale 8 produces a very broad illuminated area while remaining directional. The screenshots use different camera framing, so exact beam dimensions cannot yet be compared quantitatively. The next experiment is to keep `size = 2` and increase only the light picture scale to 10.
+The scale-4, scale-6, scale-8, and scale-10 variants have all been visually confirmed to retain a directional cone with `size = 2`. Scale 10 produces an extremely broad beam while retaining a defined forward cone. The screenshots use different camera framing, so exact beam dimensions cannot yet be compared quantitatively.
+
+The Factorio API defines `LightDefinition.size` as the light radius in tiles. The oriented-light `picture` is a required sprite. The current production prototype fixes the cone sprite scale at 2 for every tier; the tier field named `picture_scale` changes the lamp body's on/off graphics, not the cone. Therefore, the scale experiments have not yet changed production floodlights. The next experiment isolates source position by comparing the vanilla character light's inherited `shift` with a zero shift, keeping `size = 2` and cone picture scale 10 unchanged.
 
 To test a variant in a running game, open the console and run the command below. Change the final entity name to select another variant. The command removes all diagnostic lamps on the current surface before creating one replacement:
 
 ```lua
-/c local p=game.player; local s=p.surface; for _,e in pairs(s.find_entities_filtered{name={"pylights-test-cone","pylights-test-size-8","pylights-test-size-16","pylights-test-size-32","pylights-test-size-75","pylights-test-scale-4","pylights-test-scale-6","pylights-test-scale-8","pylights-test-scale-10"}}) do e.destroy() end; s.create_entity{name="pylights-test-scale-10",position={p.position.x,p.position.y-3},force=p.force}
+/c local p=game.player; local s=p.surface; for _,e in pairs(s.find_entities_filtered{name={"pylights-test-cone","pylights-test-size-8","pylights-test-size-16","pylights-test-size-32","pylights-test-size-75","pylights-test-scale-4","pylights-test-scale-6","pylights-test-scale-8","pylights-test-scale-10"}}) do e.destroy() end; s.create_entity{name="pylights-test-shift-zero",position={p.position.x,p.position.y-3},force=p.force}
 ```
 
 These prototypes are temporary investigation tooling and must be removed before a release.
 
 ## Current status
 
-The vanilla oriented cone has been visually confirmed in Factorio 2.1.25. Increasing light size to 75 produces diffuse illumination rather than the required focused beam. Increasing the picture scale to 4 and 6 preserves the directional cone. The clean scale-6 test shows a broad, long beam. Scale 8 produces a substantially broader illuminated area while retaining a directional cone. The screenshots use different camera framing, so exact beam dimensions cannot yet be compared quantitatively. The player's own flashlight is a separate visible light source. Precise beam dimensions and ribbon-world coverage have not yet been measured. Scale 10 is the next controlled test. No production light geometry, tier balance, or power settings have been changed.
+The vanilla oriented cone has been visually confirmed in Factorio 2.1.25. Increasing light size to 75 produces diffuse illumination rather than the required focused beam. Picture scales 4, 6, 8, and 10 all preserve a directional cone at `size = 2`; scale 10 gives an extremely broad beam. The screenshots use different camera framing, so exact beam dimensions and ribbon-world coverage have not yet been measured. The player's own flashlight is a separate visible light source. Production still uses cone picture scale 2 for all tiers: the existing tier `picture_scale` field scales the lamp body graphics, not the oriented cone. No production light geometry, tier balance, or power settings have been changed. The next test isolates the light source offset.
 
 ## Performance
 

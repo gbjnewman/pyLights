@@ -28,7 +28,8 @@ local diagnostic_lights = {
   {name = "pylights-test-scale-4", size = 2, picture_scale = 4},
   {name = "pylights-test-scale-6", size = 2, picture_scale = 6},
   {name = "pylights-test-scale-8", size = 2, picture_scale = 8},
-  {name = "pylights-test-scale-10", size = 2, picture_scale = 10}
+  {name = "pylights-test-scale-10", size = 2, picture_scale = 10},
+  {name = "pylights-test-shift-zero", size = 2, picture_scale = 10, shift = {0, 0}}
 }
 
 local prototypes = {}
@@ -41,6 +42,10 @@ for _, diagnostic in ipairs(diagnostic_lights) do
   light.minimum_darkness = 0
   light.size = diagnostic.size
   light.picture.scale = diagnostic.picture_scale
+
+  if diagnostic.shift then
+    light.shift = diagnostic.shift
+  end
 
   local lamp = table.deepcopy(data.raw.lamp["small-lamp"])
   lamp.name = diagnostic.name

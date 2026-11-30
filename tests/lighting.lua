@@ -9,7 +9,8 @@ local diagnostic_lamps = {
   "pylights-test-scale-4",
   "pylights-test-scale-6",
   "pylights-test-scale-8",
-  "pylights-test-scale-10"
+  "pylights-test-scale-10",
+  "pylights-test-shift-zero"
 }
 
 local function invoke_rotation(player, handler)
@@ -59,6 +60,17 @@ function tests.run(player)
     assert(lamp.valid and lamp.name == name)
     lamp.destroy()
   end
+
+  -- The zero-shift diagnostic keeps the tested beam geometry but moves only
+  -- the light origin to the lamp entity's centre.
+  local zero_shift_light = assert(
+    prototypes.entity["pylights-test-shift-zero"].light,
+    "The zero-shift diagnostic has no light definition"
+  )
+  assert(zero_shift_light.size == 2)
+  assert(zero_shift_light.picture.scale == 10)
+  assert(zero_shift_light.shift.x == 0 and zero_shift_light.shift.y == 0,
+    "The zero-shift diagnostic does not originate at the entity centre")
 
   -- Exercise the actual registered handler rather than a copied test version.
   local handler = assert(script.get_event_handler("pylights-rotate-floodlight"),
