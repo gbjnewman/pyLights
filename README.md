@@ -13,7 +13,7 @@ Directional electric floodlights for Factorio 2.1, with four sizes intended for 
 
 ## Icons and entity graphics
 
-Each tier has a distinct 128x128 transparent PNG icon under `graphics/icons/`. The icons are assigned to the inventory item, recipe, and all four internal directional lamp variants. The artwork makes the tier progression visible in the inventory and crafting interfaces: one lamp, two lamps, three lamps, and a nine-panel array.
+Each tier has a distinct 64x64 transparent PNG icon under `graphics/icons/`. The icons are assigned to the inventory item, recipe, and all four internal directional lamp variants. The artwork makes the tier progression visible in the inventory and crafting interfaces: one lamp, two lamps, three lamps, and a nine-panel array.
 
 These are UI icons. The placed floodlights still use the vanilla small-lamp body and light overlays; the directional beam itself is unchanged. Purpose-built in-world sprites are separate follow-up work because the four cardinal variants need matching directional artwork.
 
