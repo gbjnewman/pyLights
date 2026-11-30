@@ -4,16 +4,18 @@ Directional electric floodlights for Factorio 2.1, with four sizes intended for 
 
 ## Tiers
 
-| Tier | Footprint | Nominal radius | Power while on |
+| Tier | Footprint | Target radius | Power while on |
 | --- | ---: | ---: | ---: |
 | Small | 1x1 | 16 tiles | 5 kW |
 | Medium | 2x2 | 32 tiles | 20 kW |
 | Large | 3x3 | 48 tiles | 45 kW |
 | Huge | 4x4 | 75 tiles | 110 kW |
 
-The radius values are design targets, not in-game measurements. Factorio lighting fades towards the edge, so useful coverage will be shorter than the nominal radius. There is a discrepancy between the Factorio 2.1 API documentation, which describes `LightDefinition.size` as a radius in tiles, and the Electric Pole Free Light 2.1 implementation, which uses an x5 conversion for requested tile distance. This mod currently follows the latter convention. In-game measurement is required before treating the tier ranges as final.
+The target radii are expressed directly in Factorio tiles. Factorio 2.1 documents `LightDefinition.size` as the light radius in tiles. The earlier prototype incorrectly multiplied these values by five; this caused excessively large, diffuse illumination. The current implementation uses the documented values directly.
 
-Two Huge floodlights placed at opposite edges of a 128-tile ribbon world have a nominal combined reach of 150 tiles, giving 22 tiles of nominal overlap. The overlap is intentional to compensate for light falloff.
+The oriented light source is shifted to the front edge of each building footprint so the beam starts at the floodlight rather than at the centre of its footprint. The light uses the vanilla `light-cone.png` sprite, the same directional-light asset used by vanilla vehicles and the character flashlight.
+
+Two Huge floodlights placed at opposite edges of a 128-tile ribbon world have a nominal combined reach of 150 tiles, giving 22 tiles of nominal overlap. The overlap is intentional to compensate for light falloff. Actual useful coverage still needs in-game measurement.
 
 ## Direction
 
@@ -40,18 +42,18 @@ In a base-game installation, tiers without a matching distribution technology fa
 
 ## Current status
 
-The prototypes and event-driven direction switching are implemented. The mod has not yet been validated in the Factorio runtime.
+The four tiers, native lamp prototypes, and event-driven direction switching are implemented. The corrected light geometry has not yet been validated in the Factorio runtime.
 
 ## Performance
 
-Each placed floodlight is one native lamp entity with one native oriented light. There is no persistent rendering object, no `on_tick` handler, and no background scan. The only Lua work occurs when a player presses the rotate shortcut while hovering over one of the floodlights.
+Each placed floodlight is one native lamp entity with one native oriented light. There is no persistent rendering object, no `on_tick` handler, and no background scan. The only Lua work occurs when a player presses the rotate control while hovering over one of the floodlights.
 
 ## Outstanding validation
 
 - Confirm the mod loads on Factorio 2.1, both with and without Pyanodons.
-- Confirm the Ctrl+Alt+R direction cycle.
+- Confirm the normal Rotate control cycles the beam clockwise.
 - Confirm that the beam faces the intended cardinal direction.
-- Measure actual light reach and cone width for every tier.
+- Measure actual light reach and cone width for every tier, especially Huge.
 - Confirm native daytime shutdown and zero daytime power draw.
 - Confirm the 1x1, 2x2, 3x3, and 4x4 placement footprints.
 - Test two Huge floodlights at opposite edges of a 128-tile ribbon world.
