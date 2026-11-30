@@ -207,6 +207,7 @@ for _, tier in ipairs(tiers) do
       },
       build_grid_size = build_grid_size,
       fast_replaceable_group = item_name,
+      placeable_by = {item = item_name, count = 1},
       energy_source = {
         type = "electric",
         usage_priority = "lamp"
