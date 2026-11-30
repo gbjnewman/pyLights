@@ -1,0 +1,11 @@
+{
+  "name": "pylights",
+  "version": "0.1.0",
+  "title": "pyLights",
+  "author": "gbjnewman",
+  "factorio_version": "2.1",
+  "dependencies": [
+    "base >= 2.1.0"
+  ],
+  "description": "Directional floodlights for Factorio 2.1."
+}
