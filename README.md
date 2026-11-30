@@ -4,18 +4,18 @@ Directional electric floodlights for Factorio 2.1, with four sizes intended for 
 
 ## Tiers
 
-| Tier | Footprint | Target radius | Power while on |
+| Tier | Footprint | Configured light radius | Power while on |
 | --- | ---: | ---: | ---: |
 | Small | 1x1 | 16 tiles | 5 kW |
 | Medium | 2x2 | 32 tiles | 20 kW |
 | Large | 3x3 | 48 tiles | 45 kW |
 | Huge | 4x4 | 75 tiles | 110 kW |
 
-The target radii are expressed directly in Factorio tiles. Factorio 2.1 documents `LightDefinition.size` as the light radius in tiles. The earlier prototype incorrectly multiplied these values by five; this caused excessively large, diffuse illumination. The current implementation uses the documented values directly.
+The configured values are passed to Factorio's `LightDefinition.size`, which controls the light radius in tiles. This is not a measurement of forward beam length or useful coverage. The oriented light's picture, source displacement, and the engine's light falloff also affect the rendered result.
 
-The oriented light source is shifted to the front edge of each building footprint so the beam starts at the floodlight rather than at the centre of its footprint. The light uses the vanilla `light-cone.png` sprite, the same directional-light asset used by vanilla vehicles and the character flashlight.
+The previous x5 size conversion has been removed. The current 16/32/48/75 values are provisional configuration values, not verified beam distances.
 
-Two Huge floodlights placed at opposite edges of a 128-tile ribbon world have a nominal combined reach of 150 tiles, giving 22 tiles of nominal overlap. The overlap is intentional to compensate for light falloff. Actual useful coverage still needs in-game measurement.
+The production lights use Factorio's vanilla `light-cone.png` asset. Using the same asset as vanilla characters and vehicles does not, by itself, establish that our lamp prototypes render the desired cone or reach.
 
 ## Direction
 
@@ -40,20 +40,37 @@ When the Pyanodon electric-energy-distribution technologies are present, the tie
 
 In a base-game installation, tiers without a matching distribution technology fall back to the latest available distribution technology. Large and Huge use Pyanodon materials when those items are present; otherwise they use base-game ingredients.
 
+## Automated validation
+
+GitHub Actions runs Factorio 2.1.25 headless and checks:
+
+- All 16 production lamp prototypes are generated with the expected cardinal orientation, configured radius, and source offset.
+- The linked Rotate handler cycles through all four directions.
+- A held item or cursor ghost prevents rotation.
+- Ordinary entities are unaffected.
+- The rotation system does not register tick polling.
+- The hidden vanilla-cone diagnostic prototype can be created by the engine.
+
+These tests validate prototype loading and runtime Lua behaviour. Headless Factorio does not render the light, so it cannot establish the visible cone shape, useful range, or beam width.
+
+## Directional-light investigation
+
+The investigation branch temporarily includes a hidden diagnostic lamp, `pylights-test-cone`. It copies the vanilla character's oriented flashlight light, without the character's separate ambient light, and uses an independent power source so it can be inspected in isolation.
+
+To place it in a running game, open the console and run:
+
+```lua
+/c local p = game.player; p.surface.create_entity{name = "pylights-test-cone", position = {p.position.x, p.position.y - 3}, force = p.force}
+```
+
+It points north, is always powered, and is configured to render regardless of daylight. This prototype is temporary investigation tooling and must be removed before a release.
+
 ## Current status
 
-The four tiers, native lamp prototypes, and event-driven direction switching are implemented. The corrected light geometry has not yet been validated in the Factorio runtime.
+Factorio 2.1.25 headless tests pass, including generated-prototype inspection and runtime rotation tests. The reported visual problem remains unresolved: the production beam has not yet been verified graphically, and its useful reach and width have not been measured.
+
+The next validation step is to inspect `pylights-test-cone` in the graphical game. If the vanilla cone renders, we can use it as a known baseline before designing the longer beams. If it does not, the problem is more fundamental than the production radius values.
 
 ## Performance
 
 Each placed floodlight is one native lamp entity with one native oriented light. There is no persistent rendering object, no `on_tick` handler, and no background scan. The only Lua work occurs when a player presses the rotate control while hovering over one of the floodlights.
-
-## Outstanding validation
-
-- Confirm the mod loads on Factorio 2.1, both with and without Pyanodons.
-- Confirm the normal Rotate control cycles the beam clockwise.
-- Confirm that the beam faces the intended cardinal direction.
-- Measure actual light reach and cone width for every tier, especially Huge.
-- Confirm native daytime shutdown and zero daytime power draw.
-- Confirm the 1x1, 2x2, 3x3, and 4x4 placement footprints.
-- Test two Huge floodlights at opposite edges of a 128-tile ribbon world.

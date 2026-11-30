@@ -95,3 +95,38 @@ local function rotate_floodlight(event)
 end
 
 script.on_event("pylights-rotate-floodlight", rotate_floodlight)
+
+-- The native Factorio scenario test is activated only when the CI workflow
+-- supplies --test-arg pylights. It is not part of normal gameplay.
+if script.test_arg == "pylights" then
+  -- Factorio requires modules to be loaded while control.lua is being parsed.
+  local lighting_tests = require("tests.lighting")
+  local test_started = false
+
+  local function run_tests()
+    if test_started then
+      return
+    end
+
+    local player = game.players[1]
+
+    if not player then
+      return
+    end
+
+    test_started = true
+
+    local success, message = pcall(function()
+      lighting_tests.run(player)
+    end)
+
+    if not success then
+      log(message)
+    end
+
+    script.finish_test(success)
+  end
+
+  script.on_init(run_tests)
+  script.on_event(defines.events.on_player_created, run_tests)
+end
