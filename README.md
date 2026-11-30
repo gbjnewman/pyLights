@@ -45,32 +45,52 @@ In a base-game installation, tiers without a matching distribution technology fa
 GitHub Actions runs Factorio 2.1.25 headless and checks:
 
 - All 16 production lamp prototypes are generated with the expected cardinal orientation, configured radius, and source offset.
+- All nine diagnostic light prototypes load with their intended size and sprite scale.
 - The linked Rotate handler cycles through all four directions.
 - A held item or cursor ghost prevents rotation.
 - Ordinary entities are unaffected.
 - The rotation system does not register tick polling.
-- The hidden vanilla-cone diagnostic prototype can be created by the engine.
 
 These tests validate prototype loading and runtime Lua behaviour. Headless Factorio does not render the light, so it cannot establish the visible cone shape, useful range, or beam width.
 
 ## Directional-light investigation
 
-The investigation branch temporarily includes a hidden diagnostic lamp, `pylights-test-cone`. It copies the vanilla character's oriented flashlight light, without the character's separate ambient light, and uses an independent power source so it can be inspected in isolation.
+The investigation branch temporarily includes nine hidden diagnostic lamps. All use the vanilla character's oriented flashlight light, without its separate ambient light. They use an independent power source and render regardless of daylight.
 
-To place it in a running game, open the console and run:
+The first screenshot test confirmed that `pylights-test-cone` produces a clearly visible north-facing cone when used by a lamp.
+
+The remaining variants isolate two properties:
+
+| Diagnostic entity | Light size | Picture scale | Variable being tested |
+| --- | ---: | ---: | --- |
+| `pylights-test-cone` | 2 | 2 | Vanilla baseline |
+| `pylights-test-size-8` | 8 | 2 | Light radius |
+| `pylights-test-size-16` | 16 | 2 | Light radius |
+| `pylights-test-size-32` | 32 | 2 | Light radius |
+| `pylights-test-size-75` | 75 | 2 | Light radius |
+| `pylights-test-scale-4` | 2 | 4 | Sprite dimensions |
+| `pylights-test-scale-6` | 2 | 6 | Sprite dimensions |
+| `pylights-test-scale-8` | 2 | 8 | Sprite dimensions |
+| `pylights-test-scale-10` | 2 | 10 | Sprite dimensions |
+
+Every variant keeps the vanilla light's shift, orientation, intensity, and colour. Only the listed size or picture scale changes.
+
+To test a variant in a running game, open the console and run the following command. Change the final entity name to select another variant:
 
 ```lua
-/c local p = game.player; p.surface.create_entity{name = "pylights-test-cone", position = {p.position.x, p.position.y - 3}, force = p.force}
+/c local p=game.player; local s=p.surface; for _,e in pairs(s.find_entities_filtered{position=p.position,radius=20,name={"pylights-test-cone","pylights-test-size-8","pylights-test-size-16","pylights-test-size-32","pylights-test-size-75","pylights-test-scale-4","pylights-test-scale-6","pylights-test-scale-8","pylights-test-scale-10"}}) do e.destroy() end; s.create_entity{name="pylights-test-scale-4",position={p.position.x,p.position.y-3},force=p.force}
 ```
 
-It points north, is always powered, and is configured to render regardless of daylight. This prototype is temporary investigation tooling and must be removed before a release.
+This removes the previous diagnostic lamps near the player before creating the selected one. Test the size variants first, then the scale variants. Do not compare several overlapping test lights at once.
+
+These prototypes are temporary investigation tooling and must be removed before a release.
 
 ## Current status
 
-Factorio 2.1.25 headless tests pass, including generated-prototype inspection and runtime rotation tests. The reported visual problem remains unresolved: the production beam has not yet been verified graphically, and its useful reach and width have not been measured.
+The vanilla oriented cone has been visually confirmed in Factorio 2.1.25. The next step is to establish which light radius preserves a focused beam and how much the picture can be scaled before its width becomes unsuitable.
 
-The next validation step is to inspect `pylights-test-cone` in the graphical game. If the vanilla cone renders, we can use it as a known baseline before designing the longer beams. If it does not, the problem is more fundamental than the production radius values.
+No production light geometry, tier balance, or power settings have been changed. The final beam length and width still require graphical measurement.
 
 ## Performance
 
-Each placed floodlight is one native lamp entity with one native oriented light. There is no persistent rendering object, no `on_tick` handler, and no background scan. The only Lua work occurs when a player presses the rotate control while hovering over one of the floodlights.
+Each placed production floodlight is one native lamp entity with one native oriented light. There is no persistent rendering object, no `on_tick` handler, and no background scan. The only Lua work occurs when a player presses the rotate control while hovering over one of the floodlights.

@@ -1,6 +1,6 @@
--- Temporary diagnostic prototype for the directional-light investigation.
--- It uses the vanilla character's oriented flashlight light without its
--- separate ambient light, so the cone can be inspected in isolation.
+-- Temporary diagnostic prototypes for the directional-light investigation.
+-- Each variant changes one LightDefinition property while keeping the vanilla
+-- character's oriented flashlight as the known-good baseline.
 
 local character = assert(data.raw.character and data.raw.character.character,
   "The vanilla character prototype is unavailable")
@@ -19,24 +19,46 @@ end
 
 assert(directional_light, "The vanilla character's directional light is unavailable")
 
--- Keep the vanilla cone geometry, but make the test lamp independent of
--- electrical supply and daylight so it can be inspected anywhere in a save.
-directional_light.minimum_darkness = 0
-
-local test_lamp = table.deepcopy(data.raw.lamp["small-lamp"])
-test_lamp.name = "pylights-test-cone"
-test_lamp.hidden = true
-test_lamp.hidden_in_factoriopedia = true
-test_lamp.minable = {
-  mining_time = 0.1,
-  result = "pylights-small"
+local diagnostic_lights = {
+  {name = "pylights-test-cone", size = 2, picture_scale = 2},
+  {name = "pylights-test-size-8", size = 8, picture_scale = 2},
+  {name = "pylights-test-size-16", size = 16, picture_scale = 2},
+  {name = "pylights-test-size-32", size = 32, picture_scale = 2},
+  {name = "pylights-test-size-75", size = 75, picture_scale = 2},
+  {name = "pylights-test-scale-4", size = 2, picture_scale = 4},
+  {name = "pylights-test-scale-6", size = 2, picture_scale = 6},
+  {name = "pylights-test-scale-8", size = 2, picture_scale = 8},
+  {name = "pylights-test-scale-10", size = 2, picture_scale = 10}
 }
-test_lamp.energy_source = {
-  type = "void"
-}
-test_lamp.energy_usage_per_tick = "1W"
-test_lamp.always_on = true
-test_lamp.light = directional_light
-test_lamp.light_when_colored = nil
 
-data:extend({test_lamp})
+local prototypes = {}
+
+for _, diagnostic in ipairs(diagnostic_lights) do
+  local light = table.deepcopy(directional_light)
+
+  -- Keep the vanilla light's orientation, offset, intensity and colour.
+  -- Only size or picture scale changes between diagnostic variants.
+  light.minimum_darkness = 0
+  light.size = diagnostic.size
+  light.picture.scale = diagnostic.picture_scale
+
+  local lamp = table.deepcopy(data.raw.lamp["small-lamp"])
+  lamp.name = diagnostic.name
+  lamp.hidden = true
+  lamp.hidden_in_factoriopedia = true
+  lamp.minable = {
+    mining_time = 0.1,
+    result = "pylights-small"
+  }
+  lamp.energy_source = {
+    type = "void"
+  }
+  lamp.energy_usage_per_tick = "1W"
+  lamp.always_on = true
+  lamp.light = light
+  lamp.light_when_colored = nil
+
+  table.insert(prototypes, lamp)
+end
+
+data:extend(prototypes)

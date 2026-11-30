@@ -9,16 +9,18 @@
 - [x] Verify held-item and cursor-ghost guards.
 - [x] Verify ordinary entities are unaffected.
 - [x] Verify no tick polling is registered.
+- [x] Confirm all nine diagnostic light prototypes load with their intended settings.
 
 ## Directional-light investigation
 
-- [ ] Pull the investigation branch and spawn the hidden `pylights-test-cone` prototype using the README command.
-- [ ] Confirm that the vanilla character cone renders visibly when used by a lamp.
-- [ ] Confirm that the cone points north.
-- [ ] Compare the baseline cone against the current production floodlights.
-- [ ] Measure useful beam length and width in the graphical game.
-- [ ] Establish how to extend the beam to the intended tier coverage without producing diffuse illumination.
-- [ ] Remove the diagnostic prototype and test-only runtime code before release.
+- [x] Confirm the vanilla character cone renders visibly when used by a lamp.
+- [x] Confirm the baseline cone points north.
+- [ ] Compare light sizes 2, 8, 16, 32, and 75 with sprite scale fixed at 2.
+- [ ] Compare picture scales 2, 4, 6, 8, and 10 with light size fixed at 2.
+- [ ] Measure the useful beam length and width in the graphical game.
+- [ ] Establish how to position the light source so the beam starts at the floodlight rather than being displaced.
+- [ ] Select a beam geometry suitable for the intended tier coverage without producing diffuse illumination.
+- [ ] Remove the diagnostic prototypes and test-only runtime code before release.
 
 ## Remaining in-game validation
 

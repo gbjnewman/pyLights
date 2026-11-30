@@ -1,5 +1,17 @@
 local tests = {}
 
+local diagnostic_lamps = {
+  "pylights-test-cone",
+  "pylights-test-size-8",
+  "pylights-test-size-16",
+  "pylights-test-size-32",
+  "pylights-test-size-75",
+  "pylights-test-scale-4",
+  "pylights-test-scale-6",
+  "pylights-test-scale-8",
+  "pylights-test-scale-10"
+}
+
 local function invoke_rotation(player, handler)
   handler({
     player_index = player.index,
@@ -22,24 +34,25 @@ local function create_entity(surface, name, position, force)
 end
 
 function tests.run(player)
-  assert(prototypes.entity["pylights-test-cone"],
-    "The hidden vanilla-cone test prototype is missing")
+  assert(player.controller_type == defines.controllers.god,
+    "The headless test player must use the god controller")
 
   local surface = player.surface
 
-  -- The headless scenario starts its test player as a spectator. Use the
-  -- god controller so the cursor and undo APIs match normal interactive use.
-  if player.controller_type ~= defines.controllers.god then
-    player.set_controller({type = defines.controllers.god})
+  -- Every diagnostic variant must be a valid engine prototype and entity.
+  for index, name in ipairs(diagnostic_lamps) do
+    assert(prototypes.entity[name], "Missing diagnostic prototype: " .. name)
+
+    local lamp = create_entity(
+      surface,
+      name,
+      {32 + index * 3, 32},
+      player.force
+    )
+
+    assert(lamp.valid and lamp.name == name)
+    lamp.destroy()
   end
-
-  assert(player.cursor_stack,
-    "The headless test player has no cursor stack in the god controller")
-
-  -- The hidden diagnostic lamp must be a real placeable lamp prototype.
-  local test_lamp = create_entity(surface, "pylights-test-cone", {32, 32}, player.force)
-  assert(test_lamp.valid and test_lamp.name == "pylights-test-cone")
-  test_lamp.destroy()
 
   -- Exercise the actual registered handler rather than a copied test version.
   local handler = assert(script.get_event_handler("pylights-rotate-floodlight"),

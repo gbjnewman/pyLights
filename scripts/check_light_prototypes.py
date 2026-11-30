@@ -19,6 +19,18 @@ DIRECTIONS = {
     "west": {"rotation": 0.75, "offset": (-1.0, 0.0)},
 }
 
+DIAGNOSTIC_LIGHTS = {
+    "pylights-test-cone": {"size": 2, "picture_scale": 2},
+    "pylights-test-size-8": {"size": 8, "picture_scale": 2},
+    "pylights-test-size-16": {"size": 16, "picture_scale": 2},
+    "pylights-test-size-32": {"size": 32, "picture_scale": 2},
+    "pylights-test-size-75": {"size": 75, "picture_scale": 2},
+    "pylights-test-scale-4": {"size": 2, "picture_scale": 4},
+    "pylights-test-scale-6": {"size": 2, "picture_scale": 6},
+    "pylights-test-scale-8": {"size": 2, "picture_scale": 8},
+    "pylights-test-scale-10": {"size": 2, "picture_scale": 10},
+}
+
 
 def vector(value):
     if isinstance(value, list):
@@ -35,12 +47,11 @@ def close(actual, expected):
     return abs(float(actual) - float(expected)) < 1e-6
 
 
-def check_light_picture(picture):
+def check_light_picture(picture, expected_scale):
     assert picture["filename"] == "__core__/graphics/light-cone.png"
-    assert close(picture["scale"], 2.0)
+    assert close(picture["scale"], expected_scale)
 
-    # Factorio's data dump preserves width/height for some sprites and
-    # canonicalizes square sprites copied from vanilla to a single size field.
+    # Factorio's data dump canonicalizes some square sprites to one size field.
     if "size" in picture:
         assert close(picture["size"], 200)
     else:
@@ -72,7 +83,7 @@ def check():
             light = lamp["light"]
 
             assert light["type"] == "oriented", entity_name
-            check_light_picture(light["picture"])
+            check_light_picture(light["picture"], 2)
             assert close(light.get("rotation_shift", 0), direction_spec["rotation"])
             assert close(light["size"], spec["radius"])
             assert close(light["intensity"], 1.0)
@@ -92,19 +103,21 @@ def check():
 
             checked += 1
 
-    # This prototype copies the vanilla character's oriented flashlight light
-    # without the character's separate ambient light, isolating the cone.
-    debug = lamps["pylights-test-cone"]
-    light = debug["light"]
+    # Check the diagnostic prototypes against their controlled test matrix.
+    for name, spec in DIAGNOSTIC_LIGHTS.items():
+        assert name in lamps, f"Missing diagnostic lamp: {name}"
 
-    assert light["type"] == "oriented"
-    check_light_picture(light["picture"])
-    assert vector(light["shift"]) == (0.0, -13.0)
-    assert close(light["size"], 2.0)
-    assert close(light["intensity"], 0.6)
-    assert close(light.get("minimum_darkness", 0.0), 0.0)
-    assert debug["energy_source"]["type"] == "void"
-    assert debug["always_on"] is True
+        lamp = lamps[name]
+        light = lamp["light"]
+
+        assert light["type"] == "oriented", name
+        check_light_picture(light["picture"], spec["picture_scale"])
+        assert vector(light["shift"]) == (0.0, -13.0)
+        assert close(light["size"], spec["size"])
+        assert close(light["intensity"], 0.6)
+        assert close(light.get("minimum_darkness", 0.0), 0.0)
+        assert lamp["energy_source"]["type"] == "void"
+        assert lamp["always_on"] is True
 
     custom_input = data["custom-input"]["pylights-rotate-floodlight"]
     assert custom_input["linked_game_control"] == "rotate"
@@ -117,7 +130,7 @@ def check():
     assert "script.on_nth_tick" not in control
 
     print(f"PASS: {checked} directional floodlight prototypes.")
-    print("PASS: isolated vanilla character cone baseline.")
+    print(f"PASS: {len(DIAGNOSTIC_LIGHTS)} controlled diagnostic light variants.")
     print("PASS: linked Rotate control and event-driven handler.")
     print("PASS: no tick polling is registered.")
 
