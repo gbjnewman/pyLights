@@ -8,10 +8,12 @@ Date: 2026-11-30
     - Add four fixed beam directions per tier.
     - Link the normal Rotate control to event-driven floodlight direction switching.
     - Add Pyanodon electric-energy-distribution technology integration.
+    - Add tier-specific 128x128 floodlight icons for inventory, recipes, and entity information.
     - Keep rotation event-driven with no per-tick polling or entity scans.
 
   Info:
     - Light range and balance values require in-game validation.
+    - Placed floodlights still use vanilla lamp body artwork; dedicated in-world sprites remain future work.
     - Building graphics are temporary vanilla lamp placeholders.
 
   Fixes:
