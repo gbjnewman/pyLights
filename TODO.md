@@ -10,8 +10,9 @@
 - [ ] Confirm the lamp switches off during daylight.
 - [ ] Confirm daylight shutdown stops electricity consumption.
 - [ ] Confirm power loss extinguishes the floodlight.
-- [ ] Check the actual range and cone width of each tier.
-- [ ] Test two Huge floodlights facing each other across the 128-tile ribbon.
+- [ ] Check actual radius and cone width for Small, Medium, Large, and Huge.
+- [ ] Check whether the corrected 75-tile Huge beam provides useful coverage across half the ribbon.
+- [ ] Test two Huge floodlights at opposite edges of the 128-tile ribbon, facing each other.
 - [ ] Confirm the 1x1, 2x2, 3x3, and 4x4 placement footprints.
 - [ ] Confirm rotated variants can be revived and built from blueprints using the tier item.
 
