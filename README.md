@@ -16,11 +16,11 @@ This keeps the Lua runtime cost independent of the number of floodlights placed.
 
 - Four-way directional light, rotated with the normal rotate key.
 - Large white light cone.
-- Electric power consumption.
+- Electric power consumption (20 kW continuously while connected).
 - Unlocked with electric energy distribution 1.
 - Factorio 2.1.
 
-The first pass reuses a vanilla lamp sprite as placeholder artwork. Graphics, light range, intensity, power draw, and technology placement will be tuned after an in-game test.
+The first pass reuses a vanilla lamp sprite as placeholder artwork. Graphics, light range, intensity, power draw, and technology placement will be tuned after an in-game test. The light is configured to render only above a minimum darkness threshold, but the electric interface currently draws power continuously.
 
 ## Compatibility
 
