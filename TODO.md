@@ -3,14 +3,19 @@
 ## First in-game test
 
 - [ ] Confirm the mod loads on Factorio 2.1.
-- [ ] Confirm the floodlight rotates with the normal rotate key.
-- [ ] Confirm the light cone follows the selected direction.
-- [ ] Check the actual illuminated range and adjust the 24-tile setting.
-- [ ] Confirm the light turns off when the electric network cannot supply it.
-- [ ] Check whether the 20 kW continuous draw is appropriate.
+- [ ] Confirm the mod loads with the current Pyanodon mod set.
+- [ ] Confirm all four recipes unlock at the intended technology.
+- [ ] Confirm Shift+R rotates a selected floodlight clockwise.
+- [ ] Confirm the beam faces north, east, south, and west as expected.
+- [ ] Confirm the lamp switches off during daylight.
+- [ ] Confirm daylight shutdown stops electricity consumption.
+- [ ] Confirm power loss extinguishes the floodlight.
+- [ ] Check the actual range and cone width of each tier.
+- [ ] Test two Huge floodlights facing each other across the 128-tile ribbon.
+- [ ] Confirm the 1x1, 2x2, 3x3, and 4x4 placement footprints.
 
 ## Follow-up
 
-- [ ] Replace the placeholder vanilla lamp artwork with a purpose-built floodlight.
-- [ ] Test compatibility with the current Pyanodon mod set in a disposable test world.
-- [ ] Review technology placement and recipe ingredients against Pyanodon progression.
+- [ ] Replace the placeholder vanilla lamp artwork with purpose-built floodlight graphics.
+- [ ] Tune light intensity and power consumption from in-game results.
+- [ ] Review Pyanodon recipe balance after testing.
