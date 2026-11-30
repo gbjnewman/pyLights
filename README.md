@@ -88,7 +88,7 @@ The Factorio API defines `LightDefinition.size` as the light radius in tiles. Th
 To test a variant in a running game, open the console and run the command below. Change the final entity name to select another variant. The command removes all diagnostic lamps on the current surface before creating one replacement:
 
 ```lua
-/c local p=game.player; local s=p.surface; for _,e in pairs(s.find_entities_filtered{name={"pylights-test-cone","pylights-test-size-8","pylights-test-size-16","pylights-test-size-32","pylights-test-size-75","pylights-test-scale-4","pylights-test-scale-6","pylights-test-scale-8","pylights-test-scale-10"}}) do e.destroy() end; s.create_entity{name="pylights-test-shift-zero",position={p.position.x,p.position.y-3},force=p.force}
+/c local p=game.player; local s=p.surface; for _,e in pairs(s.find_entities_filtered{name={"pylights-test-cone","pylights-test-size-8","pylights-test-size-16","pylights-test-size-32","pylights-test-size-75","pylights-test-scale-4","pylights-test-scale-6","pylights-test-scale-8","pylights-test-scale-10","pylights-test-shift-zero"}}) do e.destroy() end; s.create_entity{name="pylights-test-shift-zero",position={p.position.x,p.position.y-3},force=p.force}
 ```
 
 These prototypes are temporary investigation tooling and must be removed before a release.

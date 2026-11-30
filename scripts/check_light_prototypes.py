@@ -29,6 +29,11 @@ DIAGNOSTIC_LIGHTS = {
     "pylights-test-scale-6": {"size": 2, "picture_scale": 6},
     "pylights-test-scale-8": {"size": 2, "picture_scale": 8},
     "pylights-test-scale-10": {"size": 2, "picture_scale": 10},
+    "pylights-test-shift-zero": {
+        "size": 2,
+        "picture_scale": 10,
+        "shift": (0.0, 0.0),
+    },
 }
 
 
@@ -112,7 +117,8 @@ def check():
 
         assert light["type"] == "oriented", name
         check_light_picture(light["picture"], spec["picture_scale"])
-        assert vector(light["shift"]) == (0.0, -13.0)
+        expected_shift = spec.get("shift", (0.0, -13.0))
+        assert vector(light["shift"]) == expected_shift
         assert close(light["size"], spec["size"])
         assert close(light["intensity"], 0.6)
         assert close(light.get("minimum_darkness", 0.0), 0.0)
