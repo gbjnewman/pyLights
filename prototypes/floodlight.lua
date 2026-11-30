@@ -1,110 +1,257 @@
-local floodlight_name = "pylights-floodlight"
 local floodlight_icon = "__base__/graphics/icons/small-lamp.png"
 
-local floodlight_picture = {
-  layers = {
-    {
-      filename = "__base__/graphics/entity/small-lamp/lamp.png",
-      priority = "high",
-      width = 83,
-      height = 70,
-      shift = util.by_pixel(0.25, 3),
-      scale = 0.75
-    },
-    {
-      filename = "__base__/graphics/entity/small-lamp/lamp-shadow.png",
-      priority = "high",
-      width = 76,
-      height = 47,
-      shift = util.by_pixel(4, 4.75),
-      draw_as_shadow = true,
-      scale = 0.75
-    }
-  }
+local light_cone = {
+  filename = "__core__/graphics/light-cone.png",
+  priority = "extra-high",
+  flags = {"light"},
+  width = 200,
+  height = 200,
+  scale = 2
 }
 
-data:extend({
+local directions = {
+  {name = "north", rotation_shift = 0},
+  {name = "east", rotation_shift = 0.25},
+  {name = "south", rotation_shift = 0.5},
+  {name = "west", rotation_shift = 0.75}
+}
+
+local pyanodons_materials_available =
+  data.raw.item["stainless-steel"] ~= nil
+  and data.raw.item["nexelit-plate"] ~= nil
+  and data.raw.item["refined-concrete"] ~= nil
+  and data.raw.item["advanced-circuit"] ~= nil
+
+local tiers = {
   {
-    type = "electric-energy-interface",
-    name = floodlight_name,
-    icon = floodlight_icon,
-    icon_size = 64,
-    flags = {"placeable-player", "player-creation"},
-    minable = {
-      mining_time = 0.2,
-      result = floodlight_name
-    },
-    max_health = 150,
-    collision_box = {{-0.4, -0.4}, {0.4, 0.4}},
-    selection_box = {{-0.5, -0.5}, {0.5, 0.5}},
-    fast_replaceable_group = floodlight_name,
-    energy_source = {
-      type = "electric",
-      buffer_capacity = "20kJ",
-      usage_priority = "secondary-input",
-      drain = "0W"
-    },
-    energy_usage = "20kW",
-    energy_production = "0W",
-    gui_mode = "none",
-    pictures = {
-      north = table.deepcopy(floodlight_picture),
-      east = table.deepcopy(floodlight_picture),
-      south = table.deepcopy(floodlight_picture),
-      west = table.deepcopy(floodlight_picture)
-    },
-    light = {
-      type = "oriented",
-      minimum_darkness = 0.1,
-      picture = {
-        filename = "__core__/graphics/light-cone.png",
-        priority = "extra-high",
-        flags = {"light"},
-        width = 200,
-        height = 200,
-        scale = 2
-      },
-      shift = {0, -1.2},
-      size = 24,
-      intensity = 0.8,
-      color = {r = 1, g = 0.97, b = 0.9}
-    }
-  },
-  {
-    type = "item",
-    name = floodlight_name,
-    icon = floodlight_icon,
-    icon_size = 64,
-    subgroup = "circuit-network",
-    order = "a[light]-b[pylights-floodlight]",
-    place_result = floodlight_name,
-    stack_size = 20
-  },
-  {
-    type = "recipe",
-    name = floodlight_name,
-    enabled = false,
-    energy_required = 5,
+    name = "small",
+    order = "a",
+    footprint = 1,
+    radius = 16,
+    light_size = 80,
+    power = "5kW",
+    intensity = 0.8,
+    health = 100,
+    picture_scale = 0.5,
+    recipe_time = 5,
+    stack_size = 50,
+    technology = "electric-energy-distribution-1",
+    fallback_technology = "lamp",
     ingredients = {
       {type = "item", name = "steel-plate", amount = 8},
       {type = "item", name = "iron-gear-wheel", amount = 5},
       {type = "item", name = "electronic-circuit", amount = 5},
       {type = "item", name = "copper-cable", amount = 10}
-    },
-    results = {
-      {type = "item", name = floodlight_name, amount = 1}
+    }
+  },
+  {
+    name = "medium",
+    order = "b",
+    footprint = 2,
+    radius = 32,
+    light_size = 160,
+    power = "20kW",
+    intensity = 0.8,
+    health = 150,
+    picture_scale = 0.75,
+    recipe_time = 10,
+    stack_size = 20,
+    technology = "electric-energy-distribution-2",
+    fallback_technology = "electric-energy-distribution-1",
+    ingredients = {
+      {type = "item", name = "steel-plate", amount = 16},
+      {type = "item", name = "iron-gear-wheel", amount = 10},
+      {type = "item", name = "electronic-circuit", amount = 10},
+      {type = "item", name = "copper-cable", amount = 20}
+    }
+  },
+  {
+    name = "large",
+    order = "c",
+    footprint = 3,
+    radius = 48,
+    light_size = 240,
+    power = "45kW",
+    intensity = 0.8,
+    health = 200,
+    picture_scale = 1,
+    recipe_time = 15,
+    stack_size = 10,
+    technology = "electric-energy-distribution-3",
+    fallback_technology = "electric-energy-distribution-2",
+    ingredients = pyanodons_materials_available and {
+      {type = "item", name = "refined-concrete", amount = 10},
+      {type = "item", name = "stainless-steel", amount = 8},
+      {type = "item", name = "nexelit-plate", amount = 5},
+      {type = "item", name = "advanced-circuit", amount = 5}
+    } or {
+      {type = "item", name = "steel-plate", amount = 32},
+      {type = "item", name = "iron-gear-wheel", amount = 20},
+      {type = "item", name = "advanced-circuit", amount = 10},
+      {type = "item", name = "copper-cable", amount = 40}
+    }
+  },
+  {
+    name = "huge",
+    order = "d",
+    footprint = 4,
+    radius = 75,
+    light_size = 375,
+    power = "110kW",
+    intensity = 0.8,
+    health = 300,
+    picture_scale = 1.25,
+    recipe_time = 20,
+    stack_size = 5,
+    technology = "electric-energy-distribution-4",
+    fallback_technology = "electric-energy-distribution-2",
+    ingredients = pyanodons_materials_available and {
+      {type = "item", name = "refined-concrete", amount = 20},
+      {type = "item", name = "stainless-steel", amount = 20},
+      {type = "item", name = "nexelit-plate", amount = 15},
+      {type = "item", name = "advanced-circuit", amount = 10}
+    } or {
+      {type = "item", name = "steel-plate", amount = 64},
+      {type = "item", name = "iron-gear-wheel", amount = 40},
+      {type = "item", name = "processing-unit", amount = 20},
+      {type = "item", name = "copper-cable", amount = 80}
     }
   }
-})
+}
 
-local power_distribution_technology = data.raw.technology["electric-energy-distribution-1"]
-
-if power_distribution_technology then
-  power_distribution_technology.effects = power_distribution_technology.effects or {}
-  table.insert(power_distribution_technology.effects, {
-    type = "unlock-recipe",
-    recipe = floodlight_name
-  })
-else
-  data.raw.recipe[floodlight_name].enabled = true
+local function make_picture_off(scale)
+  return {
+    layers = {
+      {
+        filename = "__base__/graphics/entity/small-lamp/lamp.png",
+        priority = "high",
+        width = 83,
+        height = 70,
+        shift = util.by_pixel(0.25, 3),
+        scale = scale
+      },
+      {
+        filename = "__base__/graphics/entity/small-lamp/lamp-shadow.png",
+        priority = "high",
+        width = 76,
+        height = 47,
+        shift = util.by_pixel(4, 4.75),
+        draw_as_shadow = true,
+        scale = scale
+      }
+    }
+  }
 end
+
+local function make_picture_on(scale)
+  return {
+    filename = "__base__/graphics/entity/small-lamp/lamp-light.png",
+    priority = "high",
+    width = 90,
+    height = 78,
+    shift = util.by_pixel(0, -7),
+    scale = scale
+  }
+end
+
+local function unlock_recipe(recipe, technology_name, fallback_technology_name)
+  local technology = data.raw.technology[technology_name]
+
+  if not technology then
+    technology = data.raw.technology[fallback_technology_name]
+  end
+
+  if technology then
+    technology.effects = technology.effects or {}
+    table.insert(technology.effects, {
+      type = "unlock-recipe",
+      recipe = recipe.name
+    })
+  else
+    recipe.enabled = true
+  end
+end
+
+local prototypes = {}
+
+for _, tier in ipairs(tiers) do
+  local item_name = "pylights-" .. tier.name
+  local collision_half_size = (tier.footprint / 2) - 0.1
+  local selection_half_size = tier.footprint / 2
+  local build_grid_size = tier.footprint % 2 == 0 and 2 or 1
+
+  local picture_off = make_picture_off(tier.picture_scale)
+  local picture_on = make_picture_on(tier.picture_scale)
+
+  for _, direction in ipairs(directions) do
+    local entity_name = item_name .. "-" .. direction.name
+
+    table.insert(prototypes, {
+      type = "lamp",
+      name = entity_name,
+      icon = floodlight_icon,
+      icon_size = 64,
+      flags = {"placeable-player", "player-creation"},
+      minable = {
+        mining_time = 0.2,
+        result = item_name
+      },
+      max_health = tier.health,
+      collision_box = {
+        {-collision_half_size, -collision_half_size},
+        {collision_half_size, collision_half_size}
+      },
+      selection_box = {
+        {-selection_half_size, -selection_half_size},
+        {selection_half_size, selection_half_size}
+      },
+      build_grid_size = build_grid_size,
+      fast_replaceable_group = item_name,
+      energy_source = {
+        type = "electric",
+        usage_priority = "lamp"
+      },
+      energy_usage_per_tick = tier.power,
+      darkness_for_all_lamps_on = 0.5,
+      darkness_for_all_lamps_off = 0.3,
+      always_on = false,
+      picture_off = table.deepcopy(picture_off),
+      picture_on = table.deepcopy(picture_on),
+      light = {
+        type = "oriented",
+        picture = table.deepcopy(light_cone),
+        rotation_shift = direction.rotation_shift,
+        size = tier.light_size,
+        intensity = tier.intensity,
+        color = {r = 1, g = 0.97, b = 0.9}
+      }
+    })
+  end
+
+  table.insert(prototypes, {
+    type = "item",
+    name = item_name,
+    icon = floodlight_icon,
+    icon_size = 64,
+    subgroup = "circuit-network",
+    order = "a[light]-b[pylights]-" .. tier.order,
+    place_result = item_name .. "-north",
+    stack_size = tier.stack_size
+  })
+
+  local recipe = {
+    type = "recipe",
+    name = item_name,
+    enabled = false,
+    energy_required = tier.recipe_time,
+    ingredients = tier.ingredients,
+    results = {
+      {type = "item", name = item_name, amount = 1}
+    }
+  }
+
+  unlock_recipe(recipe, tier.technology, tier.fallback_technology)
+  table.insert(prototypes, recipe)
+end
+
+data:extend(prototypes)
