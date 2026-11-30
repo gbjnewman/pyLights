@@ -92,7 +92,7 @@ These prototypes are temporary investigation tooling and must be removed before 
 
 ## Current status
 
-The vanilla oriented cone has been visually confirmed in Factorio 2.1.25. Increasing light size to 75 produces diffuse illumination rather than the required focused beam. Sprite-scale experiments are now the next step. No production light geometry, tier balance, or power settings have been changed.
+The vanilla oriented cone has been visually confirmed in Factorio 2.1.25. Increasing light size to 75 produces diffuse illumination rather than the required focused beam. Increasing the picture scale to 4 preserves the directional cone while making it visibly larger and wider. The scale-4 screenshot also contains other light sources, so precise beam dimensions have not yet been measured. Scale 6 is the next controlled test. No production light geometry, tier balance, or power settings have been changed.
 
 ## Performance
 
