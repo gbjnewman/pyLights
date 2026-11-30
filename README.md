@@ -80,19 +80,19 @@ Every variant keeps the vanilla light's shift, orientation, intensity, and colou
 - The vanilla baseline (`size = 2`, `picture.scale = 2`) renders as a visible directional cone.
 - The `size = 75` variant (`picture.scale = 2`) was observed in-game as broad, diffuse ambient illumination rather than a useful extended cone.
 
-The other radius values have not yet been visually assessed. The next experiment is to keep `size = 2` and increase only the light picture scale, beginning with `pylights-test-scale-4`.
+The scale-4 and scale-6 variants have both been visually confirmed to retain a directional cone. The clean scale-6 test shows a broad, long beam. The next experiment is to keep `size = 2` and increase only the light picture scale to 8.
 
-To test a variant in a running game, open the console and run the command below. Change the final entity name to select another variant. The command removes nearby diagnostic lamps before creating one replacement:
+To test a variant in a running game, open the console and run the command below. Change the final entity name to select another variant. The command removes all diagnostic lamps on the current surface before creating one replacement:
 
 ```lua
-/c local p=game.player; local s=p.surface; for _,e in pairs(s.find_entities_filtered{position=p.position,radius=20,name={"pylights-test-cone","pylights-test-size-8","pylights-test-size-16","pylights-test-size-32","pylights-test-size-75","pylights-test-scale-4","pylights-test-scale-6","pylights-test-scale-8","pylights-test-scale-10"}}) do e.destroy() end; s.create_entity{name="pylights-test-scale-4",position={p.position.x,p.position.y-3},force=p.force}
+/c local p=game.player; local s=p.surface; for _,e in pairs(s.find_entities_filtered{name={"pylights-test-cone","pylights-test-size-8","pylights-test-size-16","pylights-test-size-32","pylights-test-size-75","pylights-test-scale-4","pylights-test-scale-6","pylights-test-scale-8","pylights-test-scale-10"}}) do e.destroy() end; s.create_entity{name="pylights-test-scale-8",position={p.position.x,p.position.y-3},force=p.force}
 ```
 
 These prototypes are temporary investigation tooling and must be removed before a release.
 
 ## Current status
 
-The vanilla oriented cone has been visually confirmed in Factorio 2.1.25. Increasing light size to 75 produces diffuse illumination rather than the required focused beam. Increasing the picture scale to 4 preserves the directional cone while making it visibly larger and wider. The scale-4 screenshot also contains other light sources, so precise beam dimensions have not yet been measured. Scale 6 is the next controlled test. No production light geometry, tier balance, or power settings have been changed.
+The vanilla oriented cone has been visually confirmed in Factorio 2.1.25. Increasing light size to 75 produces diffuse illumination rather than the required focused beam. Increasing the picture scale to 4 and 6 preserves the directional cone. The clean scale-6 test shows a broad, long beam; the player's own flashlight is a separate visible light source. Precise beam dimensions and ribbon-world coverage have not yet been measured. Scale 8 is the next controlled test. No production light geometry, tier balance, or power settings have been changed.
 
 ## Performance
 
