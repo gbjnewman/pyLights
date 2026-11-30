@@ -29,7 +29,7 @@
 
 ## Graphics
 
-- [x] Add tier-specific 128x128 icons for inventory items, recipes, and directional lamp prototypes.
+- [x] Add tier-specific 64x64 icons for inventory items, recipes, and directional lamp prototypes.
 - [ ] Replace the vanilla lamp body and light overlays with purpose-built in-world floodlight sprites, including consistent cardinal directions.
 
 ## Follow-up
