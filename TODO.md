@@ -5,7 +5,7 @@
 - [ ] Confirm the mod loads on Factorio 2.1.
 - [ ] Confirm the mod loads with the current Pyanodon mod set.
 - [ ] Confirm all four recipes unlock at the intended technology.
-- [ ] Confirm Shift+R rotates a selected floodlight clockwise.
+- [ ] Confirm the normal Rotate control rotates a selected floodlight clockwise.
 - [ ] Confirm the beam faces north, east, south, and west as expected.
 - [ ] Confirm the lamp switches off during daylight.
 - [ ] Confirm daylight shutdown stops electricity consumption.
