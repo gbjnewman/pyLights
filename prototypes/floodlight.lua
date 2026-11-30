@@ -10,10 +10,10 @@ local light_cone = {
 }
 
 local directions = {
-  {name = "north", rotation_shift = 0},
-  {name = "east", rotation_shift = 0.25},
-  {name = "south", rotation_shift = 0.5},
-  {name = "west", rotation_shift = 0.75}
+  {name = "north", rotation_shift = 0, shift_x = 0, shift_y = -1},
+  {name = "east", rotation_shift = 0.25, shift_x = 1, shift_y = 0},
+  {name = "south", rotation_shift = 0.5, shift_x = 0, shift_y = 1},
+  {name = "west", rotation_shift = 0.75, shift_x = -1, shift_y = 0}
 }
 
 local pyanodons_materials_available =
@@ -219,8 +219,12 @@ for _, tier in ipairs(tiers) do
         type = "oriented",
         picture = table.deepcopy(light_cone),
         rotation_shift = direction.rotation_shift,
-        size = tier.radius * 5,
-        intensity = tier.intensity,
+        shift = {
+          direction.shift_x * tier.footprint / 2,
+          direction.shift_y * tier.footprint / 2
+        },
+        size = tier.radius,
+        intensity = 1.0,
         color = {r = 1, g = 0.97, b = 0.9}
       }
     })
