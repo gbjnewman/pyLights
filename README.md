@@ -14,7 +14,7 @@ This keeps the Lua runtime cost independent of the number of floodlights placed.
 
 ## Initial behaviour
 
-- Four-way directional light, rotated with the normal rotate key.
+- Configured for four-way rotation with the normal rotate key; actual rotation and beam alignment still need in-game confirmation.
 - Large white light cone.
 - Electric power consumption (20 kW continuously while connected).
 - Unlocked with electric energy distribution 1.
