@@ -4,7 +4,7 @@ data:extend({
   {
     type = "custom-input",
     name = "pylights-rotate-floodlight",
-    key_sequence = "SHIFT + R",
+    key_sequence = "CONTROL + ALT + R",
     consuming = "none"
   }
 })
