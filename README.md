@@ -19,7 +19,7 @@ Two Huge floodlights placed at opposite edges of a 128-tile ribbon world have a 
 
 Lamp prototypes cannot be rotated directly with the normal rotate control. Each tier therefore has four internal lamp variants with fixed north, east, south, and west light orientations.
 
-Place a floodlight, hover over it, and press **Ctrl+Alt+R** to rotate its beam clockwise. The custom input can be rebound in Settings > Controls > Mods. Rotating swaps the underlying lamp variant; it does not create a separate rendering object.
+Place a floodlight, hover over it, and press the normal **Rotate** control (R by default) to rotate its beam clockwise. The mod links to the game's Rotate control, so it follows any key remapping. If an item or blueprint is held in the cursor, the normal rotate action is left alone. Rotating swaps the underlying lamp variant; it does not create a separate rendering object.
 
 ## Day/night and power
 
@@ -30,7 +30,7 @@ Floodlights use Factorio's native `lamp` prototype:
 - Power demand is handled by the electric network.
 - No Lua polling or per-tick entity scans are used.
 
-The control script only handles the explicit rotate-key event. It does not run every tick.
+The control script only handles the linked rotate-key event. It does not run every tick.
 
 ## Technology and recipes
 
