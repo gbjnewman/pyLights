@@ -1,5 +1,4 @@
 require("prototypes.floodlight")
-require("prototypes.light-test")
 
 data:extend({
   {

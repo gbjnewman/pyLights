@@ -1,13 +1,17 @@
 local floodlight_icon = "__base__/graphics/icons/small-lamp.png"
 
-local light_cone = {
-  filename = "__core__/graphics/light-cone.png",
-  priority = "extra-high",
-  flags = {"light"},
-  width = 200,
-  height = 200,
-  scale = 2
-}
+local directional_light_size = 2
+
+local function make_light_cone(scale)
+  return {
+    filename = "__core__/graphics/light-cone.png",
+    priority = "extra-high",
+    flags = {"light"},
+    width = 200,
+    height = 200,
+    scale = scale
+  }
+end
 
 local directions = {
   {name = "north", rotation_shift = 0, shift_x = 0, shift_y = -1},
@@ -27,11 +31,10 @@ local tiers = {
     name = "small",
     order = "a",
     footprint = 1,
-    radius = 16,
+    beam_scale = 2.5,
     power = "5kW",
-    intensity = 0.8,
     health = 100,
-    picture_scale = 0.5,
+    lamp_picture_scale = 0.5,
     recipe_time = 5,
     stack_size = 50,
     technology = "electric-energy-distribution-1",
@@ -47,11 +50,10 @@ local tiers = {
     name = "medium",
     order = "b",
     footprint = 2,
-    radius = 32,
+    beam_scale = 5,
     power = "20kW",
-    intensity = 0.8,
     health = 150,
-    picture_scale = 0.75,
+    lamp_picture_scale = 0.75,
     recipe_time = 10,
     stack_size = 20,
     technology = "electric-energy-distribution-2",
@@ -67,11 +69,10 @@ local tiers = {
     name = "large",
     order = "c",
     footprint = 3,
-    radius = 48,
+    beam_scale = 7.5,
     power = "45kW",
-    intensity = 0.8,
     health = 200,
-    picture_scale = 1,
+    lamp_picture_scale = 1,
     recipe_time = 15,
     stack_size = 10,
     technology = "electric-energy-distribution-3",
@@ -92,11 +93,10 @@ local tiers = {
     name = "huge",
     order = "d",
     footprint = 4,
-    radius = 75,
+    beam_scale = 10,
     power = "110kW",
-    intensity = 0.8,
     health = 300,
-    picture_scale = 1.25,
+    lamp_picture_scale = 1.25,
     recipe_time = 20,
     stack_size = 5,
     technology = "electric-energy-distribution-4",
@@ -176,8 +176,9 @@ for _, tier in ipairs(tiers) do
   local selection_half_size = tier.footprint / 2
   local build_grid_size = tier.footprint % 2 == 0 and 2 or 1
 
-  local picture_off = make_picture_off(tier.picture_scale)
-  local picture_on = make_picture_on(tier.picture_scale)
+  local picture_off = make_picture_off(tier.lamp_picture_scale)
+  local picture_on = make_picture_on(tier.lamp_picture_scale)
+  local light_cone = make_light_cone(tier.beam_scale)
 
   for _, direction in ipairs(directions) do
     local entity_name = item_name .. "-" .. direction.name
@@ -223,7 +224,7 @@ for _, tier in ipairs(tiers) do
           direction.shift_x * tier.footprint / 2,
           direction.shift_y * tier.footprint / 2
         },
-        size = tier.radius,
+        size = directional_light_size,
         intensity = 1.0,
         color = {r = 1, g = 0.97, b = 0.9}
       }

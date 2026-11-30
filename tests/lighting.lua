@@ -1,18 +1,5 @@
 local tests = {}
 
-local diagnostic_lamps = {
-  "pylights-test-cone",
-  "pylights-test-size-8",
-  "pylights-test-size-16",
-  "pylights-test-size-32",
-  "pylights-test-size-75",
-  "pylights-test-scale-4",
-  "pylights-test-scale-6",
-  "pylights-test-scale-8",
-  "pylights-test-scale-10",
-  "pylights-test-shift-zero"
-}
-
 local function invoke_rotation(player, handler)
   handler({
     player_index = player.index,
@@ -46,19 +33,27 @@ function tests.run(player)
 
   local surface = player.surface
 
-  -- Every diagnostic variant must be a valid engine prototype and entity.
-  for index, name in ipairs(diagnostic_lamps) do
-    assert(prototypes.entity[name], "Missing diagnostic prototype: " .. name)
+  -- Every production tier and cardinal direction must create a real lamp.
+  local tiers = {"small", "medium", "large", "huge"}
+  local directions = {"north", "east", "south", "west"}
+  local index = 0
 
-    local lamp = create_entity(
-      surface,
-      name,
-      {32 + index * 3, 32},
-      player.force
-    )
+  for _, tier in ipairs(tiers) do
+    for _, direction in ipairs(directions) do
+      index = index + 1
+      local name = "pylights-" .. tier .. "-" .. direction
+      assert(prototypes.entity[name], "Missing production lamp: " .. name)
 
-    assert(lamp.valid and lamp.name == name)
-    lamp.destroy()
+      local lamp = create_entity(
+        surface,
+        name,
+        {32 + index * 3, 32},
+        player.force
+      )
+
+      assert(lamp.valid and lamp.name == name)
+      lamp.destroy()
+    end
   end
 
   -- Exercise the actual registered handler rather than a copied test version.

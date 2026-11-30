@@ -6,10 +6,10 @@ from pathlib import Path
 
 
 TIERS = {
-    "small": {"footprint": 1, "radius": 16},
-    "medium": {"footprint": 2, "radius": 32},
-    "large": {"footprint": 3, "radius": 48},
-    "huge": {"footprint": 4, "radius": 75},
+    "small": {"footprint": 1, "beam_scale": 2.5},
+    "medium": {"footprint": 2, "beam_scale": 5},
+    "large": {"footprint": 3, "beam_scale": 7.5},
+    "huge": {"footprint": 4, "beam_scale": 10},
 }
 
 DIRECTIONS = {
@@ -17,23 +17,6 @@ DIRECTIONS = {
     "east": {"rotation": 0.25, "offset": (1.0, 0.0)},
     "south": {"rotation": 0.5, "offset": (0.0, 1.0)},
     "west": {"rotation": 0.75, "offset": (-1.0, 0.0)},
-}
-
-DIAGNOSTIC_LIGHTS = {
-    "pylights-test-cone": {"size": 2, "picture_scale": 2},
-    "pylights-test-size-8": {"size": 8, "picture_scale": 2},
-    "pylights-test-size-16": {"size": 16, "picture_scale": 2},
-    "pylights-test-size-32": {"size": 32, "picture_scale": 2},
-    "pylights-test-size-75": {"size": 75, "picture_scale": 2},
-    "pylights-test-scale-4": {"size": 2, "picture_scale": 4},
-    "pylights-test-scale-6": {"size": 2, "picture_scale": 6},
-    "pylights-test-scale-8": {"size": 2, "picture_scale": 8},
-    "pylights-test-scale-10": {"size": 2, "picture_scale": 10},
-    "pylights-test-shift-zero": {
-        "size": 2,
-        "picture_scale": 10,
-        "shift": (0.0, 0.0),
-    },
 }
 
 
@@ -88,9 +71,9 @@ def check():
             light = lamp["light"]
 
             assert light["type"] == "oriented", entity_name
-            check_light_picture(light["picture"], 2)
+            check_light_picture(light["picture"], spec["beam_scale"])
             assert close(light.get("rotation_shift", 0), direction_spec["rotation"])
-            assert close(light["size"], spec["radius"])
+            assert close(light["size"], 2)
             assert close(light["intensity"], 1.0)
 
             offset = direction_spec["offset"]
@@ -108,23 +91,6 @@ def check():
 
             checked += 1
 
-    # Check the diagnostic prototypes against their controlled test matrix.
-    for name, spec in DIAGNOSTIC_LIGHTS.items():
-        assert name in lamps, f"Missing diagnostic lamp: {name}"
-
-        lamp = lamps[name]
-        light = lamp["light"]
-
-        assert light["type"] == "oriented", name
-        check_light_picture(light["picture"], spec["picture_scale"])
-        expected_shift = spec.get("shift", (0.0, -13.0))
-        assert vector(light["shift"]) == expected_shift
-        assert close(light["size"], spec["size"])
-        assert close(light["intensity"], 0.6)
-        assert close(light.get("minimum_darkness", 0.0), 0.0)
-        assert lamp["energy_source"]["type"] == "void"
-        assert lamp["always_on"] is True
-
     custom_input = data["custom-input"]["pylights-rotate-floodlight"]
     assert custom_input["linked_game_control"] == "rotate"
 
@@ -136,7 +102,7 @@ def check():
     assert "script.on_nth_tick" not in control
 
     print(f"PASS: {checked} directional floodlight prototypes.")
-    print(f"PASS: {len(DIAGNOSTIC_LIGHTS)} controlled diagnostic light variants.")
+    print("PASS: tier-specific cone scales and fixed directional light size.")
     print("PASS: linked Rotate control and event-driven handler.")
     print("PASS: no tick polling is registered.")
 
