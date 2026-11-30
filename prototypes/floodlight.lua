@@ -210,11 +210,11 @@ for _, tier in ipairs(tiers) do
   local selection_half_size = tier.footprint / 2
   local build_grid_size = tier.footprint % 2 == 0 and 2 or 1
 
-  local picture_off = make_picture_off(tier.lamp_picture_scale, tier.name, direction.name)
-  local picture_on = make_picture_on(tier.lamp_picture_scale, tier.name, direction.name)
   local light_cone = make_light_cone(tier.beam_scale)
 
   for _, direction in ipairs(directions) do
+    local picture_off = make_picture_off(tier.lamp_picture_scale, tier.name, direction.name)
+    local picture_on = make_picture_on(tier.lamp_picture_scale, tier.name, direction.name)
     local entity_name = item_name .. "-" .. direction.name
 
     table.insert(prototypes, {
