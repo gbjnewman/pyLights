@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 
-ICON_SIZE = 128
+ICON_SIZE = 64
 
 TIERS = {
     "small": {"footprint": 1, "beam_scale": 2.5},
@@ -113,7 +113,7 @@ def check():
     assert "script.on_nth_tick" not in control
 
     print(f"PASS: {checked} directional floodlight prototypes.")
-    print("PASS: tier-specific 128px icons are assigned to items, recipes, and lamps.")
+    print("PASS: tier-specific 64px icons are assigned to items, recipes, and lamps.")
     print("PASS: all four icon assets exist.")
     print("PASS: tier-specific cone scales and fixed directional light size.")
     print("PASS: linked Rotate control and event-driven handler.")
