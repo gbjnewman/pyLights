@@ -1,31 +1,57 @@
 # pyLights
 
-Directional floodlights for Factorio 2.1.
+Directional electric floodlights for Factorio 2.1, with four sizes intended for large factory layouts and ribbon worlds.
+
+## Tiers
+
+| Tier | Footprint | Nominal radius | Power while on |
+| --- | ---: | ---: | ---: |
+| Small | 1x1 | 16 tiles | 5 kW |
+| Medium | 2x2 | 32 tiles | 20 kW |
+| Large | 3x3 | 48 tiles | 45 kW |
+| Huge | 4x4 | 75 tiles | 110 kW |
+
+The radius values are design targets, not in-game measurements. Factorio lighting fades towards the edge, so useful coverage will be shorter than the nominal radius. The prototype light-size values use the x5 scaling convention used by the Factorio 2.1 Electric Pole Free Light implementation. Verify the actual reach in-game before treating the values as final.
+
+Two Huge floodlights placed at opposite edges of a 128-tile ribbon world have a nominal combined reach of 150 tiles, giving 22 tiles of nominal overlap. The overlap is intentional to compensate for light falloff.
+
+## Direction
+
+Lamp prototypes cannot be rotated directly with the normal rotate control. Each tier therefore has four internal lamp variants with fixed north, east, south, and west light orientations.
+
+Place a floodlight, hover over it, and press **Shift+R** to rotate its beam clockwise. The custom input can be rebound in Settings > Controls > Mods. Rotating swaps the underlying lamp variant; it does not create a separate rendering object.
+
+## Day/night and power
+
+Floodlights use Factorio's native `lamp` prototype:
+
+- The engine switches them on and off using the native darkness thresholds.
+- Electricity is drawn only while the lamp is on.
+- Power demand is handled by the electric network.
+- No Lua polling or per-tick entity scans are used.
+
+The control script only handles the explicit rotate-key event. It does not run every tick.
+
+## Technology and recipes
+
+When the Pyanodon electric-energy-distribution technologies are present, the tiers unlock at Electric Energy Distribution 1 through 4.
+
+In a base-game installation, tiers without a matching distribution technology fall back to the latest available distribution technology. Large and Huge use Pyanodon materials when those items are present; otherwise they use base-game ingredients.
 
 ## Current status
 
-Initial development version. The first implementation is intended to provide one placeable, electrically powered directional floodlight.
-
-## Design
-
-The floodlight uses Factorio's native oriented light definition. The implementation deliberately avoids runtime tick handlers, entity scans, and per-tick rendering updates. Direction and lighting are handled by the game engine.
-
-This keeps the Lua runtime cost independent of the number of floodlights placed.
-
-## Initial behaviour
-
-- Configured for four-way rotation with the normal rotate key; actual rotation and beam alignment still need in-game confirmation.
-- Large white light cone.
-- Electric power consumption (20 kW continuously while connected).
-- Unlocked with electric energy distribution 1.
-- Factorio 2.1.
-
-The first pass reuses a vanilla lamp sprite as placeholder artwork. Graphics, light range, intensity, power draw, and technology placement will be tuned after an in-game test. The light is configured to render only above a minimum darkness threshold, but the electric interface currently draws power continuously.
-
-## Compatibility
-
-The mod depends only on Factorio 2.1 base. It does not depend on Pyanodon's mods and does not alter their prototypes beyond adding its recipe unlock to the existing electric energy distribution technology when available.
+The prototypes and event-driven direction switching are implemented. The mod has not yet been validated in the Factorio runtime.
 
 ## Performance
 
-There is no `control.lua` and no per-tick Lua work. Each floodlight is one native electric-energy-interface entity with one native oriented light.
+Each placed floodlight is one native lamp entity with one native oriented light. There is no persistent rendering object, no `on_tick` handler, and no background scan. The only Lua work occurs when a player presses the rotate shortcut while hovering over one of the floodlights.
+
+## Outstanding validation
+
+- Confirm the mod loads on Factorio 2.1, both with and without Pyanodons.
+- Confirm the Shift+R direction cycle.
+- Confirm that the beam faces the intended cardinal direction.
+- Measure actual light reach and cone width for every tier.
+- Confirm native daytime shutdown and zero daytime power draw.
+- Confirm the 1x1, 2x2, 3x3, and 4x4 placement footprints.
+- Test two Huge floodlights at opposite edges of a 128-tile ribbon world.
