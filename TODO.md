@@ -18,7 +18,8 @@
 - [x] Test light size 75 with picture scale fixed at 2; result was diffuse ambient illumination, not a useful extended cone.
 - [x] Test picture scale 4 with light size fixed at 2; the cone remains directional and is visibly larger and wider.
 - [x] Test picture scale 6 with light size fixed at 2; a clean test shows a broad, long directional beam.
-- [ ] Compare picture scales 8 and 10 with light size fixed at 2.
+- [x] Test picture scale 8 with light size fixed at 2; the cone remains directional and illuminates a substantially broader area.
+- [ ] Test picture scale 10 with light size fixed at 2.
 - [ ] Compare the remaining light sizes 8, 16, and 32 with picture scale fixed at 2 if needed after the sprite-scale experiment.
 - [ ] Measure the useful beam length and width in the graphical game.
 - [ ] Establish how to position the light source so the beam starts at the floodlight rather than being displaced.
