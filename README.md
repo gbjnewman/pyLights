@@ -11,7 +11,7 @@ Directional electric floodlights for Factorio 2.1, with four sizes intended for 
 | Large | 3x3 | 48 tiles | 45 kW |
 | Huge | 4x4 | 75 tiles | 110 kW |
 
-The radius values are design targets, not in-game measurements. Factorio lighting fades towards the edge, so useful coverage will be shorter than the nominal radius. The prototype light-size values use the x5 scaling convention used by the Factorio 2.1 Electric Pole Free Light implementation. Verify the actual reach in-game before treating the values as final.
+The radius values are design targets, not in-game measurements. Factorio lighting fades towards the edge, so useful coverage will be shorter than the nominal radius. There is a discrepancy between the Factorio 2.1 API documentation, which describes `LightDefinition.size` as a radius in tiles, and the Electric Pole Free Light 2.1 implementation, which uses an x5 conversion for requested tile distance. This mod currently follows the latter convention. In-game measurement is required before treating the tier ranges as final.
 
 Two Huge floodlights placed at opposite edges of a 128-tile ribbon world have a nominal combined reach of 150 tiles, giving 22 tiles of nominal overlap. The overlap is intentional to compensate for light falloff.
 
