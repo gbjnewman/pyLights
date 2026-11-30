@@ -14,7 +14,6 @@ Date: 2026-11-30
   Info:
     - Light range and balance values require in-game validation.
     - Placed floodlights still use vanilla lamp body artwork; dedicated in-world sprites remain future work.
-    - Building graphics are temporary vanilla lamp placeholders.
 
   Fixes:
     - Correct oriented light size to use Factorio's documented tile radius directly.
