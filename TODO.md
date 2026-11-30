@@ -30,7 +30,8 @@
 ## Graphics
 
 - [x] Add tier-specific 64x64 icons for inventory items, recipes, and directional lamp prototypes.
-- [ ] Replace the vanilla lamp body and light overlays with purpose-built in-world floodlight sprites.
+- [x] Produce and integrate the first Huge north-facing in-world sprite set: unlit body, illuminated lamp-face overlay, and separate shadow.
+- [ ] Complete the remaining three Huge orientations and the Small, Medium, and Large tier sprites.
 
 ### Approved design reference
 

@@ -113,7 +113,31 @@ local tiers = {
   }
 }
 
-local function make_picture_off(scale)
+local function make_picture_off(scale, tier_name, direction_name)
+  if tier_name == "huge" and direction_name == "north" then
+    return {
+      layers = {
+        {
+          filename = "__pylights__/graphics/entity/floodlight/huge-north-off.png",
+          priority = "high",
+          width = 256,
+          height = 256,
+          shift = util.by_pixel(0, 0),
+          scale = 0.5
+        },
+        {
+          filename = "__pylights__/graphics/entity/floodlight/huge-north-shadow.png",
+          priority = "high",
+          width = 256,
+          height = 256,
+          shift = util.by_pixel(0, 0),
+          draw_as_shadow = true,
+          scale = 0.5
+        }
+      }
+    }
+  end
+
   return {
     layers = {
       {
@@ -137,7 +161,18 @@ local function make_picture_off(scale)
   }
 end
 
-local function make_picture_on(scale)
+local function make_picture_on(scale, tier_name, direction_name)
+  if tier_name == "huge" and direction_name == "north" then
+    return {
+      filename = "__pylights__/graphics/entity/floodlight/huge-north-on.png",
+      priority = "high",
+      width = 256,
+      height = 256,
+      shift = util.by_pixel(0, 0),
+      scale = 0.5
+    }
+  end
+
   return {
     filename = "__base__/graphics/entity/small-lamp/lamp-light.png",
     priority = "high",
@@ -175,8 +210,8 @@ for _, tier in ipairs(tiers) do
   local selection_half_size = tier.footprint / 2
   local build_grid_size = tier.footprint % 2 == 0 and 2 or 1
 
-  local picture_off = make_picture_off(tier.lamp_picture_scale)
-  local picture_on = make_picture_on(tier.lamp_picture_scale)
+  local picture_off = make_picture_off(tier.lamp_picture_scale, tier.name, direction.name)
+  local picture_on = make_picture_on(tier.lamp_picture_scale, tier.name, direction.name)
   local light_cone = make_light_cone(tier.beam_scale)
 
   for _, direction in ipairs(directions) do
