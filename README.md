@@ -59,7 +59,7 @@ The investigation branch temporarily includes nine hidden diagnostic lamps. All 
 
 The first screenshot test confirmed that `pylights-test-cone` produces a clearly visible north-facing cone when used by a lamp.
 
-The remaining variants isolate two properties:
+The diagnostic variants isolate two properties:
 
 | Diagnostic entity | Light size | Picture scale | Variable being tested |
 | --- | ---: | ---: | --- |
@@ -73,23 +73,26 @@ The remaining variants isolate two properties:
 | `pylights-test-scale-8` | 2 | 8 | Sprite dimensions |
 | `pylights-test-scale-10` | 2 | 10 | Sprite dimensions |
 
-Every variant keeps the vanilla light's shift, orientation, intensity, and colour. Only the listed size or picture scale changes.
+Every variant keeps the vanilla light's shift, orientation, intensity, and colour. Only the listed light size or picture scale changes.
 
-To test a variant in a running game, open the console and run the following command. Change the final entity name to select another variant:
+### Graphical observations
+
+- The vanilla baseline (`size = 2`, `picture.scale = 2`) renders as a visible directional cone.
+- The `size = 75` variant (`picture.scale = 2`) was observed in-game as broad, diffuse ambient illumination rather than a useful extended cone.
+
+The other radius values have not yet been visually assessed. The next experiment is to keep `size = 2` and increase only the light picture scale, beginning with `pylights-test-scale-4`.
+
+To test a variant in a running game, open the console and run the command below. Change the final entity name to select another variant. The command removes nearby diagnostic lamps before creating one replacement:
 
 ```lua
 /c local p=game.player; local s=p.surface; for _,e in pairs(s.find_entities_filtered{position=p.position,radius=20,name={"pylights-test-cone","pylights-test-size-8","pylights-test-size-16","pylights-test-size-32","pylights-test-size-75","pylights-test-scale-4","pylights-test-scale-6","pylights-test-scale-8","pylights-test-scale-10"}}) do e.destroy() end; s.create_entity{name="pylights-test-scale-4",position={p.position.x,p.position.y-3},force=p.force}
 ```
 
-This removes the previous diagnostic lamps near the player before creating the selected one. Test the size variants first, then the scale variants. Do not compare several overlapping test lights at once.
-
 These prototypes are temporary investigation tooling and must be removed before a release.
 
 ## Current status
 
-The vanilla oriented cone has been visually confirmed in Factorio 2.1.25. The next step is to establish which light radius preserves a focused beam and how much the picture can be scaled before its width becomes unsuitable.
-
-No production light geometry, tier balance, or power settings have been changed. The final beam length and width still require graphical measurement.
+The vanilla oriented cone has been visually confirmed in Factorio 2.1.25. Increasing light size to 75 produces diffuse illumination rather than the required focused beam. Sprite-scale experiments are now the next step. No production light geometry, tier balance, or power settings have been changed.
 
 ## Performance
 

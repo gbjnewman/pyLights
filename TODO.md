@@ -15,8 +15,9 @@
 
 - [x] Confirm the vanilla character cone renders visibly when used by a lamp.
 - [x] Confirm the baseline cone points north.
-- [ ] Compare light sizes 2, 8, 16, 32, and 75 with sprite scale fixed at 2.
-- [ ] Compare picture scales 2, 4, 6, 8, and 10 with light size fixed at 2.
+- [x] Test light size 75 with picture scale fixed at 2; result was diffuse ambient illumination, not a useful extended cone.
+- [ ] Compare picture scales 4, 6, 8, and 10 with light size fixed at 2.
+- [ ] Compare the remaining light sizes 8, 16, and 32 with picture scale fixed at 2 if needed after the sprite-scale experiment.
 - [ ] Measure the useful beam length and width in the graphical game.
 - [ ] Establish how to position the light source so the beam starts at the floodlight rather than being displaced.
 - [ ] Select a beam geometry suitable for the intended tier coverage without producing diffuse illumination.
