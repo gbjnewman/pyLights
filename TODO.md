@@ -27,6 +27,11 @@
 - [ ] Confirm the 1x1, 2x2, 3x3, and 4x4 placement footprints.
 - [ ] Confirm rotated variants can be revived and built from blueprints using the tier item.
 
+## Graphics
+
+- [x] Add tier-specific 128x128 icons for inventory items, recipes, and directional lamp prototypes.
+- [ ] Replace the vanilla lamp body and light overlays with purpose-built in-world floodlight sprites, including consistent cardinal directions.
+
 ## Follow-up
 
 - [ ] Replace the placeholder vanilla lamp artwork with purpose-built floodlight graphics.
