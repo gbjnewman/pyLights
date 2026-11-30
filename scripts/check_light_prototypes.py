@@ -5,6 +5,8 @@ import sys
 from pathlib import Path
 
 
+ICON_SIZE = 128
+
 TIERS = {
     "small": {"footprint": 1, "beam_scale": 2.5},
     "medium": {"footprint": 2, "beam_scale": 5},
@@ -58,10 +60,17 @@ def check():
 
     for tier, spec in TIERS.items():
         item_name = f"pylights-{tier}"
+        expected_icon = f"__pylights__/graphics/icons/floodlight-{tier}.png"
+        icon_path = Path(__file__).resolve().parents[1] / "graphics" / "icons" / f"floodlight-{tier}.png"
 
+        assert icon_path.is_file(), f"Missing icon asset: {icon_path}"
         assert item_name in items, f"Missing item: {item_name}"
         assert item_name in recipes, f"Missing recipe: {item_name}"
         assert items[item_name]["place_result"] == f"{item_name}-north"
+        assert items[item_name]["icon"] == expected_icon
+        assert int(items[item_name]["icon_size"]) == ICON_SIZE
+        assert recipes[item_name]["icon"] == expected_icon
+        assert int(recipes[item_name]["icon_size"]) == ICON_SIZE
 
         for direction, direction_spec in DIRECTIONS.items():
             entity_name = f"{item_name}-{direction}"
@@ -70,6 +79,8 @@ def check():
             lamp = lamps[entity_name]
             light = lamp["light"]
 
+            assert lamp["icon"] == expected_icon, entity_name
+            assert int(lamp["icon_size"]) == ICON_SIZE, entity_name
             assert light["type"] == "oriented", entity_name
             check_light_picture(light["picture"], spec["beam_scale"])
             assert close(light.get("rotation_shift", 0), direction_spec["rotation"])
@@ -102,6 +113,8 @@ def check():
     assert "script.on_nth_tick" not in control
 
     print(f"PASS: {checked} directional floodlight prototypes.")
+    print("PASS: tier-specific 128px icons are assigned to items, recipes, and lamps.")
+    print("PASS: all four icon assets exist.")
     print("PASS: tier-specific cone scales and fixed directional light size.")
     print("PASS: linked Rotate control and event-driven handler.")
     print("PASS: no tick polling is registered.")
