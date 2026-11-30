@@ -31,7 +31,6 @@ local function rotate_floodlight(event)
   local force = entity.force
   local quality = entity.quality.name
   local health = entity.health
-  local max_health = entity.max_health
   local destructible = entity.destructible
   local minable_flag = entity.minable_flag
   local operable = entity.operable
