@@ -6,7 +6,7 @@ Date: 2026-11-30
     - Add Small, Medium, Large, and Huge floodlight tiers.
     - Use native lamp prototypes for darkness-based switching and power management.
     - Add four fixed beam directions per tier.
-    - Add an event-driven Shift+R shortcut to rotate a placed floodlight.
+    - Add an event-driven Ctrl+Alt+R shortcut to rotate a placed floodlight.
     - Add Pyanodon electric-energy-distribution technology integration.
     - Keep rotation event-driven with no per-tick polling or entity scans.
 
