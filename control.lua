@@ -12,6 +12,12 @@ local function rotate_floodlight(event)
     return
   end
 
+  local cursor_stack = player.cursor_stack
+
+  if (cursor_stack and cursor_stack.valid_for_read) or player.cursor_ghost then
+    return
+  end
+
   local entity = player.selected
 
   if not (entity and entity.valid) then
