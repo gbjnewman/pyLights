@@ -4,22 +4,28 @@ Directional electric floodlights for Factorio 2.1, with four sizes intended for 
 
 ## Tiers
 
-| Tier | Footprint | Target radius | Power while on |
-| --- | ---: | ---: | ---: |
-| Small | 1x1 | 16 tiles | 5 kW |
-| Medium | 2x2 | 32 tiles | 20 kW |
-| Large | 3x3 | 48 tiles | 45 kW |
-| Huge | 4x4 | 75 tiles | 110 kW |
+| Tier | Footprint | Directional cone scale | Light size | Power while on |
+| --- | ---: | ---: | ---: | ---: |
+| Small | 1x1 | 2.5 | 2 | 5 kW |
+| Medium | 2x2 | 5 | 2 | 20 kW |
+| Large | 3x3 | 7.5 | 2 | 45 kW |
+| Huge | 4x4 | 10 | 2 | 110 kW |
 
-The target radii are expressed directly in Factorio tiles. Factorio 2.1 documents `LightDefinition.size` as the light radius in tiles. The earlier prototype incorrectly multiplied these values by five; this caused excessively large, diffuse illumination. The current implementation uses the documented values directly.
+## Icons and entity graphics
 
-The oriented light source is shifted to the front edge of each building footprint so the beam starts at the floodlight rather than at the centre of its footprint. The light uses the vanilla `light-cone.png` sprite, the same directional-light asset used by vanilla vehicles and the character flashlight.
+Each tier has a distinct 64x64 transparent PNG icon under `graphics/icons/`. The icons are assigned to the inventory item, recipe, and all four internal directional lamp variants. The artwork makes the tier progression visible in the inventory and crafting interfaces: one lamp, two lamps, three lamps, and a nine-panel array.
 
-Two Huge floodlights placed at opposite edges of a 128-tile ribbon world have a nominal combined reach of 150 tiles, giving 22 tiles of nominal overlap. The overlap is intentional to compensate for light falloff. Actual useful coverage still needs in-game measurement.
+These are UI icons. The placed floodlights still use the vanilla small-lamp body and light overlays; the directional beam itself is unchanged. Purpose-built in-world sprites are separate follow-up work because the four cardinal variants need matching directional artwork.
+
+The cone scales are proportional to each tier's footprint. They scale the vanilla directional `light-cone.png` sprite; they are not tile distances. The `LightDefinition.size` remains 2 for every tier. In the graphical investigation, increasing that value to 75 with the vanilla cone scale produced diffuse illumination, while increasing the cone sprite scale retained the directional beam.
+
+Scales 4, 6, 8, and 10 were visually confirmed to retain a directional cone at light size 2. The smaller tier values (2.5 and 5) and the interpolated large value (7.5) follow the same proportional progression. Exact useful beam lengths and widths still require measurement in the target save; sprite scale is not a guaranteed tile-coverage measurement.
+
+The light source is shifted to the leading edge of the building footprint in the direction the beam faces. The existing 1x1, 2x2, 3x3, and 4x4 collision and selection footprints are unchanged.
 
 ## Direction
 
-Lamp prototypes cannot be rotated directly with the normal rotate control. Each tier therefore has four internal lamp variants with fixed north, east, south, and west light orientations.
+Each tier has four internal lamp variants with fixed north, east, south, and west light orientations.
 
 Place a floodlight, hover over it, and press the normal **Rotate** control (R by default) to rotate its beam clockwise. The mod links to the game's Rotate control, so it follows any key remapping. If an item or blueprint is held in the cursor, the normal rotate action is left alone. Rotating swaps the underlying lamp variant; it does not create a separate rendering object.
 
@@ -40,20 +46,19 @@ When the Pyanodon electric-energy-distribution technologies are present, the tie
 
 In a base-game installation, tiers without a matching distribution technology fall back to the latest available distribution technology. Large and Huge use Pyanodon materials when those items are present; otherwise they use base-game ingredients.
 
-## Current status
+## Automated validation
 
-The four tiers, native lamp prototypes, and event-driven direction switching are implemented. The corrected light geometry has not yet been validated in the Factorio runtime.
+GitHub Actions runs Factorio 2.1.25 headless and checks:
+
+- All 16 production lamp prototypes load with the expected cardinal orientation, tier-specific cone scale, light size, and source offset.
+- All 16 production lamp entities can be created in-game.
+- The linked Rotate handler cycles through all four directions.
+- A held item or cursor ghost prevents rotation.
+- Ordinary entities are unaffected.
+- The rotation system does not register tick polling.
+
+Headless Factorio validates prototype loading and runtime Lua behaviour. It does not render the light, so graphical testing is still required to establish useful beam reach, width, and full ribbon-world coverage.
 
 ## Performance
 
-Each placed floodlight is one native lamp entity with one native oriented light. There is no persistent rendering object, no `on_tick` handler, and no background scan. The only Lua work occurs when a player presses the rotate control while hovering over one of the floodlights.
-
-## Outstanding validation
-
-- Confirm the mod loads on Factorio 2.1, both with and without Pyanodons.
-- Confirm the normal Rotate control cycles the beam clockwise.
-- Confirm that the beam faces the intended cardinal direction.
-- Measure actual light reach and cone width for every tier, especially Huge.
-- Confirm native daytime shutdown and zero daytime power draw.
-- Confirm the 1x1, 2x2, 3x3, and 4x4 placement footprints.
-- Test two Huge floodlights at opposite edges of a 128-tile ribbon world.
+Each placed production floodlight is one native lamp entity with one native oriented light. There is no persistent rendering object, no `on_tick` handler, and no background scan. The only Lua work occurs when a player presses the rotate control while hovering over one of the floodlights.

@@ -1,0 +1,72 @@
+name: Factorio Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Factorio 2.1.25 regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Cache Factorio headless
+        id: factorio-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/factorio
+          key: factorio-headless-2.1.25
+
+      - name: Download Factorio 2.1.25 headless
+        if: steps.factorio-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://factorio.com/get-download/2.1.25/headless/linux64" | tar -xJ -C "$HOME"
+
+      - name: Add Factorio to PATH
+        run: echo "$HOME/factorio/bin/x64" >> "$GITHUB_PATH"
+
+      - name: Prepare isolated test directory
+        run: |
+          mkdir -p factorio-test-data-dir/mods
+          ln -s "$GITHUB_WORKSPACE" factorio-test-data-dir/mods/pylights
+          cat > factorio-test-data-dir/mods/mod-list.json <<'JSON'
+          {
+            "mods": [
+              {"name": "base", "enabled": true},
+              {"name": "pylights", "enabled": true}
+            ]
+          }
+          JSON
+          cat > factorio-test-data-dir/config.ini <<INI
+          [path]
+          read-data=__PATH__executable__/../../data
+          write-data=$GITHUB_WORKSPACE/factorio-test-data-dir
+
+          [other]
+          check_updates=false
+          INI
+
+      - name: Run in-engine regression tests
+        run: |
+          factorio --executable-path "$HOME/factorio/bin/x64/" --mod-directory "$PWD/factorio-test-data-dir/mods" -c "$PWD/factorio-test-data-dir/config.ini" --test-scenario base/freeplay --test-arg pylights --test-ticks 600
+
+      - name: Dump and validate loaded prototypes
+        run: |
+          factorio --executable-path "$HOME/factorio/bin/x64/" --mod-directory "$PWD/factorio-test-data-dir/mods" -c "$PWD/factorio-test-data-dir/config.ini" --dump-data
+          python scripts/check_light_prototypes.py "$PWD/factorio-test-data-dir/script-output/data-raw-dump.json"
+
+      - name: Upload Factorio logs and test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: factorio-test-results
+          path: factorio-test-data-dir/
+          if-no-files-found: warn
