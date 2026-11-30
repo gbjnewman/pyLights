@@ -19,7 +19,7 @@ Two Huge floodlights placed at opposite edges of a 128-tile ribbon world have a 
 
 Lamp prototypes cannot be rotated directly with the normal rotate control. Each tier therefore has four internal lamp variants with fixed north, east, south, and west light orientations.
 
-Place a floodlight, hover over it, and press **Shift+R** to rotate its beam clockwise. The custom input can be rebound in Settings > Controls > Mods. Rotating swaps the underlying lamp variant; it does not create a separate rendering object.
+Place a floodlight, hover over it, and press **Ctrl+Alt+R** to rotate its beam clockwise. The custom input can be rebound in Settings > Controls > Mods. Rotating swaps the underlying lamp variant; it does not create a separate rendering object.
 
 ## Day/night and power
 
@@ -49,7 +49,7 @@ Each placed floodlight is one native lamp entity with one native oriented light.
 ## Outstanding validation
 
 - Confirm the mod loads on Factorio 2.1, both with and without Pyanodons.
-- Confirm the Shift+R direction cycle.
+- Confirm the Ctrl+Alt+R direction cycle.
 - Confirm that the beam faces the intended cardinal direction.
 - Measure actual light reach and cone width for every tier.
 - Confirm native daytime shutdown and zero daytime power draw.
