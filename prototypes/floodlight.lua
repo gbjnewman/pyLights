@@ -1,5 +1,3 @@
-local floodlight_icon = "__base__/graphics/icons/small-lamp.png"
-
 local directional_light_size = 2
 
 local function make_light_cone(scale)
@@ -172,6 +170,7 @@ local prototypes = {}
 
 for _, tier in ipairs(tiers) do
   local item_name = "pylights-" .. tier.name
+  local floodlight_icon = "__pylights__/graphics/icons/floodlight-" .. tier.name .. ".png"
   local collision_half_size = (tier.footprint / 2) - 0.1
   local selection_half_size = tier.footprint / 2
   local build_grid_size = tier.footprint % 2 == 0 and 2 or 1
@@ -189,7 +188,7 @@ for _, tier in ipairs(tiers) do
       hidden = direction.name ~= "north",
       hidden_in_factoriopedia = direction.name ~= "north",
       icon = floodlight_icon,
-      icon_size = 64,
+      icon_size = 128,
       flags = {"placeable-player", "player-creation"},
       minable = {
         mining_time = 0.2,
@@ -235,7 +234,7 @@ for _, tier in ipairs(tiers) do
     type = "item",
     name = item_name,
     icon = floodlight_icon,
-    icon_size = 64,
+    icon_size = 128,
     subgroup = "circuit-network",
     order = "a[light]-b[pylights]-" .. tier.order,
     place_result = item_name .. "-north",
@@ -245,6 +244,8 @@ for _, tier in ipairs(tiers) do
   local recipe = {
     type = "recipe",
     name = item_name,
+    icon = floodlight_icon,
+    icon_size = 128,
     enabled = false,
     energy_required = tier.recipe_time,
     ingredients = tier.ingredients,
