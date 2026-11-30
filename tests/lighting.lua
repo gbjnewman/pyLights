@@ -34,8 +34,14 @@ local function create_entity(surface, name, position, force)
 end
 
 function tests.run(player)
-  assert(player.controller_type == defines.controllers.god,
-    "The headless test player must use the god controller")
+  -- The headless scenario starts with a spectator controller. Switch to god
+  -- so cursor and selection APIs behave like normal interactive play.
+  if player.controller_type ~= defines.controllers.god then
+    player.set_controller({type = defines.controllers.god})
+  end
+
+  assert(player.cursor_stack,
+    "The headless test player has no cursor stack in the god controller")
 
   local surface = player.surface
 
