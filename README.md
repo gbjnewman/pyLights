@@ -11,6 +11,12 @@ Directional electric floodlights for Factorio 2.1, with four sizes intended for 
 | Large | 3x3 | 7.5 | 2 | 45 kW |
 | Huge | 4x4 | 10 | 2 | 110 kW |
 
+## Icons and entity graphics
+
+Each tier has a distinct 128x128 transparent PNG icon under `graphics/icons/`. The icons are assigned to the inventory item, recipe, and all four internal directional lamp variants. The artwork makes the tier progression visible in the inventory and crafting interfaces: one lamp, two lamps, three lamps, and a nine-panel array.
+
+These are UI icons. The placed floodlights still use the vanilla small-lamp body and light overlays; the directional beam itself is unchanged. Purpose-built in-world sprites are separate follow-up work because the four cardinal variants need matching directional artwork.
+
 The cone scales are proportional to each tier's footprint. They scale the vanilla directional `light-cone.png` sprite; they are not tile distances. The `LightDefinition.size` remains 2 for every tier. In the graphical investigation, increasing that value to 75 with the vanilla cone scale produced diffuse illumination, while increasing the cone sprite scale retained the directional beam.
 
 Scales 4, 6, 8, and 10 were visually confirmed to retain a directional cone at light size 2. The smaller tier values (2.5 and 5) and the interpolated large value (7.5) follow the same proportional progression. Exact useful beam lengths and widths still require measurement in the target save; sprite scale is not a guaranteed tile-coverage measurement.
