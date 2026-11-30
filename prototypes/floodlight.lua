@@ -189,6 +189,8 @@ for _, tier in ipairs(tiers) do
     table.insert(prototypes, {
       type = "lamp",
       name = entity_name,
+      hidden = direction.name ~= "north",
+      hidden_in_factoriopedia = direction.name ~= "north",
       icon = floodlight_icon,
       icon_size = 64,
       flags = {"placeable-player", "player-creation"},
