@@ -303,6 +303,23 @@ function tests.run(player)
       })
       assert_helper(clone, tier)
 
+      -- Script-raised teleports must move the helper with the anchor.
+      local old_position = clone.position
+      local teleported_position = {
+        position[1] + 8,
+        position[2] + 8
+      }
+      assert(clone.teleport(teleported_position, surface),
+        "Could not teleport the cloned anchor")
+      script.raise_script_teleported({
+        entity = clone,
+        old_surface_index = surface.index,
+        old_position = old_position
+      })
+      assert_helper(clone, tier)
+      assert(count_helpers(surface, teleported_position, tier) == 1,
+        "Teleporting the anchor did not move its helper")
+
       -- Remove the clone and original. The helper must be removed immediately
       -- by script_raised_destroy; the destruction registration then clears storage.
       local clone_unit_number = clone.unit_number
