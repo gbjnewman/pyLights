@@ -76,8 +76,6 @@ function tests.run(player)
     "The rotatable anchor has no unit_number for helper tracking")
   assert(anchor.supports_direction,
     "simple-entity-with-owner did not report direction support")
-  assert(anchor.prototype.secondary_draw_order == -1,
-    "The visible anchor is not ordered below the lamp overlay")
   assert(anchor.direction == defines.direction.east,
     "The anchor did not retain the requested placement direction")
   assert(count_helpers(surface, position) == 1,

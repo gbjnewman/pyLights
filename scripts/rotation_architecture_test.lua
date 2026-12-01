@@ -91,6 +91,8 @@ local function sync_helper(anchor, player_index)
   local helper = anchor.surface.create_entity({
     name = "pylights-" .. tier .. "-rotation-test-lamp-" .. direction,
     position = anchor.position,
+    direction = anchor.direction,
+    mirror = anchor.mirroring,
     force = anchor.force,
     quality = anchor.quality.name,
     player = player_index,
