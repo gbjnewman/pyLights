@@ -1,4 +1,5 @@
 require("prototypes.floodlight")
+require("prototypes.rotation_architecture_test")
 
 data:extend({
   {

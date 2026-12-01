@@ -1,0 +1,105 @@
+-- Experimental runtime for the rotatable-anchor proof of concept.
+
+local directions = {"north", "east", "south", "west"}
+local direction_names = {
+  [defines.direction.north] = "north",
+  [defines.direction.east] = "east",
+  [defines.direction.south] = "south",
+  [defines.direction.west] = "west"
+}
+
+local function get_tier(entity_name)
+  return string.match(entity_name, "^pylights%-([%a]+)%-rotation%-test%-anchor$")
+end
+
+local function helper_names(tier)
+  local names = {}
+
+  for _, direction in ipairs(directions) do
+    table.insert(names, "pylights-" .. tier .. "-rotation-test-lamp-" .. direction)
+  end
+
+  return names
+end
+
+local function find_helpers(surface, position, tier)
+  return surface.find_entities_filtered({
+    position = position,
+    name = helper_names(tier)
+  })
+end
+
+local function remove_helpers(surface, position, tier)
+  for _, helper in ipairs(find_helpers(surface, position, tier)) do
+    if helper.valid then
+      helper.destroy()
+    end
+  end
+end
+
+local function sync_helper(anchor)
+  if not (anchor and anchor.valid) then
+    return
+  end
+
+  local tier = get_tier(anchor.name)
+  local direction = direction_names[anchor.direction]
+
+  if not tier or not direction then
+    return
+  end
+
+  remove_helpers(anchor.surface, anchor.position, tier)
+
+  local helper = anchor.surface.create_entity({
+    name = "pylights-" .. tier .. "-rotation-test-lamp-" .. direction,
+    position = anchor.position,
+    force = anchor.force,
+    quality = anchor.quality.name,
+    create_build_effect_smoke = false,
+    spawn_decorations = false
+  })
+
+  assert(helper, "Could not create helper lamp for " .. anchor.name)
+  helper.destructible = false
+end
+
+local function on_built(event)
+  sync_helper(event.entity)
+end
+
+local function on_rotated(event)
+  sync_helper(event.entity)
+end
+
+local function on_removed(event)
+  local entity = event.entity
+
+  if not (entity and entity.valid) then
+    return
+  end
+
+  local tier = get_tier(entity.name)
+
+  if tier then
+    remove_helpers(entity.surface, entity.position, tier)
+  end
+end
+
+script.on_event({
+  defines.events.on_built_entity,
+  defines.events.on_robot_built_entity,
+  defines.events.on_space_platform_built_entity,
+  defines.events.script_raised_built,
+  defines.events.script_raised_revive
+}, on_built)
+
+script.on_event(defines.events.on_player_rotated_entity, on_rotated)
+
+script.on_event({
+  defines.events.on_player_mined_entity,
+  defines.events.on_robot_mined_entity,
+  defines.events.on_space_platform_mined_entity,
+  defines.events.on_entity_died,
+  defines.events.script_raised_destroy
+}, on_removed)
