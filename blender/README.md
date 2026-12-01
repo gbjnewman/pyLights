@@ -11,6 +11,6 @@ These are the editable source models for the current pyLights designs:
 
 The rendered Factorio sprites are stored under `../graphics/entity/floodlight/`. Each tier has four cardinal directions and three image states: off, on, and shadow.
 
-The inventory and recipe icons under `../graphics/icons/` use the corresponding east-facing, unlit (`east-off.png`) render.
+The inventory and recipe icons under `../graphics/icons/` use the corresponding north-facing lit render.
 
 Keep Blender backup files such as `.blend1` out of version control.

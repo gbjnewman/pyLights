@@ -26,7 +26,9 @@ The editable Blender source models are:
 
 Rendered in-world artwork is stored under `graphics/entity/floodlight/<tier>/`. Each tier has north, east, south, and west renders, with separate `off`, `on`, and `shadow` PNGs. All 48 rendered files are 256x256 RGBA images.
 
-The in-world renders are staged assets and are not yet connected to the lamp prototypes. The current prototypes still use Factorio's vanilla small-lamp body, shadow, and illuminated overlay. Wiring the custom directional sprites into the prototypes is the next graphics task. The directional beam itself remains Factorio's native oriented light.
+The in-world renders are connected to all 16 directional lamp prototypes. Each direction uses its matching unlit body render and shadow as the base picture, with the matching lit render overlaid when the lamp is powered. The directional beam itself remains Factorio's native oriented light.
+
+The source images are 256x256 RGBA PNGs. Sprite scales are 0.5 for Small, 0.75 for Medium, 1.0 for Large, and 1.25 for Huge. The source renders share matching off/on silhouettes, allowing the lit render to overlay the unlit base without changing the sprite alignment.
 
 ## Direction and lighting
 
@@ -59,7 +61,8 @@ In a base-game installation, tiers without a matching distribution technology fa
 
 GitHub Actions runs Factorio 2.1.25 headless and checks:
 
-- All 16 production lamp prototypes load with the expected cardinal orientation, tier-specific cone scale, light size, and source offset.
+- All 16 production lamp prototypes load with the expected cardinal orientation, tier-specific sprite scale, cone scale, light size, and source offset.
+- All 16 prototypes reference their matching directional off, on, and shadow sprites, with the shadow rendered as a shadow layer.
 - All 16 production lamp entities can be created in-game.
 - The linked Rotate handler cycles through all four directions.
 - A held item or cursor ghost prevents rotation.

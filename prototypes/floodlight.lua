@@ -114,38 +114,41 @@ local tiers = {
   }
 }
 
-local function make_picture_off(scale)
+local function make_picture_off(tier, direction)
+  local base_path = "__pylights__/graphics/entity/floodlight/" .. tier.name .. "/" .. direction.name
+
   return {
     layers = {
       {
-        filename = "__base__/graphics/entity/small-lamp/lamp.png",
+        filename = base_path .. "-off.png",
         priority = "high",
-        width = 83,
-        height = 70,
-        shift = util.by_pixel(0.25, 3),
-        scale = scale
+        width = 256,
+        height = 256,
+        scale = tier.lamp_picture_scale
       },
       {
-        filename = "__base__/graphics/entity/small-lamp/lamp-shadow.png",
+        filename = base_path .. "-shadow.png",
         priority = "high",
-        width = 76,
-        height = 47,
-        shift = util.by_pixel(4, 4.75),
+        width = 256,
+        height = 256,
         draw_as_shadow = true,
-        scale = scale
+        scale = tier.lamp_picture_scale
       }
     }
   }
 end
 
-local function make_picture_on(scale)
+local function make_picture_on(tier, direction)
+  local base_path = "__pylights__/graphics/entity/floodlight/" .. tier.name .. "/" .. direction.name
+
+  -- Factorio draws picture_on over picture_off. The on render has the same
+  -- silhouette as the off render, while the shadow remains in the base layers.
   return {
-    filename = "__base__/graphics/entity/small-lamp/lamp-light.png",
+    filename = base_path .. "-on.png",
     priority = "high",
-    width = 90,
-    height = 78,
-    shift = util.by_pixel(0, -7),
-    scale = scale
+    width = 256,
+    height = 256,
+    scale = tier.lamp_picture_scale
   }
 end
 
@@ -176,12 +179,12 @@ for _, tier in ipairs(tiers) do
   local selection_half_size = tier.footprint / 2
   local build_grid_size = tier.footprint % 2 == 0 and 2 or 1
 
-  local picture_off = make_picture_off(tier.lamp_picture_scale)
-  local picture_on = make_picture_on(tier.lamp_picture_scale)
   local light_cone = make_light_cone(tier.beam_scale)
 
   for _, direction in ipairs(directions) do
     local entity_name = item_name .. "-" .. direction.name
+    local picture_off = make_picture_off(tier, direction)
+    local picture_on = make_picture_on(tier, direction)
 
     table.insert(prototypes, {
       type = "lamp",
@@ -214,8 +217,8 @@ for _, tier in ipairs(tiers) do
       darkness_for_all_lamps_on = 0.5,
       darkness_for_all_lamps_off = 0.3,
       always_on = false,
-      picture_off = table.deepcopy(picture_off),
-      picture_on = table.deepcopy(picture_on),
+      picture_off = picture_off,
+      picture_on = picture_on,
       light = {
         type = "oriented",
         picture = table.deepcopy(light_cone),
