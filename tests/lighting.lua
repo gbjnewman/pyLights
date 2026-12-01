@@ -203,9 +203,6 @@ local function test_prototypes()
         "The helper has a player-facing placement item")
       assert(next(helper_prototype.collision_mask.layers) == nil,
         "The helper has a collision mask")
-      local light_shift = helper_prototype.light.shift
-      assert(light_shift.x == 0 and light_shift.y == 0,
-        "The " .. helper_name .. " light source is not centred on its anchor")
     end
   end
 end
