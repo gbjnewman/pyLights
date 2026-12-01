@@ -19,6 +19,7 @@ Date: 2026-12-01
     - Let Factorio select undo items automatically for helper creation and player-driven replacement.
     - Localise the four visible anchor prototypes so undo/redo notifications display floodlight names instead of unknown prototype keys.
     - Verify placement and rotation undo/redo playback in-game.
+    - Verify construction-robot placement from normal and rotated blueprints, and robot deconstruction, in-game.
 
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.1

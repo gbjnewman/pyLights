@@ -74,6 +74,7 @@ GitHub Actions runs Factorio 2.1.25 headless and checks:
 - Exactly one helper is maintained through placement, rotation, flipping, direct anchor cloning, and script-raised builds and ghost revival.
 - The registered player-mining, robot-mining, space-platform-mining and death callbacks are tested directly, including player mining with an empty undo queue; script-raised destruction is also exercised.
 - Placement and rotation helper changes are grouped with their corresponding undo actions; undo and redo playback for placement and rotation have been verified in-game.
+- Actual construction-robot placement from normal and rotated blueprints, plus robot deconstruction, have been verified in-game.
 - Helper prototypes are non-selectable, non-minable, non-blueprintable, and non-colliding.
 - The runtime has no custom Rotate input, tick polling, or periodic entity scans.
 - All four icon files and all 48 directional artwork files exist and have the expected PNG dimensions and RGBA format.
@@ -84,7 +85,7 @@ Headless Factorio validates prototype loading and runtime Lua behaviour. It does
 
 The new architecture uses one additional simple entity per placed floodlight. The native lamp remains the only light source and power consumer. The additional entity adds entity-manager and memory/save-state overhead; the Lua runtime adds no per-tick work.
 
-A headless benchmark compares the pinned previous implementation (`441e7d1`) with the anchor/helper arrangement at 100, 500, and 1,000 floodlights. This isolates simulation/entity-manager overhead. It does not measure GPU rendering cost; graphical performance still needs to be checked in-game. Actual robot operations, area cloning, and save/reload remain unverified.
+A headless benchmark compares the pinned previous implementation (`441e7d1`) with the anchor/helper arrangement at 100, 500, and 1,000 floodlights. This isolates simulation/entity-manager overhead. It does not measure GPU rendering cost; graphical performance still needs to be checked in-game. Actual construction-robot blueprint placement (including rotated blueprints) and robot deconstruction have been verified in-game. Area cloning, space-platform actions, and save/reload remain unverified.
 
 ### Measured headless performance
 
