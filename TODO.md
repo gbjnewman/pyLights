@@ -9,8 +9,9 @@ The current lamp-head layouts are Small 1x1, Medium 2x1, Large 3x1, and Huge 4x1
 - [x] Render separate off, on, and shadow images for every direction.
 - [x] Replace the old tier icons with artwork matching the current one-, two-, three-, and four-head designs.
 - [x] Organise the four source models and 48 rendered PNGs in the repository.
-- [ ] Connect the custom directional artwork to the 16 lamp prototypes.
-- [ ] Confirm each sprite's lamp-face direction matches its native light direction.
+- [x] Connect the custom directional off, on, and shadow artwork to all 16 lamp prototypes.
+- [x] Review the four directional renders for each tier and confirm they are distinct cardinal views.
+- [ ] Confirm each sprite's lamp-face direction matches its native light direction in-game.
 - [ ] Check sprite scale, shift, overhang, clipping, and shadow placement at normal gameplay zoom.
 - [ ] Confirm the off and on artwork changes correctly in-game.
 
@@ -26,6 +27,8 @@ The current lamp-head layouts are Small 1x1, Medium 2x1, Large 3x1, and Huge 4x1
 - [x] Verify ordinary entities are unaffected.
 - [x] Verify no tick polling is registered.
 - [x] Verify all icon and directional artwork files exist and have the expected PNG format and dimensions.
+- [x] Verify all 16 lamp prototypes reference the matching off, on, and shadow sprites.
+- [x] Verify the shadow image is configured as a shadow layer and each tier uses its intended sprite scale.
 
 ## In-game validation
 

@@ -9,10 +9,10 @@ from pathlib import Path
 ICON_SIZE = 256
 PNG_SIZE = (256, 256)
 TIERS = {
-    "small": {"footprint": 1, "beam_scale": 2.5},
-    "medium": {"footprint": 2, "beam_scale": 5},
-    "large": {"footprint": 3, "beam_scale": 7.5},
-    "huge": {"footprint": 4, "beam_scale": 10},
+    "small": {"footprint": 1, "beam_scale": 2.5, "sprite_scale": 0.5},
+    "medium": {"footprint": 2, "beam_scale": 5, "sprite_scale": 0.75},
+    "large": {"footprint": 3, "beam_scale": 7.5, "sprite_scale": 1.0},
+    "huge": {"footprint": 4, "beam_scale": 10, "sprite_scale": 1.25},
 }
 
 DIRECTIONS = {
@@ -73,6 +73,52 @@ def check_light_picture(picture, expected_scale):
         assert close(picture["height"], 200)
 
 
+def check_sprite(sprite, expected_path, expected_scale, draw_as_shadow=False):
+    assert sprite["filename"] == expected_path, (
+        f"Unexpected sprite path: {sprite['filename']} (expected {expected_path})"
+    )
+    assert close(sprite["scale"], expected_scale), (
+        f"Unexpected sprite scale for {expected_path}: {sprite['scale']}"
+    )
+
+    # Factorio's data dump may represent square dimensions with one size field.
+    if "size" in sprite:
+        assert close(sprite["size"], 256), expected_path
+    else:
+        assert close(sprite["width"], 256), expected_path
+        assert close(sprite["height"], 256), expected_path
+
+    assert bool(sprite.get("draw_as_shadow", False)) == draw_as_shadow, expected_path
+
+
+def check_lamp_graphics(lamp, tier, direction):
+    base_path = (
+        f"__pylights__/graphics/entity/floodlight/{tier}/{direction}"
+    )
+    scale = TIERS[tier]["sprite_scale"]
+    off_layers = lamp["picture_off"].get("layers")
+
+    assert off_layers is not None, f"Missing picture_off layers: {tier}-{direction}"
+    assert len(off_layers) == 2, f"Expected body and shadow layers: {tier}-{direction}"
+
+    check_sprite(
+        off_layers[0],
+        f"{base_path}-off.png",
+        scale,
+    )
+    check_sprite(
+        off_layers[1],
+        f"{base_path}-shadow.png",
+        scale,
+        draw_as_shadow=True,
+    )
+    check_sprite(
+        lamp["picture_on"],
+        f"{base_path}-on.png",
+        scale,
+    )
+
+
 def check_graphics(repository_root):
     checked_sprites = 0
 
@@ -129,6 +175,8 @@ def check():
             lamp = lamps[entity_name]
             light = lamp["light"]
 
+            check_lamp_graphics(lamp, tier, direction)
+
             assert lamp["icon"] == expected_icon, entity_name
             assert int(lamp["icon_size"]) == ICON_SIZE, entity_name
             assert light["type"] == "oriented", entity_name
@@ -163,7 +211,8 @@ def check():
     print(f"PASS: {checked} directional floodlight prototypes.")
     print("PASS: all four 256px RGBA icon assets exist.")
     print("PASS: all 48 directional 256px RGBA sprite assets exist.")
-    print("PASS: tier-specific cone scales and fixed directional light size.")
+    print("PASS: all 16 prototypes use their matching off, on, and shadow sprites.")
+    print("PASS: tier-specific sprite scales, cone scales, and fixed directional light size.")
     print("PASS: linked Rotate control and event-driven handler.")
     print("PASS: no tick polling is registered.")
 
