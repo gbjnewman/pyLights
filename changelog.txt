@@ -20,6 +20,7 @@ Date: 2026-12-01
     - Localise the four visible anchor prototypes so undo/redo notifications display floodlight names instead of unknown prototype keys.
     - Verify placement and rotation undo/redo playback in-game.
     - Verify construction-robot placement from normal and rotated blueprints, and robot deconstruction, in-game.
+    - Verify save/reload persistence for all four tiers, including subsequent rotation, mining, and robot deconstruction.
 
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.1
