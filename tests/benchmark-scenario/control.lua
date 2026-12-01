@@ -65,6 +65,10 @@ local function run_benchmark()
   log("pyLights benchmark: created " .. mode .. " with " .. count .. " floodlights")
 
   script.on_nth_tick(60, function()
+    if game.tick < 60 then
+      return
+    end
+
     local lamp_name = mode == "baseline" and "pylights-small-north"
       or "pylights-small-lamp-north"
     local lamps = surface.find_entities_filtered({name = lamp_name})
