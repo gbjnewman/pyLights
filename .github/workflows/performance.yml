@@ -8,7 +8,7 @@ on:
       - ".github/workflows/performance.yml"
       - "control.lua"
       - "prototypes/floodlight.lua"
-      - "scenarios/pylights-benchmark/control.lua"
+      - "tests/benchmark-scenario/control.lua"
   workflow_dispatch:
 
 permissions:
@@ -63,16 +63,36 @@ jobs:
 
       - name: Create benchmark saves
         run: |
+          mkdir -p factorio-benchmark-data-dir/scenarios
+
           for mode in baseline new; do
             for count in 100 500 1000; do
+              scenario_name="pylights-benchmark-$mode-$count"
+              scenario_dir="factorio-benchmark-data-dir/scenarios/$scenario_name"
+              mkdir -p "$scenario_dir"
+
+              sed \
+                -e "s/local mode = \"baseline\"/local mode = \"$mode\"/" \
+                -e "s/local count = 100/local count = $count/" \
+                tests/benchmark-scenario/control.lua > "$scenario_dir/control.lua"
+
               echo "Creating $mode save with $count floodlights"
-              factorio \
+              timeout 15s factorio \
                 --executable-path "$HOME/factorio/bin/x64/" \
                 --mod-directory "$PWD/factorio-benchmark-data-dir/mods" \
                 -c "$PWD/factorio-benchmark-data-dir/config.ini" \
-                --test-scenario pylights/pylights-benchmark \
-                --test-arg "pylights-benchmark-$mode-$count" \
-                --test-ticks 600
+                --load-scenario "$scenario_name" \
+                > "benchmark-results/create-$mode-$count.log" 2>&1 || result=$?
+
+              if [ "${result:-0}" -ne 124 ] && [ "${result:-0}" -ne 0 ]; then
+                cat "benchmark-results/create-$mode-$count.log"
+                exit "$result"
+              fi
+              unset result
+
+              save=$(find "$PWD/factorio-benchmark-data-dir/saves" -maxdepth 1 -type f \
+                -name "*pylights-benchmark-$mode-$count*.zip" -print -quit)
+              test -n "$save"
             done
           done
           find factorio-benchmark-data-dir/saves -maxdepth 1 -type f -print
