@@ -445,8 +445,7 @@ function tests.run(player)
       storage.pylights.anchors[anchor.unit_number].registration_number
 
     if removal[1] == defines.events.on_player_mined_entity then
-      -- The mining event runs before Factorio adds the mining action to the
-      -- undo stack. This catches attempts to use a fixed latest-item index.
+      -- Reproduce mining cleanup when no previous undo item exists.
       clear_undo_stack(player)
       assert(player.undo_redo_stack.get_undo_item_count() == 0,
         "The player undo stack was not empty for the mining regression test")
