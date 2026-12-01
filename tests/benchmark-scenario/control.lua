@@ -53,6 +53,7 @@ local function run_benchmark()
     else
       local anchor = assert(surface.create_entity({
         name = "pylights-small-anchor",
+        direction = defines.direction.north,
         position = position,
         force = force
       }), "Could not create benchmark anchor " .. index)
@@ -72,7 +73,7 @@ local function run_benchmark()
     local lamp_name = mode == "baseline" and "pylights-small-north"
       or "pylights-small-lamp-north"
     local lamps = surface.find_entities_filtered({name = lamp_name})
-    assert(#lamps == count, "Incorrect benchmark lamp count")
+    assert(#lamps == count, "Expected " .. count .. " " .. lamp_name .. " entities, found " .. #lamps)
     for _, lamp in ipairs(lamps) do
       assert(lamp.energy > 0, "Benchmark lamp has no power")
     end
@@ -82,4 +83,12 @@ local function run_benchmark()
   end)
 end
 
-script.on_init(run_benchmark)
+script.on_init(function()
+  script.on_nth_tick(1, function()
+    if game.tick == 0 then
+      return
+    end
+    script.on_nth_tick(1, nil)
+    run_benchmark()
+  end)
+end)
