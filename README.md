@@ -4,30 +4,39 @@ Directional electric floodlights for Factorio 2.1, with four sizes intended for 
 
 ## Tiers
 
-| Tier | Footprint | Directional cone scale | Light size | Power while on |
-| --- | ---: | ---: | ---: | ---: |
-| Small | 1x1 | 2.5 | 2 | 5 kW |
-| Medium | 2x2 | 5 | 2 | 20 kW |
-| Large | 3x3 | 7.5 | 2 | 45 kW |
-| Huge | 4x4 | 10 | 2 | 110 kW |
+| Tier | Placement footprint | Lamp-head layout | Directional cone scale | Light size | Power while on |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Small | 1x1 | 1x1 | 2.5 | 2 | 5 kW |
+| Medium | 2x2 | 2x1 | 5 | 2 | 20 kW |
+| Large | 3x3 | 3x1 | 7.5 | 2 | 45 kW |
+| Huge | 4x4 | 4x1 | 10 | 2 | 110 kW |
 
-## Icons and entity graphics
+The lamp-head layout describes the number of heads in one horizontal row. It is separate from the placement footprint, which remains 1x1, 2x2, 3x3, and 4x4.
 
-Each tier has a distinct 64x64 transparent PNG icon under `graphics/icons/`. The icons are assigned to the inventory item, recipe, and all four internal directional lamp variants. The artwork makes the tier progression visible in the inventory and crafting interfaces: one lamp, two lamps, three lamps, and a nine-panel array.
+## Graphics
 
-These are UI icons. The placed floodlights still use the vanilla small-lamp body and light overlays; the directional beam itself is unchanged. Purpose-built in-world sprites are separate follow-up work because the four cardinal variants need matching directional artwork.
+Each tier has a 256x256 transparent PNG icon under `graphics/icons/`. The icons use the current tier designs: one, two, three, or four heads in a horizontal row. They are used by the inventory item, recipe, and directional lamp prototypes.
 
-The cone scales are proportional to each tier's footprint. They scale the vanilla directional `light-cone.png` sprite; they are not tile distances. The `LightDefinition.size` remains 2 for every tier. In the graphical investigation, increasing that value to 75 with the vanilla cone scale produced diffuse illumination, while increasing the cone sprite scale retained the directional beam.
+The editable Blender source models are:
 
-Scales 4, 6, 8, and 10 were visually confirmed to retain a directional cone at light size 2. The smaller tier values (2.5 and 5) and the interpolated large value (7.5) follow the same proportional progression. Exact useful beam lengths and widths still require measurement in the target save; sprite scale is not a guaranteed tile-coverage measurement.
+- `blender/floodlight-small.blend`
+- `blender/floodlight-medium.blend`
+- `blender/floodlight-large.blend`
+- `blender/floodlight-huge.blend`
 
-The light source is shifted to the leading edge of the building footprint in the direction the beam faces. The existing 1x1, 2x2, 3x3, and 4x4 collision and selection footprints are unchanged.
+Rendered in-world artwork is stored under `graphics/entity/floodlight/<tier>/`. Each tier has north, east, south, and west renders, with separate `off`, `on`, and `shadow` PNGs. All 48 rendered files are 256x256 RGBA images.
 
-## Direction
+The in-world renders are staged assets and are not yet connected to the lamp prototypes. The current prototypes still use Factorio's vanilla small-lamp body, shadow, and illuminated overlay. Wiring the custom directional sprites into the prototypes is the next graphics task. The directional beam itself remains Factorio's native oriented light.
+
+## Direction and lighting
 
 Each tier has four internal lamp variants with fixed north, east, south, and west light orientations.
 
 Place a floodlight, hover over it, and press the normal **Rotate** control (R by default) to rotate its beam clockwise. The mod links to the game's Rotate control, so it follows any key remapping. If an item or blueprint is held in the cursor, the normal rotate action is left alone. Rotating swaps the underlying lamp variant; it does not create a separate rendering object.
+
+The cone scales are proportional to each tier's footprint. They scale the vanilla directional `light-cone.png` sprite; they are not tile distances. The `LightDefinition.size` remains 2. Increasing that value does not produce the same directional beam as scaling the cone sprite.
+
+The light source is shifted to the leading edge of the building footprint in the direction the beam faces.
 
 ## Day/night and power
 
@@ -56,8 +65,9 @@ GitHub Actions runs Factorio 2.1.25 headless and checks:
 - A held item or cursor ghost prevents rotation.
 - Ordinary entities are unaffected.
 - The rotation system does not register tick polling.
+- All four icon files and all 48 directional artwork files exist and have the expected PNG dimensions and RGBA format.
 
-Headless Factorio validates prototype loading and runtime Lua behaviour. It does not render the light, so graphical testing is still required to establish useful beam reach, width, and full ribbon-world coverage.
+Headless Factorio validates prototype loading and runtime Lua behaviour. It does not render the light or sprites, so graphical testing is still required to establish sprite alignment, beam direction, useful beam reach, width, and ribbon-world coverage.
 
 ## Performance
 

@@ -1,3 +1,4 @@
+local floodlight_icon_size = 256
 local directional_light_size = 2
 
 local function make_light_cone(scale)
@@ -188,7 +189,7 @@ for _, tier in ipairs(tiers) do
       hidden = direction.name ~= "north",
       hidden_in_factoriopedia = direction.name ~= "north",
       icon = floodlight_icon,
-      icon_size = 64,
+      icon_size = floodlight_icon_size,
       flags = {"placeable-player", "player-creation"},
       minable = {
         mining_time = 0.2,
@@ -234,7 +235,7 @@ for _, tier in ipairs(tiers) do
     type = "item",
     name = item_name,
     icon = floodlight_icon,
-    icon_size = 64,
+    icon_size = floodlight_icon_size,
     subgroup = "circuit-network",
     order = "a[light]-b[pylights]-" .. tier.order,
     place_result = item_name .. "-north",
@@ -245,7 +246,7 @@ for _, tier in ipairs(tiers) do
     type = "recipe",
     name = item_name,
     icon = floodlight_icon,
-    icon_size = 64,
+    icon_size = floodlight_icon_size,
     enabled = false,
     energy_required = tier.recipe_time,
     ingredients = tier.ingredients,
