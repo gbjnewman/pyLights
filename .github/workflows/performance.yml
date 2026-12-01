@@ -106,12 +106,19 @@ jobs:
               save_name="pylights-benchmark-$mode-$count"
               save_path="$PWD/factorio-benchmark-data-dir/saves/$save_name.zip"
 
+              stdin_fifo="$PWD/factorio-benchmark-data-dir/server-stdin"
+              rm -f "$stdin_fifo"
+              mkfifo "$stdin_fifo"
+              tail -f /dev/null > "$stdin_fifo" &
+              stdin_pid=$!
+
               factorio \
                 --executable-path "$HOME/factorio/bin/x64/" \
                 --mod-directory "$PWD/factorio-benchmark-data-dir/mods" \
                 -c "$PWD/factorio-benchmark-data-dir/config.ini" \
                 --server-settings "$PWD/factorio-benchmark-data-dir/server-settings.json" \
                 --start-server-load-scenario "$scenario_name" \
+                < "$stdin_fifo" \
                 > "benchmark-results/create-$mode-$count.log" 2>&1 &
               server_pid=$!
 
@@ -129,14 +136,18 @@ jobs:
 
               if [ ! -s "$save_path" ]; then
                 cat "benchmark-results/create-$mode-$count.log"
-                kill "$server_pid" 2>/dev/null || true
+                kill "$server_pid" "$stdin_pid" 2>/dev/null || true
                 wait "$server_pid" 2>/dev/null || true
+                wait "$stdin_pid" 2>/dev/null || true
+                rm -f "$stdin_fifo"
                 exit 1
               fi
 
               sleep 1
-              kill "$server_pid" 2>/dev/null || true
+              kill "$server_pid" "$stdin_pid" 2>/dev/null || true
               wait "$server_pid" 2>/dev/null || true
+              wait "$stdin_pid" 2>/dev/null || true
+              rm -f "$stdin_fifo"
             done
           done
           find factorio-benchmark-data-dir/saves -maxdepth 1 -type f -print
