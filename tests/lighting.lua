@@ -49,6 +49,14 @@ local function get_helper(anchor)
   return record.helper
 end
 
+local function clear_undo_stack(player)
+  local undo_stack = player.undo_redo_stack
+
+  while undo_stack.get_undo_item_count() > 0 do
+    undo_stack.remove_undo_item(1)
+  end
+end
+
 local function assert_helper(anchor, tier)
   local direction
 
@@ -435,6 +443,14 @@ function tests.run(player)
     local helper = get_helper(anchor)
     local registration_number =
       storage.pylights.anchors[anchor.unit_number].registration_number
+
+    if removal[1] == defines.events.on_player_mined_entity then
+      -- The mining event runs before Factorio adds the mining action to the
+      -- undo stack. This catches attempts to use a fixed latest-item index.
+      clear_undo_stack(player)
+      assert(player.undo_redo_stack.get_undo_item_count() == 0,
+        "The player undo stack was not empty for the mining regression test")
+    end
 
     invoke_handler(removal[1], {
       entity = anchor,
