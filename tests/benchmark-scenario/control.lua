@@ -3,6 +3,7 @@ local count = 100
 
 local function run_benchmark()
   local surface = game.create_surface("pylights-benchmark", {
+    seed = 123456,
     autoplace_controls = {},
     width = 0,
     height = 0
@@ -13,6 +14,29 @@ local function run_benchmark()
   surface.force_generate_chunk_requests()
 
   local force = game.forces.player
+  surface.daytime = 0.5
+  surface.ticks_per_day = 1200
+
+  -- Both implementations use the same electrical supply and pole layout.
+  local supply = assert(surface.create_entity({
+    name = "electric-energy-interface",
+    position = {12, 12},
+    force = force
+  }))
+  supply.electric_buffer_size = 10000000
+  supply.power_production = 10000000
+  supply.power_usage = 0
+  supply.energy = 10000000
+
+  for row = 0, math.floor((count - 1) / 64) do
+    for column = 0, 15 do
+      assert(surface.create_entity({
+        name = "substation",
+        position = {20 + column * 16, 20 + row * 16},
+        force = force
+      }))
+    end
+  end
 
   for index = 1, count do
     local position = {
@@ -22,7 +46,7 @@ local function run_benchmark()
 
     if mode == "baseline" then
       assert(surface.create_entity({
-        name = "pylights-small-lamp-north",
+        name = "pylights-small-north",
         position = position,
         force = force
       }), "Could not create baseline lamp " .. index)
@@ -41,7 +65,15 @@ local function run_benchmark()
   log("pyLights benchmark: created " .. mode .. " with " .. count .. " floodlights")
 
   script.on_nth_tick(60, function()
-    log("pyLights benchmark: saving " .. save_name)
+    local lamp_name = mode == "baseline" and "pylights-small-north"
+      or "pylights-small-lamp-north"
+    local lamps = surface.find_entities_filtered({name = lamp_name})
+    assert(#lamps == count, "Incorrect benchmark lamp count")
+    for _, lamp in ipairs(lamps) do
+      assert(lamp.energy > 0, "Benchmark lamp has no power")
+    end
+    log("pyLights benchmark: saving " .. save_name .. " with " .. #lamps .. " powered lamps")
+    script.on_nth_tick(60, nil)
     game.server_save(save_name)
   end)
 end

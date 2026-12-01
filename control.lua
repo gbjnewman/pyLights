@@ -104,6 +104,7 @@ local function sync_helper(anchor, player_index)
 
   if helper and helper.valid
     and helper.name == expected_name
+    and helper.surface == anchor.surface
     and helper.position.x == anchor.position.x
     and helper.position.y == anchor.position.y
     and helper.force == anchor.force

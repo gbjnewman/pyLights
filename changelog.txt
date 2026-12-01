@@ -1,6 +1,5 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.2
-Status: Unreleased
 Date: 2026-12-01
 
   Features:
@@ -14,3 +13,25 @@ Date: 2026-12-01
     - The mod has not been published; no save migration or legacy prototype compatibility is included.
     - Each placed floodlight now uses two Factorio entities instead of one.
     - Headless tests pass. Graphical validation and performance benchmark results are pending.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.1.1
+Date: 2026-11-30
+
+  Features:
+    - Add Small, Medium, Large, and Huge floodlight tiers.
+    - Use native lamp prototypes for darkness-based switching and power management.
+    - Add four fixed beam directions per tier.
+    - Link the normal Rotate control to event-driven floodlight direction switching.
+    - Add Pyanodon electric-energy-distribution technology integration.
+    - Add tier-specific floodlight icons for inventory, recipes, and entity information.
+    - Keep rotation event-driven with no per-tick polling or entity scans.
+
+  Info:
+    - Light range and balance values require in-game validation.
+    - Custom in-world sprites and Blender source models are now included; the lamp prototypes still use vanilla body artwork pending integration.
+
+  Fixes:
+    - Correct oriented light size to use Factorio's documented tile radius directly.
+    - Move the light source to the front edge of each floodlight footprint.
+    - Set directional beam intensity to the maximum supported value.

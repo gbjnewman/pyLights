@@ -24,6 +24,12 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
+      - name: Check out previous implementation
+        uses: actions/checkout@v7
+        with:
+          ref: 441e7d11add00d0171cfff35d8de38c0327967ad
+          path: benchmark-baseline
+
       - name: Cache Factorio headless
         id: factorio-cache
         uses: actions/cache@v6
@@ -44,7 +50,6 @@ jobs:
           mkdir -p factorio-benchmark-data-dir/mods
           mkdir -p factorio-benchmark-data-dir/saves
           mkdir -p benchmark-results
-          ln -s "$GITHUB_WORKSPACE" factorio-benchmark-data-dir/mods/pylights
           cat > factorio-benchmark-data-dir/mods/mod-list.json <<'JSON'
           {
             "mods": [
@@ -93,6 +98,11 @@ jobs:
           mkdir -p factorio-benchmark-data-dir/scenarios
 
           for mode in baseline new; do
+            if [ "$mode" = baseline ]; then
+              ln -sfn "$GITHUB_WORKSPACE/benchmark-baseline" factorio-benchmark-data-dir/mods/pylights
+            else
+              ln -sfn "$GITHUB_WORKSPACE" factorio-benchmark-data-dir/mods/pylights
+            fi
             for count in 100 500 1000; do
               scenario_name="pylights-benchmark-$mode-$count"
               scenario_dir="factorio-benchmark-data-dir/scenarios/$scenario_name"
@@ -118,6 +128,7 @@ jobs:
                 --mod-directory "$PWD/factorio-benchmark-data-dir/mods" \
                 -c "$PWD/factorio-benchmark-data-dir/config.ini" \
                 --server-settings "$PWD/factorio-benchmark-data-dir/server-settings.json" \
+                --map-gen-seed 123456 \
                 --start-server-load-scenario "$scenario_name" \
                 < "$stdin_fifo" \
                 > "benchmark-results/create-$mode-$count.log" 2>&1 &
@@ -156,10 +167,14 @@ jobs:
       - name: Benchmark baseline and anchor/helper implementations
         run: |
           for mode in baseline new; do
+            if [ "$mode" = baseline ]; then
+              ln -sfn "$GITHUB_WORKSPACE/benchmark-baseline" factorio-benchmark-data-dir/mods/pylights
+            else
+              ln -sfn "$GITHUB_WORKSPACE" factorio-benchmark-data-dir/mods/pylights
+            fi
             for count in 100 500 1000; do
-              save=$(find "$PWD/factorio-benchmark-data-dir/saves" -maxdepth 1 -type f \
-                -name "*pylights-benchmark-$mode-$count*.zip" -print -quit)
-              test -n "$save"
+              save="$PWD/factorio-benchmark-data-dir/saves/pylights-benchmark-$mode-$count.zip"
+              test -s "$save"
 
               echo "Benchmarking $mode with $count floodlights"
               factorio \
@@ -174,6 +189,26 @@ jobs:
             done
           done
 
+      - name: Summarize benchmark timings
+        run: |
+          python3 - <<'PY'
+          import csv
+          import pathlib
+          import statistics
+
+          print("mode,count,samples,whole_update_ms,entity_update_ms,script_update_ms,save_bytes")
+          for mode in ("baseline", "new"):
+              for count in (100, 500, 1000):
+                  path = pathlib.Path(f"benchmark-results/{mode}-{count}.log")
+                  lines = path.read_text().splitlines()
+                  header = next(line for line in lines if line.startswith("tick,timestamp,"))
+                  rows = list(csv.DictReader([header] + [line for line in lines if line.split(",")[0].isdigit() and len(line.split(",")) == len(header.split(","))]))
+                  assert len(rows) == 10800, (mode, count, len(rows))
+                  timings = [statistics.mean(float(row[key]) for row in rows) / 1e6 for key in ("wholeUpdate", "entityUpdate", "scriptUpdate")]
+                  save = pathlib.Path(f"factorio-benchmark-data-dir/saves/pylights-benchmark-{mode}-{count}.zip")
+                  print(f"{mode},{count},{len(rows)}," + ",".join(f"{value:.6f}" for value in timings) + f",{save.stat().st_size}")
+          PY
+
       - name: Upload benchmark results
         if: always()
         uses: actions/upload-artifact@v4
@@ -181,5 +216,5 @@ jobs:
           name: pylights-performance-benchmark
           path: |
             benchmark-results/
-            factorio-benchmark-data-dir/
+            factorio-benchmark-data-dir/saves/*.zip
           if-no-files-found: warn

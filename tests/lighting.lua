@@ -69,6 +69,7 @@ local function assert_helper(anchor, tier)
   assert(helper.position.x == anchor.position.x
     and helper.position.y == anchor.position.y,
     "The helper is not positioned at its anchor")
+  assert(helper.surface == anchor.surface, "The helper surface differs from its anchor")
   assert(helper.force == anchor.force, "The helper force differs from its anchor")
   assert(helper.quality.name == anchor.quality.name,
     "The helper quality differs from its anchor")
@@ -195,6 +196,7 @@ function tests.run(player)
     "The headless test player has no cursor stack in the god controller")
 
   test_prototypes()
+  test_event_filters()
 
   local surface = game.surfaces["pylights-test"]
 
@@ -211,6 +213,15 @@ function tests.run(player)
   surface.force_generate_chunk_requests()
   assert(player.teleport({0, 0}, surface),
     "Could not move the test player to the empty test surface")
+
+  local other_surface = game.create_surface("pylights-test-teleport", {
+    autoplace_controls = {},
+    width = 0,
+    height = 0
+  })
+  other_surface.generate_with_lab_tiles = true
+  other_surface.request_to_generate_chunks({0, 0}, 5)
+  other_surface.force_generate_chunk_requests()
 
   local build_handler = assert(script.get_event_handler(defines.events.on_built_entity),
     "The player build event handler is not registered")
@@ -320,13 +331,31 @@ function tests.run(player)
       assert(count_helpers(surface, teleported_position, tier) == 1,
         "Teleporting the anchor did not move its helper")
 
+      assert(count_helpers(surface, clone_position, tier) == 0,
+        "Teleport left a helper at the old position")
+
+      -- A same-position move between surfaces must also replace the helper.
+      old_position = clone.position
+      assert(clone.teleport(teleported_position, other_surface),
+        "Could not teleport the cloned anchor between surfaces")
+      script.raise_script_teleported({
+        entity = clone,
+        old_surface_index = surface.index,
+        old_position = old_position
+      })
+      assert_helper(clone, tier)
+      assert(count_helpers(surface, teleported_position, tier) == 0,
+        "Cross-surface teleport left a helper on the old surface")
+      assert(count_helpers(other_surface, teleported_position, tier) == 1,
+        "Cross-surface teleport did not create a helper")
+
       -- Remove the clone and original. The helper must be removed immediately
       -- by script_raised_destroy; the destruction registration then clears storage.
       local clone_unit_number = clone.unit_number
       local clone_registration =
         storage.pylights.anchors[clone_unit_number].registration_number
       clone.destroy({raise_destroy = true})
-      assert(count_helpers(surface, clone_position, tier) == 0,
+      assert(count_helpers(other_surface, teleported_position, tier) == 0,
         "Destroying the cloned anchor left a helper")
       invoke_handler(defines.events.on_object_destroyed, {
         registration_number = clone_registration
@@ -456,9 +485,7 @@ function tests.run(player)
   for _, entity in ipairs({
     robot_anchor,
     platform_anchor,
-    revived_anchor,
-    clone_source,
-    clone_anchor
+    revived_anchor
   }) do
     if entity and entity.valid then
       local registration_number =
