@@ -8,6 +8,7 @@ on:
       - ".github/workflows/performance.yml"
       - "control.lua"
       - "prototypes/floodlight.lua"
+      - "scenarios/pylights-benchmark/control.lua"
   workflow_dispatch:
 
 permissions:
