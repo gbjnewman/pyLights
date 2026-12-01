@@ -160,7 +160,22 @@ function tests.run(player)
 
   test_prototypes()
 
-  local surface = player.surface
+  local surface = game.surfaces["pylights-test"]
+
+  if not surface then
+    surface = game.create_surface("pylights-test", {
+      autoplace_controls = {},
+      width = 0,
+      height = 0
+    })
+  end
+
+  surface.generate_with_lab_tiles = true
+  surface.request_to_generate_chunks({0, 0}, 5)
+  surface.force_generate_chunk_requests()
+  assert(player.teleport({0, 0}, surface),
+    "Could not move the test player to the empty test surface")
+
   local build_handler = assert(script.get_event_handler(defines.events.on_built_entity),
     "The player build event handler is not registered")
   local robot_build_handler = assert(script.get_event_handler(defines.events.on_robot_built_entity),
@@ -185,8 +200,8 @@ function tests.run(player)
     for _, placement_direction in ipairs(directions) do
       index = index + 1
       local position = {
-        112 + ((index - 1) % 4) * 16,
-        112 + math.floor((index - 1) / 4) * 16
+        16 + ((index - 1) % 4) * 16,
+        16 + math.floor((index - 1) / 4) * 16
       }
       local anchor = build_anchor(
         player,
@@ -276,7 +291,7 @@ function tests.run(player)
 
   -- Script-created anchors must be handled when the creating mod raises the
   -- documented script_raised_built event.
-  local script_position = {64, 160}
+  local script_position = {16, 96}
   create_chunks(surface, script_position)
   local scripted_anchor = assert(surface.create_entity({
     name = "pylights-small-anchor",
@@ -289,7 +304,7 @@ function tests.run(player)
   -- The same callback handles robot and space-platform build event payloads.
   -- Calling the registered handler directly tests its shared behaviour without
   -- constructing a separate robot network or space platform in this scenario.
-  local robot_position = {80, 160}
+  local robot_position = {32, 96}
   local robot_anchor = assert(surface.create_entity({
     name = "pylights-medium-anchor",
     position = robot_position,
@@ -298,7 +313,7 @@ function tests.run(player)
   robot_build_handler({entity = robot_anchor})
   assert_helper(robot_anchor, "medium")
 
-  local platform_position = {96, 160}
+  local platform_position = {48, 96}
   local platform_anchor = assert(surface.create_entity({
     name = "pylights-large-anchor",
     position = platform_position,
@@ -338,7 +353,7 @@ function tests.run(player)
   }
 
   for event_index, removal in ipairs(removal_events) do
-    local position = {112 + event_index * 12, 160}
+    local position = {60 + event_index * 12, 96}
     local anchor = assert(surface.create_entity({
       name = "pylights-small-anchor",
       position = position,
@@ -366,8 +381,8 @@ function tests.run(player)
 
   -- The helper clone event discards cloned internal lamps; the cloned anchor
   -- event is responsible for creating the destination's tracked helper.
-  local clone_source_position = {160, 160}
-  local clone_destination_position = {176, 160}
+  local clone_source_position = {112, 96}
+  local clone_destination_position = {128, 96}
   local clone_source = assert(surface.create_entity({
     name = "pylights-small-anchor",
     position = clone_source_position,
