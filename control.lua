@@ -7,7 +7,6 @@ local directions = {
 
 local tiers = {"small", "medium", "large", "huge"}
 local anchor_tiers = {}
-local helper_names = {}
 local anchor_names = {}
 
 for _, tier in ipairs(tiers) do
@@ -15,9 +14,6 @@ for _, tier in ipairs(tiers) do
   anchor_tiers[anchor_name] = tier
   table.insert(anchor_names, anchor_name)
 
-  for _, direction in pairs(directions) do
-    helper_names["pylights-" .. tier .. "-lamp-" .. direction] = true
-  end
 end
 
 local function make_name_filters(names)
@@ -35,13 +31,6 @@ end
 
 local anchor_filters = make_name_filters(anchor_names)
 local clone_filters = make_name_filters(anchor_names)
-
-for name in pairs(helper_names) do
-  table.insert(clone_filters, {
-    filter = "name",
-    name = name
-  })
-end
 
 local function get_state()
   storage.pylights = storage.pylights or {}
@@ -159,13 +148,7 @@ local function on_blueprint_settings_pasted(event)
 end
 
 local function on_cloned(event)
-  if anchor_tiers[event.source.name] then
-    sync_helper(event.destination)
-  elseif helper_names[event.source.name] and event.destination.valid then
-    -- Area cloning can clone the internal helper as well as its visible anchor.
-    -- Discard that copy; the anchor's clone event creates its own tracked helper.
-    event.destination.destroy()
-  end
+  sync_helper(event.destination)
 end
 
 local function on_teleported(event)

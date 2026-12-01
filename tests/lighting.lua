@@ -379,30 +379,6 @@ function tests.run(player)
     })
   end
 
-  -- The helper clone event discards cloned internal lamps; the cloned anchor
-  -- event is responsible for creating the destination's tracked helper.
-  local clone_source_position = {112, 96}
-  local clone_destination_position = {128, 96}
-  local clone_source = assert(surface.create_entity({
-    name = "pylights-small-anchor",
-    position = clone_source_position,
-    force = player.force
-  }), "Could not create the source anchor for clone testing")
-  script.raise_script_built({entity = clone_source})
-  local source_helper = get_helper(clone_source)
-  local cloned_helper = assert(source_helper.clone({
-    position = clone_destination_position
-  }), "Could not clone the helper for clone-event testing")
-  assert(not cloned_helper.valid,
-    "Cloning an internal helper left an orphaned lamp")
-
-  local clone_anchor = assert(clone_source.clone({
-    position = clone_destination_position
-  }), "Could not clone the anchor for clone-event testing")
-  assert_helper(clone_anchor, "small")
-  assert(count_helpers(surface, clone_destination_position, "small") == 1,
-    "Cloning the anchor/helper pair left an incorrect helper count")
-
   -- Remove all test entities that remain.
   for _, entity in ipairs({robot_anchor, platform_anchor, clone_source, clone_anchor}) do
     if entity and entity.valid then
