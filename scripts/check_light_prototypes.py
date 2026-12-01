@@ -233,10 +233,17 @@ def check():
             assert close(light["intensity"], 1.0)
 
             actual_shift = vector(light["shift"])
-            assert all(close(component, 0.0) for component in actual_shift), (
+            expected_shift = (
+                0.0,
+                -40.0 * spec["sprite_scale"] / 32.0,
+            )
+            assert all(
+                close(actual, expected)
+                for actual, expected in zip(actual_shift, expected_shift)
+            ), (
                 helper_name,
                 actual_shift,
-                (0.0, 0.0),
+                expected_shift,
             )
 
             checked_helpers += 1
@@ -265,7 +272,7 @@ def check():
     print("PASS: four anchor prototypes use the correct cardinal off and shadow artwork.")
     print("PASS: all 16 internal lamp helpers use the matching lit artwork.")
     print("PASS: all 16 helpers retain tier power, darkness thresholds, cone scales, and cardinal orientations.")
-    print("PASS: all 16 light sources remain centred on their anchors.")
+    print("PASS: all 16 light sources use the sprite-scaled lamp-head offset.")
     print("PASS: all 48 directional sprites and four icons exist as 256px RGBA PNGs.")
     print("PASS: helper entities are non-selectable, non-minable, non-blueprintable, and non-colliding.")
     print("PASS: native rotation, flip, clone, and destruction events are registered.")

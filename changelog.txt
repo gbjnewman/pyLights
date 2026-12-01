@@ -1,4 +1,16 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.6
+Date: 2026-12-02
+
+  Fixes:
+    - Position the light source at the lamp-head centre instead of the anchor origin.
+    - Convert the rendered pixel offset to tiles and scale it for each tier's artwork.
+
+  Info:
+    - Prototype validation checks the source offset for all 16 lamp helpers.
+    - In-game visual alignment still requires confirmation.
+
+---------------------------------------------------------------------------------------------------
 Version: 0.1.5
 Date: 2026-12-02
 
@@ -7,11 +19,10 @@ Date: 2026-12-02
     - Restrict settings interaction to the anchor's normal selection box.
     - Remove extended sprite hit-testing and its runtime entity search.
     - Respect the player's configured Open GUI key binding.
-    - Centre the light source on the anchor instead of applying a footprint-scaled offset.
 
   Info:
-    - Headless tests cover clicks inside and outside the selection box, clicks over GUIs, and centred source positions for all 16 helpers.
-    - Actual mouse interaction and Always on behaviour still require in-game validation.
+    - Headless tests cover clicks inside and outside the selection box and clicks over GUIs.
+    - The settings click area has been confirmed in-game; Always on behaviour still requires validation.
 
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.4

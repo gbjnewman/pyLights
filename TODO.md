@@ -12,7 +12,7 @@ The current lamp-head layouts are Small 1x1, Medium 2x1, Large 3x1, and Huge 4x1
 - [x] Connect directional off/shadow artwork to four anchor prototypes and on artwork to 16 lamp helpers.
 - [x] Review the four directional renders for each tier and confirm they are distinct cardinal views.
 - [x] Confirm each sprite's lamp-face direction matches its native light direction in-game; cardinal facing is correct.
-- [x] Remove the footprint-scaled light-source displacement; centre the light source on the anchor to match the centred lamp-head array.
+- [x] Position the light source at the lamp-head centre using a 40-pixel sprite offset converted to tiles and scaled for each tier.
 - [ ] Check sprite scale, shift, overhang, clipping, and shadow placement at normal gameplay zoom.
 - [ ] Confirm the off and on artwork changes correctly in-game.
 
@@ -28,7 +28,7 @@ This is a pre-release implementation change. The mod has not been published, so 
 - [x] Add four internal lamp-helper variants per tier (16 total), each using the matching directional on artwork and native oriented light definition.
 - [x] Keep the existing player-facing item prototypes, item names, icons, recipes, ingredients, technology unlocks, stack sizes, and locale. Point each existing item at its new visible anchor.
 - [x] Do not add a second player-facing item or a hidden placement item.
-- [x] Preserve the existing tier health, mining result, collision footprint, selection footprint, placement grid, beam scale, light size, power demand, and day/night thresholds; centre the light source on the lamp-head array.
+- [x] Preserve the existing tier health, mining result, collision footprint, selection footprint, placement grid, beam scale, light size, power demand, and day/night thresholds; position the light source at the lamp-head centre using the sprite-scaled offset.
 - [x] Ensure native four-way direction and check the corresponding sprite references (visual check below).
 - [x] Ensure the helper is not player-selectable, mineable, deconstructable, blueprintable, colliding, or a military target.
 - [ ] Confirm the helper's illuminated sprite overlays the visible anchor correctly without duplicating the body or shadow; verify render layer and draw order in-game.
@@ -75,7 +75,8 @@ This is a pre-release implementation change. The mod has not been published, so 
 - [x] Verify undo and redo of placement and rotation leave the anchor and helper in the correct state (manually verified in-game).
 - [x] Verify player-mining cleanup with an empty undo stack; helper removal must not create an independent undo action.
 - [ ] Verify helper interaction restrictions in the client (prototype validation passed).
-- [x] Verify loaded prototype power demand, darkness thresholds, light cone, cardinal orientation, and centred source position (actual visual alignment and day/night behaviour still require gameplay tests).
+- [x] Verify loaded prototype power demand, darkness thresholds, light cone, cardinal orientation, and sprite-scaled lamp-head source offset (actual visual alignment and day/night behaviour still require gameplay tests).
+- [x] Verify the expected light-source offset is applied to all 16 helper prototypes.
 - [x] Verify event filters exclude unrelated entities and no tick handler, periodic world scan, or runtime entity search is registered.
 - [x] Verify the settings GUI opens only inside the anchor's normal selection box and ignores clicks over GUIs or on visible sprite overhang.
 - [x] Run the Factorio 2.1.25 headless CI suite (passed for the current implementation; rerun before merge).

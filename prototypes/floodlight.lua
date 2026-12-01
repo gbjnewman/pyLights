@@ -1,5 +1,6 @@
 local floodlight_icon_size = 256
 local directional_light_size = 2
+local lamp_head_offset_y_pixels = -40
 
 local function make_light_cone(scale)
   return {
@@ -165,9 +166,13 @@ local function make_helper_light(tier, direction)
     type = "oriented",
     picture = make_light_cone(tier.beam_scale),
     rotation_shift = direction.rotation_shift,
-    -- The lamp-head array is centred on the anchor, so the light source
-    -- must remain at the anchor origin for every tier and direction.
-    shift = {0, 0},
+    -- The lamp-head centre is 40 rendered pixels above the sprite origin.
+    -- LightDefinition.shift uses tiles, so convert the pixel offset using
+    -- the same scale as the lamp artwork.
+    shift = {
+      0,
+      lamp_head_offset_y_pixels * tier.lamp_picture_scale / 32
+    },
     size = directional_light_size,
     intensity = 1.0,
     color = {r = 1, g = 0.97, b = 0.9}
