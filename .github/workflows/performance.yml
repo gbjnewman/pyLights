@@ -42,6 +42,7 @@ jobs:
       - name: Prepare isolated benchmark directory
         run: |
           mkdir -p factorio-benchmark-data-dir/mods
+          mkdir -p factorio-benchmark-data-dir/saves
           mkdir -p benchmark-results
           ln -s "$GITHUB_WORKSPACE" factorio-benchmark-data-dir/mods/pylights
           cat > factorio-benchmark-data-dir/mods/mod-list.json <<'JSON'
