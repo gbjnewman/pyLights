@@ -52,6 +52,32 @@ jobs:
             ]
           }
           JSON
+          cat > factorio-benchmark-data-dir/server-settings.json <<'JSON'
+          {
+            "name": "pyLights performance benchmark",
+            "description": "Temporary headless entity-overhead benchmark",
+            "tags": [],
+            "max_players": 1,
+            "visibility": {"public": false, "lan": false},
+            "username": "",
+            "password": "",
+            "token": "",
+            "game_password": "",
+            "require_user_verification": false,
+            "max_upload_in_kilobytes_per_second": 0,
+            "max_upload_slots": 5,
+            "minimum_latency_in_ticks": 0,
+            "ignore_player_limit_for_returning_players": false,
+            "allow_commands": "admins-only",
+            "autosave_interval": 0,
+            "autosave_slots": 1,
+            "afk_autokick_interval": 0,
+            "auto_pause": false,
+            "only_admins_can_pause_the_game": true,
+            "autosave_only_on_server": true,
+            "non_blocking_saving": true
+          }
+          JSON
           cat > factorio-benchmark-data-dir/config.ini <<INI
           [path]
           read-data=__PATH__executable__/../../data
@@ -77,22 +103,40 @@ jobs:
                 tests/benchmark-scenario/control.lua > "$scenario_dir/control.lua"
 
               echo "Creating $mode save with $count floodlights"
-              timeout 15s factorio \
+              save_name="pylights-benchmark-$mode-$count"
+              save_path="$PWD/factorio-benchmark-data-dir/saves/$save_name.zip"
+
+              factorio \
                 --executable-path "$HOME/factorio/bin/x64/" \
                 --mod-directory "$PWD/factorio-benchmark-data-dir/mods" \
                 -c "$PWD/factorio-benchmark-data-dir/config.ini" \
-                --load-scenario "$scenario_name" \
-                > "benchmark-results/create-$mode-$count.log" 2>&1 || result=$?
+                --server-settings "$PWD/factorio-benchmark-data-dir/server-settings.json" \
+                --start-server-load-scenario "$scenario_name" \
+                > "benchmark-results/create-$mode-$count.log" 2>&1 &
+              server_pid=$!
 
-              if [ "${result:-0}" -ne 124 ] && [ "${result:-0}" -ne 0 ]; then
+              for attempt in $(seq 1 30); do
+                if [ -s "$save_path" ]; then
+                  break
+                fi
+
+                if ! kill -0 "$server_pid" 2>/dev/null; then
+                  break
+                fi
+
+                sleep 1
+              done
+
+              if [ ! -s "$save_path" ]; then
                 cat "benchmark-results/create-$mode-$count.log"
-                exit "$result"
+                kill "$server_pid" 2>/dev/null || true
+                wait "$server_pid" 2>/dev/null || true
+                exit 1
               fi
-              unset result
 
-              save=$(find "$PWD/factorio-benchmark-data-dir/saves" -maxdepth 1 -type f \
-                -name "*pylights-benchmark-$mode-$count*.zip" -print -quit)
-              test -n "$save"
+              sleep 1
+              kill "$server_pid" 2>/dev/null || true
+              wait "$server_pid" 2>/dev/null || true
             done
           done
           find factorio-benchmark-data-dir/saves -maxdepth 1 -type f -print

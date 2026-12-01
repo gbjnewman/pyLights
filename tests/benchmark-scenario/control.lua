@@ -39,7 +39,7 @@ local function run_benchmark()
 
   local save_name = "pylights-benchmark-" .. mode .. "-" .. count
   log("pyLights benchmark: saving " .. mode .. " with " .. count .. " floodlights")
-  game.auto_save(save_name)
+  game.server_save(save_name)
 end
 
 script.on_init(run_benchmark)
