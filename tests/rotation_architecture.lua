@@ -7,7 +7,10 @@ end
 
 local function find_anchor(surface, position)
   local found = surface.find_entities_filtered({
-    position = position,
+    area = {
+      {position[1] - 2, position[2] - 2},
+      {position[1] + 2, position[2] + 2}
+    },
     name = "pylights-small-rotation-test-anchor"
   })
 
@@ -16,7 +19,10 @@ end
 
 local function find_helper(surface, position, direction)
   local found = surface.find_entities_filtered({
-    position = position,
+    area = {
+      {position[1] - 2, position[2] - 2},
+      {position[1] + 2, position[2] + 2}
+    },
     name = "pylights-small-rotation-test-lamp-" .. direction
   })
 
@@ -32,7 +38,10 @@ local function count_helpers(surface, position)
   }
 
   return #surface.find_entities_filtered({
-    position = position,
+    area = {
+      {position[1] - 2, position[2] - 2},
+      {position[1] + 2, position[2] + 2}
+    },
     name = names
   })
 end
