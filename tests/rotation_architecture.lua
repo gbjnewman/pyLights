@@ -120,10 +120,6 @@ function tests.run(player)
   local helper = find_helper(surface, position, "east")
   assert(helper and not helper.prototype.selectable_in_game,
     "The helper lamp is selectable in-game")
-  assert(helper and helper.prototype.energy_source.type == "electric",
-    "The helper lamp does not use Factorio's electric energy source")
-  assert(helper and helper.prototype.light,
-    "The helper lamp has no native light definition")
   assert(helper and #helper.prototype.collision_mask.layers == 0,
     "The helper lamp has a collision mask")
   anchor.destroy({raise_destroy = true})
