@@ -1,0 +1,109 @@
+name: Factorio Performance Benchmark
+
+on:
+  push:
+    branches:
+      - implementation/native-rotatable-floodlights
+    paths:
+      - ".github/workflows/performance.yml"
+      - "control.lua"
+      - "prototypes/floodlight.lua"
+      - "tests/performance.lua"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    name: Factorio 2.1.25 entity overhead benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Cache Factorio headless
+        id: factorio-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/factorio
+          key: factorio-headless-2.1.25
+
+      - name: Download Factorio 2.1.25 headless
+        if: steps.factorio-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://factorio.com/get-download/2.1.25/headless/linux64" | tar -xJ -C "$HOME"
+
+      - name: Add Factorio to PATH
+        run: echo "$HOME/factorio/bin/x64" >> "$GITHUB_PATH"
+
+      - name: Prepare isolated benchmark directory
+        run: |
+          mkdir -p factorio-benchmark-data-dir/mods
+          mkdir -p benchmark-results
+          ln -s "$GITHUB_WORKSPACE" factorio-benchmark-data-dir/mods/pylights
+          cat > factorio-benchmark-data-dir/mods/mod-list.json <<'JSON'
+          {
+            "mods": [
+              {"name": "base", "enabled": true},
+              {"name": "pylights", "enabled": true}
+            ]
+          }
+          JSON
+          cat > factorio-benchmark-data-dir/config.ini <<INI
+          [path]
+          read-data=__PATH__executable__/../../data
+          write-data=$GITHUB_WORKSPACE/factorio-benchmark-data-dir
+
+          [other]
+          check_updates=false
+          INI
+
+      - name: Create benchmark saves
+        run: |
+          for mode in baseline new; do
+            for count in 100 500 1000; do
+              echo "Creating $mode save with $count floodlights"
+              factorio \
+                --executable-path "$HOME/factorio/bin/x64/" \
+                --mod-directory "$PWD/factorio-benchmark-data-dir/mods" \
+                -c "$PWD/factorio-benchmark-data-dir/config.ini" \
+                --test-scenario base/freeplay \
+                --test-arg "pylights-benchmark-$mode-$count" \
+                --test-ticks 600
+            done
+          done
+          find factorio-benchmark-data-dir/saves -maxdepth 1 -type f -print
+
+      - name: Benchmark baseline and anchor/helper implementations
+        run: |
+          for mode in baseline new; do
+            for count in 100 500 1000; do
+              save=$(find "$PWD/factorio-benchmark-data-dir/saves" -maxdepth 1 -type f \
+                -name "*pylights-benchmark-$mode-$count*.zip" -print -quit)
+              test -n "$save"
+
+              echo "Benchmarking $mode with $count floodlights"
+              factorio \
+                --executable-path "$HOME/factorio/bin/x64/" \
+                --mod-directory "$PWD/factorio-benchmark-data-dir/mods" \
+                -c "$PWD/factorio-benchmark-data-dir/config.ini" \
+                --benchmark "$save" \
+                --benchmark-ticks 3600 \
+                --benchmark-runs 3 \
+                --benchmark-verbose all \
+                > "benchmark-results/$mode-$count.log" 2>&1
+            done
+          done
+
+      - name: Upload benchmark results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pylights-performance-benchmark
+          path: |
+            benchmark-results/
+            factorio-benchmark-data-dir/
+          if-no-files-found: warn
