@@ -202,8 +202,9 @@ jobs:
                   path = pathlib.Path(f"benchmark-results/{mode}-{count}.log")
                   lines = path.read_text().splitlines()
                   header = next(line for line in lines if line.startswith("tick,timestamp,"))
-                  rows = list(csv.DictReader([header] + [line for line in lines if line.split(",")[0].isdigit() and len(line.split(",")) == len(header.split(","))]))
+                  rows = list(csv.DictReader([header] + [line for line in lines if line.split(",")[0].startswith("t") and line.split(",")[0][1:].isdigit() and len(line.split(",")) == len(header.split(","))]))
                   assert len(rows) == 10800, (mode, count, len(rows))
+                  assert [int(row["tick"][1:]) for row in rows] == list(range(3600)) * 3
                   timings = [statistics.mean(float(row[key]) for row in rows) / 1e6 for key in ("wholeUpdate", "entityUpdate", "scriptUpdate")]
                   save = pathlib.Path(f"factorio-benchmark-data-dir/saves/pylights-benchmark-{mode}-{count}.zip")
                   print(f"{mode},{count},{len(rows)}," + ",".join(f"{value:.6f}" for value in timings) + f",{save.stat().st_size}")

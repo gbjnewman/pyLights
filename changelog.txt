@@ -12,7 +12,7 @@ Date: 2026-12-01
   Info:
     - The mod has not been published; no save migration or legacy prototype compatibility is included.
     - Each placed floodlight now uses two Factorio entities instead of one.
-    - Headless tests pass. Graphical validation and performance benchmark results are pending.
+    - Headless regression tests pass. At 1,000 Small floodlights, the measured increase was approximately 0.0034 ms per simulation tick on an isolated test map; see README.md. Graphical validation and remaining lifecycle checks are pending.
 
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.1

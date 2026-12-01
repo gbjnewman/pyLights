@@ -85,3 +85,15 @@ Headless Factorio validates prototype loading and runtime Lua behaviour. It does
 The new architecture uses one additional simple entity per placed floodlight. The native lamp remains the only light source and power consumer. The additional entity adds entity-manager and memory/save-state overhead; the Lua runtime adds no per-tick work.
 
 A headless benchmark compares the pinned previous implementation (`441e7d1`) with the anchor/helper arrangement at 100, 500, and 1,000 floodlights. This isolates simulation/entity-manager overhead. It does not measure GPU rendering cost; graphical performance still needs to be checked in-game. Actual robot operations, area cloning, and save/reload remain unverified.
+
+### Measured headless performance
+
+Factorio 2.1.25, [benchmark run 46647517102](https://github.com/gbjnewman/pyLights/actions/runs/46647517102), implementation commit `49676eb` and pinned baseline `441e7d1`. Each case uses a fixed-seed lab map, identical placement and electric grid, 100, 500 or 1,000 Small north-facing floodlights, and a 1,200-tick day/night cycle. The setup asserts the expected number of powered native lamps. Each save was benchmarked three times for 3,600 ticks. The raw benchmark logs completed successfully; the workflow summary parser failed because tick indices are prefixed with `t`. The following means were independently extracted from all 10,800 validated samples per case. All times are milliseconds per tick; save sizes are compressed bytes.
+
+| Lamps | Old update | New update | Old entity | New entity | Old script | New script | Old save (B) | New save (B) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 0.128924 | 0.122929 | 0.005636 | 0.007670 | 0.000116 | 0.000112 | 801,155 | 804,568 |
+| 500 | 0.121065 | 0.122519 | 0.005538 | 0.005428 | 0.000116 | 0.000093 | 807,399 | 822,355 |
+| 1000 | 0.120480 | 0.123892 | 0.005463 | 0.005651 | 0.000102 | 0.000120 | 814,064 | 837,976 |
+
+At 1,000 lamps, the measured total update difference is about +0.0034 ms/tick and the compressed save is 23,912 bytes larger. Script timing includes all active scripts, not just pyLights. The measured simulation cost is small relative to the 16.67 ms/tick budget for 60 UPS, but these are single-runner, isolated-map results with timing variability, not a guarantee for a large Pyanodon factory. Rendering/GPU overhead, actual day/night transitions and the client appearance still require in-game validation. See TODO.md for the remaining lifecycle checks.
