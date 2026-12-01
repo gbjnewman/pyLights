@@ -8,7 +8,6 @@ on:
       - ".github/workflows/performance.yml"
       - "control.lua"
       - "prototypes/floodlight.lua"
-      - "tests/performance.lua"
   workflow_dispatch:
 
 permissions:
@@ -70,7 +69,7 @@ jobs:
                 --executable-path "$HOME/factorio/bin/x64/" \
                 --mod-directory "$PWD/factorio-benchmark-data-dir/mods" \
                 -c "$PWD/factorio-benchmark-data-dir/config.ini" \
-                --test-scenario base/freeplay \
+                --test-scenario pylights/pylights-benchmark \
                 --test-arg "pylights-benchmark-$mode-$count" \
                 --test-ticks 600
             done

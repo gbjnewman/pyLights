@@ -201,24 +201,10 @@ local function initialize_storage()
 end
 
 local lighting_tests
-local performance_tests
-local benchmark_mode
-local benchmark_count
 
 if script.test_arg == "pylights" then
   -- Factorio requires modules to be loaded while control.lua is being parsed.
   lighting_tests = require("tests.lighting")
-elseif script.test_arg then
-  benchmark_mode, benchmark_count =
-    string.match(script.test_arg, "^pylights%-benchmark%-(%a+)%-(%d+)$")
-
-  if benchmark_mode == "baseline" or benchmark_mode == "new" then
-    performance_tests = require("tests.performance")
-    benchmark_count = tonumber(benchmark_count)
-  else
-    benchmark_mode = nil
-    benchmark_count = nil
-  end
 end
 
 local function run_tests()
@@ -246,11 +232,6 @@ if script.test_arg == "pylights" then
   end)
 
   script.on_event(defines.events.on_player_created, run_tests)
-elseif benchmark_mode then
-  script.on_init(function()
-    initialize_storage()
-    performance_tests.run(benchmark_mode, benchmark_count)
-  end)
 else
   script.on_init(initialize_storage)
 end
