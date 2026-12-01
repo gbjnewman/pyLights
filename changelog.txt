@@ -14,6 +14,10 @@ Date: 2026-12-01
     - Each placed floodlight now uses two Factorio entities instead of one.
     - Headless regression tests pass. At 1,000 Small floodlights, the measured increase was approximately 0.0034 ms per simulation tick on an isolated test map; see README.md. Graphical validation and remaining lifecycle checks are pending.
 
+  Fixes:
+    - Remove internal lamp helpers without assuming a player undo item exists.
+    - Let Factorio select undo items automatically for helper creation and player-driven replacement.
+
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.1
 Date: 2026-11-30

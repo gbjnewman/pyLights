@@ -72,7 +72,7 @@ GitHub Actions runs Factorio 2.1.25 headless and checks:
 - All 16 helpers retain their tier power demand, darkness thresholds, cone scales, and directional offsets.
 - Placement and native rotation work through all four directions for every tier.
 - Exactly one helper is maintained through placement, rotation, flipping, direct anchor cloning, and script-raised builds and ghost revival.
-- The registered player-mining, robot-mining, space-platform-mining and death callbacks are tested directly; script-raised destruction is also exercised.
+- The registered player-mining, robot-mining, space-platform-mining and death callbacks are tested directly, including player mining with an empty undo queue; script-raised destruction is also exercised.
 - Placement and rotation helper changes are grouped with their corresponding undo actions; actual undo/redo playback remains to be verified.
 - Helper prototypes are non-selectable, non-minable, non-blueprintable, and non-colliding.
 - The runtime has no custom Rotate input, tick polling, or periodic entity scans.

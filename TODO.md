@@ -61,7 +61,7 @@ This is a pre-release implementation change. The mod has not been published, so 
 - [ ] Verify real mining, death and robot/platform removal (direct callback and script-destruction tests passed).
 - [ ] Verify actual robot blueprint placement and area cloning (direct cloning, script build and ghost revival passed).
 - [ ] Verify undo and redo of placement and rotation leave the anchor and helper in the correct state.
-- [ ] Verify player-mining cleanup with an empty undo stack; the handler must not assume a previous undo item exists.
+- [x] Verify player-mining cleanup with an empty undo stack; helper removal must not create an independent undo action.
 - [ ] Verify helper interaction restrictions in the client (prototype validation passed).
 - [x] Verify loaded prototype power demand, darkness thresholds, light cone and directional offset (actual day/night behaviour still requires gameplay tests).
 - [x] Verify event filters exclude unrelated entities and no tick handler or periodic world scan is registered.

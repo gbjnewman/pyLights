@@ -306,7 +306,13 @@ function tests.run(player)
         "Cloning did not create exactly one helper for " .. tier)
 
       -- A blueprint settings paste may change an existing anchor's orientation.
+      -- Exercise helper replacement when no previous undo item is available.
       assert(clone.rotate(), "Could not rotate the cloned anchor for paste testing")
+      if index == 1 then
+        clear_undo_stack(player)
+        assert(player.undo_redo_stack.get_undo_item_count() == 0,
+          "The player undo stack was not empty for the settings-paste regression test")
+      end
       invoke_handler(defines.events.on_blueprint_settings_pasted, {
         entity = clone,
         player_index = player.index
@@ -457,6 +463,10 @@ function tests.run(player)
     })
 
     assert(not helper.valid, "A removal event did not destroy the helper")
+    if removal[1] == defines.events.on_player_mined_entity then
+      assert(player.undo_redo_stack.get_undo_item_count() == 0,
+        "Removing an internal helper created an independent undo action")
+    end
     assert(storage.pylights.anchors[anchor.unit_number],
       "A removal event incorrectly discarded the anchor registration")
 

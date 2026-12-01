@@ -59,7 +59,7 @@ local function destroy_helper(record, player_index)
   record.helper = nil
 end
 
-local function remove_helper(anchor, player_index)
+local function remove_helper(anchor)
   if not (anchor and anchor.valid and anchor.unit_number) then
     return
   end
@@ -68,7 +68,9 @@ local function remove_helper(anchor, player_index)
   local record = state.anchors[anchor.unit_number]
 
   if record then
-    destroy_helper(record, player_index)
+    -- Helper removal is a consequence of removing the anchor, not a separate
+    -- player action that should create its own undo entry.
+    destroy_helper(record)
   end
 end
 
@@ -116,6 +118,8 @@ local function sync_helper(anchor, player_index)
 
   destroy_helper(record, player_index)
 
+  -- Factorio selects the appropriate undo item automatically when a player
+  -- is supplied. Do not assume that undo item 1 exists for every event.
   helper = anchor.surface.create_entity({
     name = expected_name,
     position = anchor.position,
@@ -124,7 +128,6 @@ local function sync_helper(anchor, player_index)
     quality = anchor.quality.name,
     snap_to_grid = false,
     player = player_index,
-    undo_index = player_index and 1 or nil,
     create_build_effect_smoke = false,
     spawn_decorations = false
   })
@@ -158,7 +161,7 @@ local function on_teleported(event)
 end
 
 local function on_removed(event)
-  remove_helper(event.entity, event.player_index)
+  remove_helper(event.entity)
 end
 
 local function on_object_destroyed(event)
