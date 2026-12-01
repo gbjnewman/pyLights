@@ -37,11 +37,11 @@ The existing Small, Medium, Large, and Huge items place the visible anchor direc
 
 The helper is not selectable, mineable, deconstructable, blueprintable, or colliding. It has no player-facing item. Its off picture is transparent, so the anchor supplies the unlit body and shadow. When powered, the helper draws the matching on artwork over the anchor.
 
-Left-clicking a placed floodlight opens its settings panel. The **Always on** checkbox controls the hidden lamp's native `always_on` property. It bypasses the darkness threshold, but the lamp still requires electrical power. The setting is retained when the helper is replaced during rotation.
+Left-clicking a placed floodlight opens its settings panel. The **Always on** checkbox controls the hidden lamp's native `always_on` property. It bypasses the darkness threshold, but the lamp still requires electrical power. The setting is retained when the helper is replaced during rotation. The click handler also accounts for visible lamp artwork that extends beyond the anchor's selection box, without enlarging the building's selection or placement footprint.
 
 The helper-to-anchor relationship is stored by anchor unit number. Build, rotation, flip, clone, blueprint-settings, teleport, mining, death, and destruction events maintain the relationship. The destruction registration remains active while the helper is replaced during rotation.
 
-The runtime is event-driven. There is no `on_tick` handler, periodic entity scan, or normal-operation `find_entities_filtered` call. Build and removal events are filtered to pyLights anchor names. Rotation and flip events do not support the same entity-name filters, so their handlers perform a constant-time name lookup.
+The runtime is event-driven. There is no `on_tick` handler or periodic entity scan. Normal helper updates and cleanup use stored references. A single bounded `find_entities_filtered` lookup is used only when a settings click misses the anchor's selection box but may land on its visible sprite overhang. Build and removal events are filtered to pyLights anchor names. Rotation and flip events do not support the same entity-name filters, so their handlers perform a constant-time name lookup.
 
 ## Light definition
 

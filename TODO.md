@@ -55,9 +55,9 @@ This is a pre-release implementation change. The mod has not been published, so 
 - [ ] Verify independently raised object-destruction events without stale references, orphan helpers, or duplicate helpers.
 - [x] Preserve the anchor's surface, position, direction, force, quality, and mirrored state when creating or replacing its helper.
 - [x] Group helper creation/removal with placement and rotation undo actions; verify actual undo and redo below.
-- [x] Filter build, clone, teleport and removal events to anchor names; rotation/flip/settings use a constant-time name lookup because those events do not support name filters.
+- [x] Filter build, clone, teleport and removal events to anchor names; rotation/flip use a constant-time name lookup, while settings clicks use a bounded lookup only when the click lands outside the anchor selection box.
 - [x] Remove the old custom Rotate input and directional-lamp replacement handler. Let Factorio rotate the visible anchor natively.
-- [x] Keep runtime work event-driven: no `on_tick` handler, periodic entity scan, or routine `find_entities_filtered` search. Use stored references for normal helper updates and cleanup.
+- [x] Keep runtime work event-driven: no `on_tick` handler or periodic entity scan. Use stored references for normal helper updates and cleanup; the only `find_entities_filtered` call is a bounded settings-click hit test for visible artwork outside the selection box.
 
 ### Automated tests
 

@@ -7,7 +7,7 @@ Date: 2026-12-02
     - Ignore settings-input clicks over GUIs without changing the building selection or placement footprint.
 
   Info:
-    - The settings click handler is covered by headless tests; actual mouse interaction and Always on behaviour still require in-game validation.
+    - The settings click handler uses a bounded lookup for visible sprite overhang; actual mouse interaction and Always on behaviour still require in-game validation.
 
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.3
