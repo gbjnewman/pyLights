@@ -76,6 +76,8 @@ function tests.run(player)
     "The rotatable anchor has no unit_number for helper tracking")
   assert(anchor.supports_direction,
     "simple-entity-with-owner did not report direction support")
+  assert(anchor.prototype.secondary_draw_order == -1,
+    "The visible anchor is not ordered below the lamp overlay")
   assert(anchor.direction == defines.direction.east,
     "The anchor did not retain the requested placement direction")
   assert(count_helpers(surface, position) == 1,
@@ -120,6 +122,10 @@ function tests.run(player)
   local helper = find_helper(surface, position, "east")
   assert(helper and not helper.prototype.selectable_in_game,
     "The helper lamp is selectable in-game")
+  assert(helper and helper.prototype.energy_source.type == "electric",
+    "The helper lamp does not use Factorio's electric energy source")
+  assert(helper and helper.prototype.light,
+    "The helper lamp has no native light definition")
   assert(helper and #helper.prototype.collision_mask.layers == 0,
     "The helper lamp has a collision mask")
   anchor.destroy({raise_destroy = true})

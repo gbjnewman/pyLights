@@ -121,7 +121,8 @@ for _, tier in ipairs(tiers) do
     icon = "__pylights__/graphics/icons/floodlight-" .. tier.name .. ".png",
     icon_size = 256,
     flags = {"placeable-player", "player-creation"},
-    render_layer = "lower-object",
+    render_layer = "object",
+    secondary_draw_order = -1,
     is_military_target = false,
     max_health = tier.health,
     collision_box = {
