@@ -13,8 +13,19 @@ for _, tier in ipairs(tiers) do
   local anchor_name = "pylights-" .. tier .. "-anchor"
   anchor_tiers[anchor_name] = tier
   table.insert(anchor_names, anchor_name)
-
 end
+
+-- The rendered lamp artwork extends beyond the building selection box.
+-- Keep the actual selection/placement footprint unchanged, but allow clicks
+-- on the visible overhang to open the settings panel.
+local anchor_click_radii = {
+  ["pylights-small-anchor"] = 1.0,
+  ["pylights-medium-anchor"] = 1.75,
+  ["pylights-large-anchor"] = 2.5,
+  ["pylights-huge-anchor"] = 3.0
+}
+
+local maximum_anchor_click_radius = 3.0
 
 local function make_name_filters(names)
   local filters = {}
@@ -183,19 +194,54 @@ local function open_settings_gui(player, anchor, record)
   player.opened = frame
 end
 
+local function find_anchor_at_position(surface, position)
+  local candidates = surface.find_entities_filtered({
+    position = position,
+    radius = maximum_anchor_click_radius,
+    name = anchor_names
+  })
+  local nearest_anchor
+  local nearest_distance_squared
+
+  for _, candidate in ipairs(candidates) do
+    local click_radius = anchor_click_radii[candidate.name]
+    local x_offset = position.x - candidate.position.x
+    local y_offset = position.y - candidate.position.y
+    local distance_squared = x_offset * x_offset + y_offset * y_offset
+
+    if click_radius and distance_squared <= click_radius * click_radius
+      and (not nearest_distance_squared
+        or distance_squared < nearest_distance_squared) then
+      nearest_anchor = candidate
+      nearest_distance_squared = distance_squared
+    end
+  end
+
+  return nearest_anchor
+end
+
 local function on_open_settings(event)
   local player = game.get_player(event.player_index)
 
-  if not player or not player.valid or not player.is_cursor_empty()
+  if not player or not player.valid or event.in_gui
+    or not event.cursor_position or not player.is_cursor_empty()
     or player.cursor_ghost then
     return
   end
 
-  if event.cursor_position then
-    player.update_selected_entity(event.cursor_position)
-  end
+  player.update_selected_entity(event.cursor_position)
 
   local anchor = player.selected
+
+  if anchor and anchor.valid then
+    if not anchor_tiers[anchor.name] then
+      return
+    end
+  else
+    -- A lamp head can be visibly outside the anchor's selection box.
+    -- Resolve that artwork overhang without changing the building footprint.
+    anchor = find_anchor_at_position(player.surface, event.cursor_position)
+  end
 
   if not (anchor and anchor.valid and anchor_tiers[anchor.name]) then
     return

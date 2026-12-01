@@ -383,19 +383,53 @@ function tests.run(player)
   script.raise_script_built({entity = scripted_anchor})
   assert_helper(scripted_anchor, "small")
 
-  -- The left-click custom input opens the settings panel for a visible anchor.
+  -- The settings input must ignore clicks over GUIs.
   player.cursor_stack.clear()
-  player.selected = scripted_anchor
+  player.clear_selected_entity()
   local settings_input = prototypes.custom_input["pylights-open-settings"]
   invoke_handler(settings_input.event_id, {
     player_index = player.index,
-    cursor_position = scripted_anchor.position
+    cursor_position = scripted_anchor.position,
+    in_gui = true
+  })
+  assert(not player.gui.screen["pylights-settings-frame"],
+    "A click over a GUI opened the floodlight settings panel")
+
+  -- A click on the normal selection area opens the settings panel.
+  invoke_handler(settings_input.event_id, {
+    player_index = player.index,
+    cursor_position = scripted_anchor.position,
+    in_gui = false
   })
 
   local settings_frame = assert(player.gui.screen["pylights-settings-frame"],
-    "Clicking a floodlight did not create its settings frame")
+    "Clicking the floodlight selection area did not create its settings frame")
   assert(player.opened == settings_frame,
     "The floodlight settings frame was not opened")
+  player.opened = nil
+  settings_frame.destroy()
+
+  -- The lamp-head artwork extends beyond the selection box. A click on that
+  -- visible overhang must still find the anchor without enlarging its footprint.
+  local artwork_click_position = {
+    x = scripted_anchor.position.x,
+    y = scripted_anchor.position.y - 0.75
+  }
+  player.clear_selected_entity()
+  player.update_selected_entity(artwork_click_position)
+  assert(player.selected ~= scripted_anchor,
+    "The artwork-overhang test point is inside the anchor selection box")
+  player.clear_selected_entity()
+  invoke_handler(settings_input.event_id, {
+    player_index = player.index,
+    cursor_position = artwork_click_position,
+    in_gui = false
+  })
+
+  settings_frame = assert(player.gui.screen["pylights-settings-frame"],
+    "Clicking the visible lamp-head artwork did not create its settings frame")
+  assert(player.opened == settings_frame,
+    "The floodlight settings frame was not opened for the artwork-overhang click")
   local always_on_checkbox = assert(settings_frame["pylights-settings-always-on"],
     "The settings frame has no Always on checkbox")
 

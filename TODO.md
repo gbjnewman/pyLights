@@ -33,6 +33,8 @@ This is a pre-release implementation change. The mod has not been published, so 
 - [x] Ensure the helper is not player-selectable, mineable, deconstructable, blueprintable, colliding, or a military target.
 - [ ] Confirm the helper's illuminated sprite overlays the visible anchor correctly without duplicating the body or shadow; verify render layer and draw order in-game.
 - [x] Add a left-click settings GUI for the visible anchor with an Always on checkbox controlling the hidden lamp.
+- [x] Resolve clicks on visible lamp artwork outside the unchanged selection footprint.
+- [x] Ignore settings-input clicks made over GUIs.
 - [x] Preserve the Always on setting when the helper is replaced during rotation.
 - [ ] Verify the settings GUI opens on an in-game left-click and the checkbox changes actual lamp behaviour.
 - [x] Confirm the helper is created in the correct position and direction for all four footprints, including the Large and Huge tiers.

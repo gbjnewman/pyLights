@@ -1,4 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.4
+Date: 2026-12-02
+
+  Fixes:
+    - Open floodlight settings when clicking visible lamp artwork outside the anchor selection box.
+    - Ignore settings-input clicks over GUIs without changing the building selection or placement footprint.
+
+  Info:
+    - The settings click handler is covered by headless tests; actual mouse interaction and Always on behaviour still require in-game validation.
+
+---------------------------------------------------------------------------------------------------
 Version: 0.1.3
 Date: 2026-12-02
 
