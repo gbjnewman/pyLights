@@ -167,12 +167,14 @@ local function test_prototypes()
   local settings_input = assert(prototypes.custom_input["pylights-open-settings"],
     "Missing floodlight settings click input")
 
-  assert(settings_input.key_sequence == "mouse-button-1",
-    "Floodlight settings are not bound to left-click")
+  assert(settings_input.key_sequence == "",
+    "Floodlight settings define a separate mouse or keyboard binding")
+  assert(settings_input.linked_game_control == "open-gui",
+    "Floodlight settings are not linked to Factorio's Open GUI control")
   assert(settings_input.action == "lua",
     "Floodlight settings input does not raise a Lua event")
   assert(settings_input.consuming == "none",
-    "Floodlight settings input blocks the normal click action")
+    "Floodlight settings input blocks the normal Open GUI action")
 
   for _, tier in ipairs(tiers) do
     local item_name = "pylights-" .. tier
@@ -383,7 +385,7 @@ function tests.run(player)
   script.raise_script_built({entity = scripted_anchor})
   assert_helper(scripted_anchor, "small")
 
-  -- The settings input must ignore clicks over GUIs.
+  -- The linked Open GUI control must ignore clicks over GUIs.
   player.cursor_stack.clear()
   player.clear_selected_entity()
   local settings_input = prototypes.custom_input["pylights-open-settings"]
@@ -395,7 +397,7 @@ function tests.run(player)
   assert(not player.gui.screen["pylights-settings-frame"],
     "A click over a GUI opened the floodlight settings panel")
 
-  -- A click on the normal selection area opens the settings panel.
+  -- A click inside the anchor's normal selection box opens the settings panel.
   invoke_handler(settings_input.event_id, {
     player_index = player.index,
     cursor_position = scripted_anchor.position,
@@ -403,14 +405,13 @@ function tests.run(player)
   })
 
   local settings_frame = assert(player.gui.screen["pylights-settings-frame"],
-    "Clicking the floodlight selection area did not create its settings frame")
+    "Clicking inside the floodlight selection box did not create its settings frame")
   assert(player.opened == settings_frame,
     "The floodlight settings frame was not opened")
   player.opened = nil
   settings_frame.destroy()
 
-  -- The lamp-head artwork extends beyond the selection box. A click on that
-  -- visible overhang must still find the anchor without enlarging its footprint.
+  -- Visible sprite overhang outside the selection box is deliberately not clickable.
   local artwork_click_position = {
     x = scripted_anchor.position.x,
     y = scripted_anchor.position.y - 0.75
@@ -419,17 +420,25 @@ function tests.run(player)
   player.update_selected_entity(artwork_click_position)
   assert(player.selected ~= scripted_anchor,
     "The artwork-overhang test point is inside the anchor selection box")
-  player.clear_selected_entity()
   invoke_handler(settings_input.event_id, {
     player_index = player.index,
     cursor_position = artwork_click_position,
     in_gui = false
   })
+  assert(not player.gui.screen["pylights-settings-frame"],
+    "Clicking visible artwork outside the selection box opened the settings panel")
 
+  -- Reopen the panel from inside the selection box for the Always on tests.
+  player.clear_selected_entity()
+  invoke_handler(settings_input.event_id, {
+    player_index = player.index,
+    cursor_position = scripted_anchor.position,
+    in_gui = false
+  })
   settings_frame = assert(player.gui.screen["pylights-settings-frame"],
-    "Clicking the visible lamp-head artwork did not create its settings frame")
+    "Could not reopen the settings panel from inside the selection box")
   assert(player.opened == settings_frame,
-    "The floodlight settings frame was not opened for the artwork-overhang click")
+    "The reopened floodlight settings frame was not opened")
   local always_on_checkbox = assert(settings_frame["pylights-settings-always-on"],
     "The settings frame has no Always on checkbox")
 

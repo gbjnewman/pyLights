@@ -1,4 +1,18 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.5
+Date: 2026-12-02
+
+  Fixes:
+    - Use Factorio's built-in Open GUI control for floodlight settings.
+    - Restrict settings interaction to the anchor's normal selection box.
+    - Remove extended sprite hit-testing and its runtime entity search.
+    - Respect the player's configured Open GUI key binding.
+
+  Info:
+    - Headless tests cover clicks inside and outside the selection box, and clicks over GUIs.
+    - Actual mouse interaction and Always on behaviour still require in-game validation.
+
+---------------------------------------------------------------------------------------------------
 Version: 0.1.4
 Date: 2026-12-02
 

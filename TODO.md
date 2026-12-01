@@ -33,7 +33,8 @@ This is a pre-release implementation change. The mod has not been published, so 
 - [x] Ensure the helper is not player-selectable, mineable, deconstructable, blueprintable, colliding, or a military target.
 - [ ] Confirm the helper's illuminated sprite overlays the visible anchor correctly without duplicating the body or shadow; verify render layer and draw order in-game.
 - [x] Add a left-click settings GUI for the visible anchor with an Always on checkbox controlling the hidden lamp.
-- [x] Resolve clicks on visible lamp artwork outside the unchanged selection footprint.
+- [x] Use Factorio's built-in `open-gui` control for settings interaction, respecting the normal anchor selection box and the player's key binding.
+- [x] Ensure visible sprite overhang outside the selection box is not clickable.
 - [x] Ignore settings-input clicks made over GUIs.
 - [x] Preserve the Always on setting when the helper is replaced during rotation.
 - [ ] Verify the settings GUI opens on an in-game left-click and the checkbox changes actual lamp behaviour.
@@ -55,9 +56,9 @@ This is a pre-release implementation change. The mod has not been published, so 
 - [ ] Verify independently raised object-destruction events without stale references, orphan helpers, or duplicate helpers.
 - [x] Preserve the anchor's surface, position, direction, force, quality, and mirrored state when creating or replacing its helper.
 - [x] Group helper creation/removal with placement and rotation undo actions; verify actual undo and redo below.
-- [x] Filter build, clone, teleport and removal events to anchor names; rotation/flip use a constant-time name lookup, while settings clicks use a bounded lookup only when the click lands outside the anchor selection box.
+- [x] Filter build, clone, teleport and removal events to anchor names; rotation/flip use a constant-time name lookup, while settings use the built-in Open GUI control and the selected entity.
 - [x] Remove the old custom Rotate input and directional-lamp replacement handler. Let Factorio rotate the visible anchor natively.
-- [x] Keep runtime work event-driven: no `on_tick` handler or periodic entity scan. Use stored references for normal helper updates and cleanup; the only `find_entities_filtered` call is a bounded settings-click hit test for visible artwork outside the selection box.
+- [x] Keep runtime work event-driven: no `on_tick` handler, periodic entity scan, or runtime `find_entities_filtered` call. Use stored references for normal helper updates and cleanup.
 
 ### Automated tests
 
@@ -75,7 +76,8 @@ This is a pre-release implementation change. The mod has not been published, so 
 - [x] Verify player-mining cleanup with an empty undo stack; helper removal must not create an independent undo action.
 - [ ] Verify helper interaction restrictions in the client (prototype validation passed).
 - [x] Verify loaded prototype power demand, darkness thresholds, light cone and directional offset (actual day/night behaviour still requires gameplay tests).
-- [x] Verify event filters exclude unrelated entities and no tick handler or periodic world scan is registered.
+- [x] Verify event filters exclude unrelated entities and no tick handler, periodic world scan, or runtime entity search is registered.
+- [x] Verify the settings GUI opens only inside the anchor's normal selection box and ignores clicks over GUIs or on visible sprite overhang.
 - [x] Run the Factorio 2.1.25 headless CI suite (passed for the current implementation; rerun before merge).
 
 The checks below are historical results for the previous single-entity implementation. The replacement's own headless test run is [46647517081](https://github.com/gbjnewman/pyLights/actions/runs/46647517081). The construction-robot blueprint placement and deconstruction, and save/reload checks, have been verified in-game. Space-platform and area-cloning checks remain open.

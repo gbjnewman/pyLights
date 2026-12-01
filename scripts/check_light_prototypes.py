@@ -253,6 +253,9 @@ def check():
 
     custom_inputs = data.get("custom-input", {})
     assert "pylights-rotate-floodlight" not in custom_inputs
+    settings_input = custom_inputs["pylights-open-settings"]
+    assert settings_input["key_sequence"] == ""
+    assert settings_input["linked_game_control"] == "open-gui"
 
     control = (repository_root / "control.lua").read_text(encoding="utf-8")
     assert "on_player_rotated_entity" in control
@@ -261,13 +264,8 @@ def check():
     assert "script.on_event(defines.events.on_tick" not in control
     assert "script.on_nth_tick" not in control
 
-    click_lookup = "local function find_anchor_at_position(surface, position)"
-    assert control.count("find_entities_filtered") == 1
-    assert click_lookup in control
-    lookup_start = control.index(click_lookup)
-    lookup_end = control.index("local function on_open_settings", lookup_start)
-    lookup_call = control.index("find_entities_filtered", lookup_start)
-    assert lookup_start < lookup_call < lookup_end
+    assert "find_entities_filtered" not in control
+    assert "player.update_selected_entity(event.cursor_position)" in control
 
     print("PASS: four player-facing items place native-rotatable anchors.")
     print("PASS: four anchor prototypes use the correct cardinal off and shadow artwork.")
@@ -276,8 +274,8 @@ def check():
     print("PASS: all 48 directional sprites and four icons exist as 256px RGBA PNGs.")
     print("PASS: helper entities are non-selectable, non-minable, non-blueprintable, and non-colliding.")
     print("PASS: native rotation, flip, clone, and destruction events are registered.")
-    print("PASS: no custom Rotate input, tick polling, or periodic entity scans remain.")
-    print("PASS: the only entity search is a bounded lookup on a settings click.")
+    print("PASS: no custom Rotate input, tick polling, or runtime entity searches remain.")
+    print("PASS: floodlight settings use Factorio's linked Open GUI control.")
 
 
 if __name__ == "__main__":

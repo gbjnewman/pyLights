@@ -37,11 +37,11 @@ The existing Small, Medium, Large, and Huge items place the visible anchor direc
 
 The helper is not selectable, mineable, deconstructable, blueprintable, or colliding. It has no player-facing item. Its off picture is transparent, so the anchor supplies the unlit body and shadow. When powered, the helper draws the matching on artwork over the anchor.
 
-Left-clicking a placed floodlight opens its settings panel. The **Always on** checkbox controls the hidden lamp's native `always_on` property. It bypasses the darkness threshold, but the lamp still requires electrical power. The setting is retained when the helper is replaced during rotation. The click handler also accounts for visible lamp artwork that extends beyond the anchor's selection box, without enlarging the building's selection or placement footprint.
+Using Factorio's built-in `open-gui` control on a placed floodlight opens its settings panel (left-click by default). The interaction uses the anchor's normal selection box and respects the player's control binding; visible sprite overhang outside that box is not clickable. The **Always on** checkbox controls the hidden lamp's native `always_on` property. It bypasses the darkness threshold, but the lamp still requires electrical power. The setting is retained when the helper is replaced during rotation.
 
 The helper-to-anchor relationship is stored by anchor unit number. Build, rotation, flip, clone, blueprint-settings, teleport, mining, death, and destruction events maintain the relationship. The destruction registration remains active while the helper is replaced during rotation.
 
-The runtime is event-driven. There is no `on_tick` handler or periodic entity scan. Normal helper updates and cleanup use stored references. A single bounded `find_entities_filtered` lookup is used only when a settings click misses the anchor's selection box but may land on its visible sprite overhang. Build and removal events are filtered to pyLights anchor names. Rotation and flip events do not support the same entity-name filters, so their handlers perform a constant-time name lookup.
+The runtime is event-driven. There is no `on_tick` handler, periodic entity scan, or runtime `find_entities_filtered` call. Normal helper updates and cleanup use stored references. Build and removal events are filtered to pyLights anchor names. Rotation and flip events do not support the same entity-name filters, so their handlers perform a constant-time name lookup.
 
 ## Light definition
 
@@ -80,7 +80,7 @@ GitHub Actions runs Factorio 2.1.25 headless and checks:
 - Save/reload has been verified in-game for all four tiers; anchors and helpers remained aligned and functional after loading, including subsequent rotation, mining and robot deconstruction.
 - Helper prototypes are non-selectable, non-minable, non-blueprintable, and non-colliding.
 - The runtime has no custom Rotate input, tick polling, or periodic entity scans.
-- Left-clicking a visible anchor opens the settings GUI; its Always on checkbox updates the hidden lamp and survives helper replacement during rotation.
+- Using Factorio's built-in Open GUI control on an anchor inside its normal selection box opens the settings GUI; clicks over GUIs or outside the selection box do not open it. The Always on checkbox updates the hidden lamp and survives helper replacement during rotation.
 - All four icon files and all 48 directional artwork files exist and have the expected PNG dimensions and RGBA format.
 
 Headless Factorio validates prototype loading and runtime Lua behaviour. It does not render the light or sprites, so graphical testing is still required to establish sprite alignment, beam direction, useful beam reach, width, day/night switching, and ribbon-world coverage.

@@ -317,7 +317,8 @@ end
 table.insert(prototypes, {
   type = "custom-input",
   name = "pylights-open-settings",
-  key_sequence = "mouse-button-1",
+  key_sequence = "",
+  linked_game_control = "open-gui",
   action = "lua",
   consuming = "none"
 })
