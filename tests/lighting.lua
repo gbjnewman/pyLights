@@ -164,6 +164,16 @@ local function test_event_filters()
 end
 
 local function test_prototypes()
+  local settings_input = assert(prototypes.custom_input["pylights-open-settings"],
+    "Missing floodlight settings click input")
+
+  assert(settings_input.key_sequence == "mouse-button-1",
+    "Floodlight settings are not bound to left-click")
+  assert(settings_input.action == "lua",
+    "Floodlight settings input does not raise a Lua event")
+  assert(settings_input.consuming == "none",
+    "Floodlight settings input blocks the normal click action")
+
   for _, tier in ipairs(tiers) do
     local item_name = "pylights-" .. tier
     local anchor_name = item_name .. "-anchor"
@@ -372,6 +382,50 @@ function tests.run(player)
   }), "Could not create the script-built anchor")
   script.raise_script_built({entity = scripted_anchor})
   assert_helper(scripted_anchor, "small")
+
+  -- The left-click custom input opens the settings panel for a visible anchor.
+  player.cursor_stack.clear()
+  player.selected = scripted_anchor
+  local settings_input = prototypes.custom_input["pylights-open-settings"]
+  invoke_handler(settings_input.event_id, {
+    player_index = player.index,
+    cursor_position = scripted_anchor.position
+  })
+
+  local settings_frame = assert(player.gui.screen["pylights-settings-frame"],
+    "Clicking a floodlight did not create its settings frame")
+  assert(player.opened == settings_frame,
+    "The floodlight settings frame was not opened")
+  local always_on_checkbox = assert(settings_frame["pylights-settings-always-on"],
+    "The settings frame has no Always on checkbox")
+
+  always_on_checkbox.state = true
+  invoke_handler(defines.events.on_gui_checked_state_changed, {
+    element = always_on_checkbox,
+    player_index = player.index
+  })
+  assert(storage.pylights.anchors[scripted_anchor.unit_number].always_on,
+    "The Always on setting was not stored on the anchor record")
+  assert(get_helper(scripted_anchor).always_on,
+    "The Always on setting was not applied to the lamp helper")
+
+  assert(scripted_anchor.rotate({by_player = player}),
+    "Could not rotate the anchor during Always on persistence testing")
+  assert(get_helper(scripted_anchor).always_on,
+    "Rotating the anchor lost its Always on setting")
+
+  always_on_checkbox.state = false
+  invoke_handler(defines.events.on_gui_checked_state_changed, {
+    element = always_on_checkbox,
+    player_index = player.index
+  })
+  assert(not get_helper(scripted_anchor).always_on,
+    "Turning Always on off did not update the lamp helper")
+
+  player.opened = nil
+  if settings_frame.valid then
+    settings_frame.destroy()
+  end
 
   -- The same callback handles robot and space-platform build event payloads.
   -- Calling the registered handler directly tests its shared behaviour without

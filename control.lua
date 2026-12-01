@@ -95,7 +95,8 @@ local function sync_helper(anchor, player_index)
 
     record = {
       registration_number = registration_number,
-      helper = nil
+      helper = nil,
+      always_on = false
     }
 
     state.anchors[unit_number] = record
@@ -104,6 +105,10 @@ local function sync_helper(anchor, player_index)
 
   local expected_name = "pylights-" .. tier .. "-lamp-" .. direction
   local helper = record.helper
+
+  if record.always_on == nil then
+    record.always_on = helper and helper.valid and helper.always_on or false
+  end
 
   if helper and helper.valid
     and helper.name == expected_name
@@ -133,7 +138,119 @@ local function sync_helper(anchor, player_index)
   })
 
   assert(helper, "Could not create lamp helper for " .. anchor.name)
+  helper.always_on = record.always_on
   record.helper = helper
+end
+
+local function open_settings_gui(player, anchor, record)
+  local screen = player.gui.screen
+  local previous_frame = screen["pylights-settings-frame"]
+
+  if previous_frame then
+    if player.opened == previous_frame then
+      player.opened = nil
+    end
+
+    previous_frame.destroy()
+  end
+
+  local frame = screen.add({
+    type = "frame",
+    name = "pylights-settings-frame",
+    direction = "vertical",
+    caption = {"gui-pylights.settings"}
+  })
+
+  frame.auto_center = true
+  frame.add({
+    type = "checkbox",
+    name = "pylights-settings-always-on",
+    caption = {"gui-pylights.always-on"},
+    state = record.always_on,
+    tags = {unit_number = anchor.unit_number}
+  })
+  frame.add({
+    type = "label",
+    caption = {"gui-pylights.always-on-description"}
+  })
+  frame.add({
+    type = "button",
+    name = "pylights-settings-close",
+    caption = {"gui-pylights.close"}
+  })
+
+  frame.force_auto_center()
+  player.opened = frame
+end
+
+local function on_open_settings(event)
+  local player = game.get_player(event.player_index)
+
+  if not player or not player.valid or not player.is_cursor_empty()
+    or player.cursor_ghost then
+    return
+  end
+
+  if event.cursor_position then
+    player.update_selected_entity(event.cursor_position)
+  end
+
+  local anchor = player.selected
+
+  if not (anchor and anchor.valid and anchor_tiers[anchor.name]) then
+    return
+  end
+
+  local record = get_state().anchors[anchor.unit_number]
+
+  if not (record and record.helper and record.helper.valid) then
+    return
+  end
+
+  if record.always_on == nil then
+    record.always_on = record.helper.always_on
+  end
+
+  open_settings_gui(player, anchor, record)
+end
+
+local function on_always_on_changed(event)
+  local checkbox = event.element
+
+  if checkbox.name ~= "pylights-settings-always-on" then
+    return
+  end
+
+  local tags = checkbox.tags
+  local unit_number = tags and tags.unit_number
+  local record = unit_number and get_state().anchors[unit_number]
+
+  if not (record and record.helper and record.helper.valid) then
+    return
+  end
+
+  record.always_on = checkbox.state
+  record.helper.always_on = checkbox.state
+end
+
+local function on_settings_close_clicked(event)
+  if event.element.name ~= "pylights-settings-close" then
+    return
+  end
+
+  local player = game.get_player(event.player_index)
+
+  if player then
+    player.opened = nil
+  end
+end
+
+local function on_gui_closed(event)
+  local element = event.element
+
+  if element and element.valid and element.name == "pylights-settings-frame" then
+    element.destroy()
+  end
 end
 
 local function on_built(event)
@@ -200,6 +317,11 @@ script.on_event(defines.events.on_space_platform_mined_entity, on_removed, ancho
 script.on_event(defines.events.on_entity_died, on_removed, anchor_filters)
 script.on_event(defines.events.script_raised_destroy, on_removed, anchor_filters)
 script.on_event(defines.events.on_object_destroyed, on_object_destroyed)
+
+script.on_event("pylights-open-settings", on_open_settings)
+script.on_event(defines.events.on_gui_checked_state_changed, on_always_on_changed)
+script.on_event(defines.events.on_gui_click, on_settings_close_clicked)
+script.on_event(defines.events.on_gui_closed, on_gui_closed)
 
 local function initialize_storage()
   get_state()

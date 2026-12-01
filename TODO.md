@@ -11,7 +11,8 @@ The current lamp-head layouts are Small 1x1, Medium 2x1, Large 3x1, and Huge 4x1
 - [x] Organise the four source models and 48 rendered PNGs in the repository.
 - [x] Connect directional off/shadow artwork to four anchor prototypes and on artwork to 16 lamp helpers.
 - [x] Review the four directional renders for each tier and confirm they are distinct cardinal views.
-- [ ] Confirm each sprite's lamp-face direction matches its native light direction in-game.
+- [x] Confirm each sprite's lamp-face direction matches its native light direction in-game; cardinal facing is correct.
+- [ ] Align the beam's source position with the physical lamp head; direction is correct, but the beam is visibly offset from the lamp.
 - [ ] Check sprite scale, shift, overhang, clipping, and shadow placement at normal gameplay zoom.
 - [ ] Confirm the off and on artwork changes correctly in-game.
 
@@ -31,6 +32,9 @@ This is a pre-release implementation change. The mod has not been published, so 
 - [x] Ensure native four-way direction and check the corresponding sprite references (visual check below).
 - [x] Ensure the helper is not player-selectable, mineable, deconstructable, blueprintable, colliding, or a military target.
 - [ ] Confirm the helper's illuminated sprite overlays the visible anchor correctly without duplicating the body or shadow; verify render layer and draw order in-game.
+- [x] Add a left-click settings GUI for the visible anchor with an Always on checkbox controlling the hidden lamp.
+- [x] Preserve the Always on setting when the helper is replaced during rotation.
+- [ ] Verify the settings GUI opens on an in-game left-click and the checkbox changes actual lamp behaviour.
 - [x] Confirm the helper is created in the correct position and direction for all four footprints, including the Large and Huge tiers.
 
 ### Runtime and entity lifecycle
@@ -108,12 +112,15 @@ The checks below are historical results for the previous single-entity implement
 - [ ] Confirm the placement preview rotates through all four directions when R is pressed while holding the floodlight item.
 - [ ] Confirm pressing R over a placed floodlight rotates the visible anchor natively and the helper follows immediately.
 - [ ] Confirm all four tiers display the correct north, east, south, and west artwork.
-- [ ] Confirm the beam faces north, east, south, and west as expected for every tier.
-- [ ] Check sprite scale, base-to-hitbox alignment, overhang, clipping, shadow placement, and on/off overlay at normal gameplay zoom.
-- [ ] Confirm the lamp switches off during daylight.
+- [x] Confirm the beam and physical lamp face the same cardinal direction for every tier.
+- [x] Confirm shadows look correct in-game.
+- [ ] Check sprite scale, base-to-hitbox alignment, overhang, clipping, and on/off overlay at normal gameplay zoom.
+- [ ] Confirm the beam source is visually aligned with the physical lamp head.
+- [ ] Confirm the lamp switches off during daylight when Always on is disabled.
+- [ ] Confirm Always on keeps the lamp lit at daylight while still requiring electrical power.
 - [ ] Confirm daylight shutdown stops electricity consumption.
-- [ ] Confirm power loss extinguishes the floodlight.
-- [ ] Measure actual light reach and cone width for Small, Medium, Large, and Huge.
+- [x] Confirm power loss extinguishes the floodlight (verified in-game).
+- [x] Check actual light reach and cone width for Small, Medium, Large, and Huge; accepted as adequate for the current version.
 - [ ] Test two Huge floodlights at opposite edges of the 128-tile ribbon.
 - [ ] Confirm the 1x1, 2x2, 3x3, and 4x4 placement footprints.
 - [x] Confirm blueprints, rotated blueprints, and construction robots place the anchor and create exactly one matching helper (verified in-game).

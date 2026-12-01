@@ -1,4 +1,19 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.3
+Date: 2026-12-02
+
+  Features:
+    - Add a floodlight settings panel opened by left-clicking a placed floodlight.
+    - Expose the native lamp Always on setting through the visible building.
+
+  Fixes:
+    - Preserve the Always on setting when replacing the internal lamp helper during rotation.
+
+  Info:
+    - The beam and physical lamp face the same direction in-game, but the light source still needs positional alignment with the lamp head.
+    - The settings GUI and Always on behaviour require in-game validation.
+
+---------------------------------------------------------------------------------------------------
 Version: 0.1.2
 Date: 2026-12-01
 

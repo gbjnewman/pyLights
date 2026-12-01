@@ -314,4 +314,12 @@ for _, tier in ipairs(tiers) do
   table.insert(prototypes, recipe)
 end
 
+table.insert(prototypes, {
+  type = "custom-input",
+  name = "pylights-open-settings",
+  key_sequence = "mouse-button-1",
+  action = "lua",
+  consuming = "none"
+})
+
 data:extend(prototypes)
