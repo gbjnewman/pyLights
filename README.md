@@ -47,7 +47,7 @@ The runtime is event-driven. There is no `on_tick` handler, periodic entity scan
 
 The cone scales are proportional to each tier's footprint. They scale the vanilla directional `light-cone.png` sprite; they are not tile distances. The `LightDefinition.size` remains 2. Increasing that value does not produce the same directional beam as scaling the cone sprite.
 
-The light source is shifted to the leading edge of the building footprint in the direction the beam faces.
+The lamp-head array is centred on the platform, so the light source remains at the anchor origin for all four tiers and directions. The beam direction is controlled by the oriented light's rotation shift; no footprint-based positional offset is applied.
 
 ## Day/night and power
 
@@ -71,7 +71,7 @@ GitHub Actions runs Factorio 2.1.25 headless and checks:
 - All four player-facing items place the correct native-rotatable anchor.
 - All four anchors use the correct cardinal off and shadow artwork.
 - All 16 internal lamp helpers use the matching lit artwork.
-- All 16 helpers retain their tier power demand, darkness thresholds, cone scales, and directional offsets.
+- All 16 helpers retain their tier power demand, darkness thresholds, cone scales, cardinal orientations, and centred light-source positions.
 - Placement and native rotation work through all four directions for every tier.
 - Exactly one helper is maintained through placement, rotation, flipping, direct anchor cloning, and script-raised builds and ghost revival.
 - The registered player-mining, robot-mining, space-platform-mining and death callbacks are tested directly, including player mining with an empty undo queue; script-raised destruction is also exercised.

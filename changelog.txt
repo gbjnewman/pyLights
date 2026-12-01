@@ -7,9 +7,10 @@ Date: 2026-12-02
     - Restrict settings interaction to the anchor's normal selection box.
     - Remove extended sprite hit-testing and its runtime entity search.
     - Respect the player's configured Open GUI key binding.
+    - Centre the light source on the anchor instead of applying a footprint-scaled offset.
 
   Info:
-    - Headless tests cover clicks inside and outside the selection box, and clicks over GUIs.
+    - Headless tests cover clicks inside and outside the selection box, clicks over GUIs, and centred source positions for all 16 helpers.
     - Actual mouse interaction and Always on behaviour still require in-game validation.
 
 ---------------------------------------------------------------------------------------------------

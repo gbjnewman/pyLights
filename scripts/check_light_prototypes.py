@@ -40,10 +40,10 @@ TIERS = {
 }
 
 DIRECTIONS = {
-    "north": {"rotation": 0.0, "offset": (0.0, -1.0)},
-    "east": {"rotation": 0.25, "offset": (1.0, 0.0)},
-    "south": {"rotation": 0.5, "offset": (0.0, 1.0)},
-    "west": {"rotation": 0.75, "offset": (-1.0, 0.0)},
+    "north": {"rotation": 0.0},
+    "east": {"rotation": 0.25},
+    "south": {"rotation": 0.5},
+    "west": {"rotation": 0.75},
 }
 
 GRAPHIC_STATES = ("off", "on", "shadow")
@@ -232,17 +232,11 @@ def check():
             assert close(light["size"], 2)
             assert close(light["intensity"], 1.0)
 
-            offset = direction_spec["offset"]
-            footprint = spec["footprint"]
-            expected_shift = (
-                offset[0] * footprint / 2,
-                offset[1] * footprint / 2,
-            )
             actual_shift = vector(light["shift"])
-            assert all(close(a, b) for a, b in zip(actual_shift, expected_shift)), (
+            assert all(close(component, 0.0) for component in actual_shift), (
                 helper_name,
                 actual_shift,
-                expected_shift,
+                (0.0, 0.0),
             )
 
             checked_helpers += 1
@@ -270,7 +264,8 @@ def check():
     print("PASS: four player-facing items place native-rotatable anchors.")
     print("PASS: four anchor prototypes use the correct cardinal off and shadow artwork.")
     print("PASS: all 16 internal lamp helpers use the matching lit artwork.")
-    print("PASS: all 16 helpers retain tier power, darkness thresholds, cone scales, and offsets.")
+    print("PASS: all 16 helpers retain tier power, darkness thresholds, cone scales, and cardinal orientations.")
+    print("PASS: all 16 light sources remain centred on their anchors.")
     print("PASS: all 48 directional sprites and four icons exist as 256px RGBA PNGs.")
     print("PASS: helper entities are non-selectable, non-minable, non-blueprintable, and non-colliding.")
     print("PASS: native rotation, flip, clone, and destruction events are registered.")

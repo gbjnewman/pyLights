@@ -13,10 +13,10 @@ local function make_light_cone(scale)
 end
 
 local directions = {
-  {name = "north", rotation_shift = 0, shift_x = 0, shift_y = -1},
-  {name = "east", rotation_shift = 0.25, shift_x = 1, shift_y = 0},
-  {name = "south", rotation_shift = 0.5, shift_x = 0, shift_y = 1},
-  {name = "west", rotation_shift = 0.75, shift_x = -1, shift_y = 0}
+  {name = "north", rotation_shift = 0},
+  {name = "east", rotation_shift = 0.25},
+  {name = "south", rotation_shift = 0.5},
+  {name = "west", rotation_shift = 0.75}
 }
 
 local pyanodons_materials_available =
@@ -165,10 +165,9 @@ local function make_helper_light(tier, direction)
     type = "oriented",
     picture = make_light_cone(tier.beam_scale),
     rotation_shift = direction.rotation_shift,
-    shift = {
-      direction.shift_x * tier.footprint / 2,
-      direction.shift_y * tier.footprint / 2
-    },
+    -- The lamp-head array is centred on the anchor, so the light source
+    -- must remain at the anchor origin for every tier and direction.
+    shift = {0, 0},
     size = directional_light_size,
     intensity = 1.0,
     color = {r = 1, g = 0.97, b = 0.9}
