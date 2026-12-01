@@ -1,12 +1,13 @@
-"""Validate pyLights prototypes from Factorio's generated data dump."""
+"""Validate pyLights prototypes and graphics from Factorio's generated data dump."""
 
 import json
+import struct
 import sys
 from pathlib import Path
 
 
-ICON_SIZE = 64
-
+ICON_SIZE = 256
+PNG_SIZE = (256, 256)
 TIERS = {
     "small": {"footprint": 1, "beam_scale": 2.5},
     "medium": {"footprint": 2, "beam_scale": 5},
@@ -20,6 +21,8 @@ DIRECTIONS = {
     "south": {"rotation": 0.5, "offset": (0.0, 1.0)},
     "west": {"rotation": 0.75, "offset": (-1.0, 0.0)},
 }
+
+GRAPHIC_STATES = ("off", "on", "shadow")
 
 
 def vector(value):
@@ -37,6 +40,27 @@ def close(actual, expected):
     return abs(float(actual) - float(expected)) < 1e-6
 
 
+def png_info(path):
+    content = path.read_bytes()
+    assert content[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]), (
+        f"Invalid PNG: {path}"
+    )
+    assert content[12:16] == b"IHDR", f"Missing PNG IHDR: {path}"
+    width, height = struct.unpack(">II", content[16:24])
+    return width, height, content[24], content[25]
+
+
+def check_png(path):
+    width, height, bit_depth, color_type = png_info(path)
+    assert (width, height) == PNG_SIZE, (
+        f"Unexpected PNG dimensions for {path}: {(width, height)}"
+    )
+    assert bit_depth == 8, f"Unexpected PNG bit depth for {path}: {bit_depth}"
+    assert color_type == 6, (
+        f"Expected 8-bit RGBA PNG for {path}; color type is {color_type}"
+    )
+
+
 def check_light_picture(picture, expected_scale):
     assert picture["filename"] == "__core__/graphics/light-cone.png"
     assert close(picture["scale"], expected_scale)
@@ -49,21 +73,47 @@ def check_light_picture(picture, expected_scale):
         assert close(picture["height"], 200)
 
 
+def check_graphics(repository_root):
+    checked_sprites = 0
+
+    for tier in TIERS:
+        icon_path = repository_root / "graphics" / "icons" / f"floodlight-{tier}.png"
+        assert icon_path.is_file(), f"Missing icon asset: {icon_path}"
+        check_png(icon_path)
+
+        for direction in DIRECTIONS:
+            for state in GRAPHIC_STATES:
+                sprite_path = (
+                    repository_root
+                    / "graphics"
+                    / "entity"
+                    / "floodlight"
+                    / tier
+                    / f"{direction}-{state}.png"
+                )
+                assert sprite_path.is_file(), f"Missing directional sprite: {sprite_path}"
+                check_png(sprite_path)
+                checked_sprites += 1
+
+    assert checked_sprites == 48, f"Expected 48 directional sprites, found {checked_sprites}"
+
+
 def check():
     dump_path = Path(sys.argv[1])
+    repository_root = Path(__file__).resolve().parents[1]
     data = json.loads(dump_path.read_text(encoding="utf-8"))
     lamps = data["lamp"]
     items = data["item"]
     recipes = data["recipe"]
+
+    check_graphics(repository_root)
 
     checked = 0
 
     for tier, spec in TIERS.items():
         item_name = f"pylights-{tier}"
         expected_icon = f"__pylights__/graphics/icons/floodlight-{tier}.png"
-        icon_path = Path(__file__).resolve().parents[1] / "graphics" / "icons" / f"floodlight-{tier}.png"
 
-        assert icon_path.is_file(), f"Missing icon asset: {icon_path}"
         assert item_name in items, f"Missing item: {item_name}"
         assert item_name in recipes, f"Missing recipe: {item_name}"
         assert items[item_name]["place_result"] == f"{item_name}-north"
@@ -105,16 +155,14 @@ def check():
     custom_input = data["custom-input"]["pylights-rotate-floodlight"]
     assert custom_input["linked_game_control"] == "rotate"
 
-    control = (Path(__file__).resolve().parents[1] / "control.lua").read_text(
-        encoding="utf-8"
-    )
+    control = (repository_root / "control.lua").read_text(encoding="utf-8")
     assert 'script.on_event("pylights-rotate-floodlight"' in control
     assert "script.on_event(defines.events.on_tick" not in control
     assert "script.on_nth_tick" not in control
 
     print(f"PASS: {checked} directional floodlight prototypes.")
-    print("PASS: tier-specific 64px icons are assigned to items, recipes, and lamps.")
-    print("PASS: all four icon assets exist.")
+    print("PASS: all four 256px RGBA icon assets exist.")
+    print("PASS: all 48 directional 256px RGBA sprite assets exist.")
     print("PASS: tier-specific cone scales and fixed directional light size.")
     print("PASS: linked Rotate control and event-driven handler.")
     print("PASS: no tick polling is registered.")
