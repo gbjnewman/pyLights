@@ -111,7 +111,7 @@ function tests.run(player)
       "The anchor refused rotation to " .. direction)
     assert(anchor.direction == expected[direction],
       "The anchor did not rotate to " .. direction)
-    assert(find_helper(surface, position, direction),
+    assert(find_helper(surface, position, "small", direction),
       "Rotation did not create the " .. direction .. " helper")
     assert(count_helpers(surface, position, "small") == 1,
       "Rotation left duplicate helper lamps")
