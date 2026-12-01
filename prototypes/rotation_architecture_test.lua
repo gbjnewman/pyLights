@@ -134,8 +134,8 @@ for _, tier in ipairs(tiers) do
       {half_size, half_size}
     },
     build_grid_size = tier.footprint % 2 == 0 and 2 or 1,
-    tile_width = tier.footprint,
-    tile_height = tier.footprint,
+    tile_width = tier.footprint == 4 and 4 or nil,
+    tile_height = tier.footprint == 4 and 4 or nil,
     minable = {
       mining_time = 0.2,
       result = item_name
