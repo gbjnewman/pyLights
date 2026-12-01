@@ -1,132 +1,247 @@
-local next_direction = {
-  north = "east",
-  east = "south",
-  south = "west",
-  west = "north"
+local directions = {
+  [defines.direction.north] = "north",
+  [defines.direction.east] = "east",
+  [defines.direction.south] = "south",
+  [defines.direction.west] = "west"
 }
 
-local function rotate_floodlight(event)
-  local player = game.get_player(event.player_index)
+local tiers = {"small", "medium", "large", "huge"}
+local anchor_tiers = {}
+local helper_names = {}
+local anchor_names = {}
+
+for _, tier in ipairs(tiers) do
+  local anchor_name = "pylights-" .. tier .. "-anchor"
+  anchor_tiers[anchor_name] = tier
+  table.insert(anchor_names, anchor_name)
+
+  for _, direction in pairs(directions) do
+    helper_names["pylights-" .. tier .. "-lamp-" .. direction] = true
+  end
+end
+
+local function make_name_filters(names)
+  local filters = {}
+
+  for _, name in ipairs(names) do
+    table.insert(filters, {
+      filter = "name",
+      name = name
+    })
+  end
+
+  return filters
+end
+
+local anchor_filters = make_name_filters(anchor_names)
+local clone_filters = make_name_filters(anchor_names)
+
+for name in pairs(helper_names) do
+  table.insert(clone_filters, {
+    filter = "name",
+    name = name
+  })
+end
+
+local function get_state()
+  storage.pylights = storage.pylights or {}
+  storage.pylights.anchors = storage.pylights.anchors or {}
+  storage.pylights.registration_to_anchor =
+    storage.pylights.registration_to_anchor or {}
+
+  return storage.pylights
+end
+
+local function destroy_helper(record, player_index)
+  local helper = record.helper
+
+  if helper and helper.valid then
+    if player_index then
+      helper.destroy({
+        player = player_index,
+        undo_index = 1
+      })
+    else
+      helper.destroy()
+    end
+  end
+
+  record.helper = nil
+end
+
+local function remove_helper(anchor, player_index)
+  if not (anchor and anchor.valid and anchor.unit_number) then
+    return
+  end
+
+  local state = get_state()
+  local record = state.anchors[anchor.unit_number]
+
+  if record then
+    destroy_helper(record, player_index)
+  end
+end
+
+local function sync_helper(anchor, player_index)
+  if not (anchor and anchor.valid and anchor.unit_number) then
+    return
+  end
+
+  local tier = anchor_tiers[anchor.name]
+  local direction = directions[anchor.direction]
+
+  if not (tier and direction) then
+    return
+  end
+
+  local state = get_state()
+  local unit_number = anchor.unit_number
+  local record = state.anchors[unit_number]
+
+  if not record then
+    local registration_number = script.register_on_object_destroyed(anchor)
+
+    record = {
+      registration_number = registration_number,
+      helper = nil
+    }
+
+    state.anchors[unit_number] = record
+    state.registration_to_anchor[registration_number] = unit_number
+  end
+
+  local expected_name = "pylights-" .. tier .. "-lamp-" .. direction
+  local helper = record.helper
+
+  if helper and helper.valid
+    and helper.name == expected_name
+    and helper.position.x == anchor.position.x
+    and helper.position.y == anchor.position.y
+    and helper.force == anchor.force
+    and helper.quality.name == anchor.quality.name
+    and helper.mirroring == anchor.mirroring then
+    return
+  end
+
+  destroy_helper(record, player_index)
+
+  helper = anchor.surface.create_entity({
+    name = expected_name,
+    position = anchor.position,
+    mirror = anchor.mirroring,
+    force = anchor.force,
+    quality = anchor.quality.name,
+    snap_to_grid = false,
+    player = player_index,
+    undo_index = player_index and 1 or nil,
+    create_build_effect_smoke = false,
+    spawn_decorations = false
+  })
+
+  assert(helper, "Could not create lamp helper for " .. anchor.name)
+  record.helper = helper
+end
+
+local function on_built(event)
+  sync_helper(event.entity, event.player_index)
+end
+
+local function on_rotated(event)
+  sync_helper(event.entity, event.player_index)
+end
+
+local function on_flipped(event)
+  sync_helper(event.entity, event.player_index)
+end
+
+local function on_blueprint_settings_pasted(event)
+  sync_helper(event.entity, event.player_index)
+end
+
+local function on_cloned(event)
+  if anchor_tiers[event.source.name] then
+    sync_helper(event.destination)
+  elseif helper_names[event.source.name] and event.destination.valid then
+    -- Area cloning can clone the internal helper as well as its visible anchor.
+    -- Discard that copy; the anchor's clone event creates its own tracked helper.
+    event.destination.destroy()
+  end
+end
+
+local function on_teleported(event)
+  sync_helper(event.entity)
+end
+
+local function on_removed(event)
+  remove_helper(event.entity, event.player_index)
+end
+
+local function on_object_destroyed(event)
+  local state = get_state()
+  local unit_number = state.registration_to_anchor[event.registration_number]
+
+  if not unit_number then
+    return
+  end
+
+  local record = state.anchors[unit_number]
+
+  if record then
+    destroy_helper(record)
+    state.anchors[unit_number] = nil
+  end
+
+  state.registration_to_anchor[event.registration_number] = nil
+end
+
+script.on_event(defines.events.on_built_entity, on_built, anchor_filters)
+script.on_event(defines.events.on_robot_built_entity, on_built, anchor_filters)
+script.on_event(defines.events.on_space_platform_built_entity, on_built, anchor_filters)
+script.on_event(defines.events.script_raised_built, on_built, anchor_filters)
+script.on_event(defines.events.script_raised_revive, on_built, anchor_filters)
+
+script.on_event(defines.events.on_player_rotated_entity, on_rotated)
+script.on_event(defines.events.on_player_flipped_entity, on_flipped)
+script.on_event(defines.events.on_blueprint_settings_pasted, on_blueprint_settings_pasted)
+script.on_event(defines.events.on_entity_cloned, on_cloned, clone_filters)
+script.on_event(defines.events.script_raised_teleported, on_teleported, anchor_filters)
+
+script.on_event(defines.events.on_player_mined_entity, on_removed, anchor_filters)
+script.on_event(defines.events.on_robot_mined_entity, on_removed, anchor_filters)
+script.on_event(defines.events.on_space_platform_mined_entity, on_removed, anchor_filters)
+script.on_event(defines.events.on_entity_died, on_removed, anchor_filters)
+script.on_event(defines.events.script_raised_destroy, on_removed, anchor_filters)
+script.on_event(defines.events.on_object_destroyed, on_object_destroyed)
+
+local function initialize_storage()
+  get_state()
+end
+
+local function run_tests()
+  local player = game.players[1]
 
   if not player then
     return
   end
 
-  local cursor_stack = player.cursor_stack
+  local success, message = pcall(function()
+    require("tests.lighting").run(player)
+  end)
 
-  if (cursor_stack and cursor_stack.valid_for_read) or player.cursor_ghost then
-    return
+  if not success then
+    log(message)
   end
 
-  local entity = player.selected
-
-  if not (entity and entity.valid) then
-    return
-  end
-
-  local tier, direction = string.match(entity.name, "^pylights%-([%a]+)%-([%a]+)$")
-
-  if not tier or not next_direction[direction] then
-    return
-  end
-
-  local old_name = entity.name
-  local next_name = "pylights-" .. tier .. "-" .. next_direction[direction]
-  local surface = entity.surface
-  local position = entity.position
-  local force = entity.force
-  local quality = entity.quality.name
-  local health = entity.health
-  local destructible = entity.destructible
-  local minable_flag = entity.minable_flag
-  local operable = entity.operable
-  local last_user = entity.last_user
-  local marked_for_deconstruction = entity.to_be_deconstructed()
-
-  if not entity.destroy({raise_destroy = false, player = player, undo_index = 0}) then
-    return
-  end
-
-  local replacement = surface.create_entity({
-    name = next_name,
-    position = position,
-    force = force,
-    quality = quality,
-    snap_to_grid = false,
-    create_build_effect_smoke = false,
-    spawn_decorations = false,
-    player = player,
-    undo_index = 1
-  })
-
-  if not replacement then
-    replacement = surface.create_entity({
-      name = old_name,
-      position = position,
-      force = force,
-      quality = quality,
-      snap_to_grid = false,
-      create_build_effect_smoke = false,
-      spawn_decorations = false,
-      player = player,
-      undo_index = 1
-    })
-  end
-
-  if not replacement then
-    player.selected = nil
-    return
-  end
-
-  replacement.health = math.min(health, replacement.max_health)
-  replacement.destructible = destructible
-  replacement.minable_flag = minable_flag
-  replacement.operable = operable
-
-  if last_user then
-    replacement.last_user = last_user
-  end
-
-  if marked_for_deconstruction then
-    replacement.order_deconstruction(force, player, 1)
-  end
-
-  player.selected = replacement
+  script.finish_test(success)
 end
 
-script.on_event("pylights-rotate-floodlight", rotate_floodlight)
-
--- The native Factorio scenario test is activated only when the CI workflow
--- supplies --test-arg pylights. It is not part of normal gameplay.
 if script.test_arg == "pylights" then
-  -- Factorio requires modules to be loaded while control.lua is being parsed.
-  local lighting_tests = require("tests.lighting")
-  local test_started = false
+  script.on_init(function()
+    initialize_storage()
+    run_tests()
+  end)
 
-  local function run_tests()
-    if test_started then
-      return
-    end
-
-    local player = game.players[1]
-
-    if not player then
-      return
-    end
-
-    test_started = true
-
-    local success, message = pcall(function()
-      lighting_tests.run(player)
-    end)
-
-    if not success then
-      log(message)
-    end
-
-    script.finish_test(success)
-  end
-
-  script.on_init(run_tests)
   script.on_event(defines.events.on_player_created, run_tests)
+else
+  script.on_init(initialize_storage)
 end

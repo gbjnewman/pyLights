@@ -9,10 +9,34 @@ from pathlib import Path
 ICON_SIZE = 256
 PNG_SIZE = (256, 256)
 TIERS = {
-    "small": {"footprint": 1, "beam_scale": 2.5, "sprite_scale": 0.5},
-    "medium": {"footprint": 2, "beam_scale": 5, "sprite_scale": 0.75},
-    "large": {"footprint": 3, "beam_scale": 7.5, "sprite_scale": 1.0},
-    "huge": {"footprint": 4, "beam_scale": 10, "sprite_scale": 1.25},
+    "small": {
+        "footprint": 1,
+        "beam_scale": 2.5,
+        "sprite_scale": 0.5,
+        "power": "5kW",
+        "health": 100,
+    },
+    "medium": {
+        "footprint": 2,
+        "beam_scale": 5,
+        "sprite_scale": 0.75,
+        "power": "20kW",
+        "health": 150,
+    },
+    "large": {
+        "footprint": 3,
+        "beam_scale": 7.5,
+        "sprite_scale": 1.0,
+        "power": "45kW",
+        "health": 200,
+    },
+    "huge": {
+        "footprint": 4,
+        "beam_scale": 10,
+        "sprite_scale": 1.25,
+        "power": "110kW",
+        "health": 300,
+    },
 }
 
 DIRECTIONS = {
@@ -65,7 +89,6 @@ def check_light_picture(picture, expected_scale):
     assert picture["filename"] == "__core__/graphics/light-cone.png"
     assert close(picture["scale"], expected_scale)
 
-    # Factorio's data dump canonicalizes some square sprites to one size field.
     if "size" in picture:
         assert close(picture["size"], 200)
     else:
@@ -81,7 +104,6 @@ def check_sprite(sprite, expected_path, expected_scale, draw_as_shadow=False):
         f"Unexpected sprite scale for {expected_path}: {sprite['scale']}"
     )
 
-    # Factorio's data dump may represent square dimensions with one size field.
     if "size" in sprite:
         assert close(sprite["size"], 256), expected_path
     else:
@@ -91,32 +113,38 @@ def check_sprite(sprite, expected_path, expected_scale, draw_as_shadow=False):
     assert bool(sprite.get("draw_as_shadow", False)) == draw_as_shadow, expected_path
 
 
-def check_lamp_graphics(lamp, tier, direction):
+def check_anchor_graphics(anchor, tier):
+    for direction in DIRECTIONS:
+        base_path = (
+            f"__pylights__/graphics/entity/floodlight/{tier}/{direction}"
+        )
+        layers = anchor["picture"][direction].get("layers")
+        assert layers is not None, f"Missing anchor picture layers: {tier}-{direction}"
+        assert len(layers) == 2, f"Expected body and shadow layers: {tier}-{direction}"
+
+        check_sprite(
+            layers[0],
+            f"{base_path}-off.png",
+            TIERS[tier]["sprite_scale"],
+        )
+        check_sprite(
+            layers[1],
+            f"{base_path}-shadow.png",
+            TIERS[tier]["sprite_scale"],
+            draw_as_shadow=True,
+        )
+
+
+def check_helper_graphics(helper, tier, direction):
     base_path = (
         f"__pylights__/graphics/entity/floodlight/{tier}/{direction}"
     )
-    scale = TIERS[tier]["sprite_scale"]
-    off_layers = lamp["picture_off"].get("layers")
-
-    assert off_layers is not None, f"Missing picture_off layers: {tier}-{direction}"
-    assert len(off_layers) == 2, f"Expected body and shadow layers: {tier}-{direction}"
-
     check_sprite(
-        off_layers[0],
-        f"{base_path}-off.png",
-        scale,
-    )
-    check_sprite(
-        off_layers[1],
-        f"{base_path}-shadow.png",
-        scale,
-        draw_as_shadow=True,
-    )
-    check_sprite(
-        lamp["picture_on"],
+        helper["picture_on"],
         f"{base_path}-on.png",
-        scale,
+        TIERS[tier]["sprite_scale"],
     )
+    assert helper["picture_off"]["filename"] == "__core__/graphics/empty.png"
 
 
 def check_graphics(repository_root):
@@ -141,45 +169,64 @@ def check_graphics(repository_root):
                 check_png(sprite_path)
                 checked_sprites += 1
 
-    assert checked_sprites == 48, f"Expected 48 directional sprites, found {checked_sprites}"
+    assert checked_sprites == 48, (
+        f"Expected 48 directional sprites, found {checked_sprites}"
+    )
 
 
 def check():
     dump_path = Path(sys.argv[1])
     repository_root = Path(__file__).resolve().parents[1]
     data = json.loads(dump_path.read_text(encoding="utf-8"))
+    anchors = data["simple-entity-with-owner"]
     lamps = data["lamp"]
     items = data["item"]
     recipes = data["recipe"]
 
     check_graphics(repository_root)
-
-    checked = 0
+    checked_helpers = 0
 
     for tier, spec in TIERS.items():
         item_name = f"pylights-{tier}"
+        anchor_name = f"{item_name}-anchor"
         expected_icon = f"__pylights__/graphics/icons/floodlight-{tier}.png"
 
         assert item_name in items, f"Missing item: {item_name}"
         assert item_name in recipes, f"Missing recipe: {item_name}"
-        assert items[item_name]["place_result"] == f"{item_name}-north"
+        assert anchor_name in anchors, f"Missing visible anchor: {anchor_name}"
+        assert items[item_name]["place_result"] == anchor_name
         assert items[item_name]["icon"] == expected_icon
         assert int(items[item_name]["icon_size"]) == ICON_SIZE
         assert recipes[item_name]["icon"] == expected_icon
         assert int(recipes[item_name]["icon_size"]) == ICON_SIZE
 
+        anchor = anchors[anchor_name]
+        check_anchor_graphics(anchor, tier)
+        assert int(anchor["max_health"]) == spec["health"]
+        assert int(anchor["build_grid_size"]) == (2 if spec["footprint"] % 2 == 0 else 1)
+
+        if spec["footprint"] == 4:
+            assert int(anchor["tile_width"]) == 4
+            assert int(anchor["tile_height"]) == 4
+
         for direction, direction_spec in DIRECTIONS.items():
-            entity_name = f"{item_name}-{direction}"
-            assert entity_name in lamps, f"Missing lamp prototype: {entity_name}"
+            helper_name = f"{item_name}-lamp-{direction}"
+            assert helper_name in lamps, f"Missing lamp helper: {helper_name}"
 
-            lamp = lamps[entity_name]
-            light = lamp["light"]
+            helper = lamps[helper_name]
+            check_helper_graphics(helper, tier, direction)
+            assert helper["energy_usage_per_tick"] == spec["power"]
+            assert helper["always_on"] is False
+            assert close(helper["darkness_for_all_lamps_on"], 0.5)
+            assert close(helper["darkness_for_all_lamps_off"], 0.3)
+            assert helper["selectable_in_game"] is False
+            assert helper["allow_copy_paste"] is False
+            assert helper["minable"] is None
+            assert helper["placeable_by"] is None
+            assert helper["collision_mask"]["layers"] == {}
 
-            check_lamp_graphics(lamp, tier, direction)
-
-            assert lamp["icon"] == expected_icon, entity_name
-            assert int(lamp["icon_size"]) == ICON_SIZE, entity_name
-            assert light["type"] == "oriented", entity_name
+            light = helper["light"]
+            assert light["type"] == "oriented"
             check_light_picture(light["picture"], spec["beam_scale"])
             assert close(light.get("rotation_shift", 0), direction_spec["rotation"])
             assert close(light["size"], 2)
@@ -193,28 +240,36 @@ def check():
             )
             actual_shift = vector(light["shift"])
             assert all(close(a, b) for a, b in zip(actual_shift, expected_shift)), (
-                entity_name,
+                helper_name,
                 actual_shift,
                 expected_shift,
             )
 
-            checked += 1
+            checked_helpers += 1
 
-    custom_input = data["custom-input"]["pylights-rotate-floodlight"]
-    assert custom_input["linked_game_control"] == "rotate"
+    assert checked_helpers == 16, (
+        f"Expected 16 lamp helpers, found {checked_helpers}"
+    )
+
+    custom_inputs = data.get("custom-input", {})
+    assert "pylights-rotate-floodlight" not in custom_inputs
 
     control = (repository_root / "control.lua").read_text(encoding="utf-8")
-    assert 'script.on_event("pylights-rotate-floodlight"' in control
+    assert "on_player_rotated_entity" in control
+    assert "on_player_flipped_entity" in control
+    assert "on_object_destroyed" in control
     assert "script.on_event(defines.events.on_tick" not in control
     assert "script.on_nth_tick" not in control
+    assert "find_entities_filtered" not in control
 
-    print(f"PASS: {checked} directional floodlight prototypes.")
-    print("PASS: all four 256px RGBA icon assets exist.")
-    print("PASS: all 48 directional 256px RGBA sprite assets exist.")
-    print("PASS: all 16 prototypes use their matching off, on, and shadow sprites.")
-    print("PASS: tier-specific sprite scales, cone scales, and fixed directional light size.")
-    print("PASS: linked Rotate control and event-driven handler.")
-    print("PASS: no tick polling is registered.")
+    print("PASS: four player-facing items place native-rotatable anchors.")
+    print("PASS: four anchor prototypes use the correct cardinal off and shadow artwork.")
+    print("PASS: all 16 internal lamp helpers use the matching lit artwork.")
+    print("PASS: all 16 helpers retain tier power, darkness thresholds, cone scales, and offsets.")
+    print("PASS: all 48 directional sprites and four icons exist as 256px RGBA PNGs.")
+    print("PASS: helper entities are non-selectable, non-minable, non-blueprintable, and non-colliding.")
+    print("PASS: native rotation, flip, clone, and destruction events are registered.")
+    print("PASS: no custom Rotate input, tick polling, or periodic entity scans remain.")
 
 
 if __name__ == "__main__":

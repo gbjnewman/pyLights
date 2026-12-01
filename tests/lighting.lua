@@ -1,29 +1,150 @@
 local tests = {}
 
-local function invoke_rotation(player, handler)
-  handler({
-    player_index = player.index,
-    tick = game.tick
+local tiers = {"small", "medium", "large", "huge"}
+local directions = {
+  {name = "north", value = defines.direction.north},
+  {name = "east", value = defines.direction.east},
+  {name = "south", value = defines.direction.south},
+  {name = "west", value = defines.direction.west}
+}
+
+local function create_chunks(surface, position)
+  surface.request_to_generate_chunks(position, 1)
+  surface.force_generate_chunk_requests()
+end
+
+local function find_anchor(surface, position, tier)
+  local found = surface.find_entities_filtered({
+    area = {
+      {position[1] - 4, position[2] - 4},
+      {position[1] + 4, position[2] + 4}
+    },
+    name = "pylights-" .. tier .. "-anchor"
+  })
+
+  return found[1]
+end
+
+local function count_helpers(surface, position, tier)
+  local names = {}
+
+  for _, direction in ipairs(directions) do
+    table.insert(names, "pylights-" .. tier .. "-lamp-" .. direction.name)
+  end
+
+  return #surface.find_entities_filtered({
+    area = {
+      {position[1] - 4, position[2] - 4},
+      {position[1] + 4, position[2] + 4}
+    },
+    name = names
   })
 end
 
-local function create_entity(surface, name, position, force)
-  surface.request_to_generate_chunks(position, 1)
-  surface.force_generate_chunk_requests()
+local function get_helper(anchor)
+  local record = storage.pylights.anchors[anchor.unit_number]
+  assert(record, "The anchor has no storage record")
+  assert(record.helper and record.helper.valid, "The anchor has no valid lamp helper")
 
-  local safe_position = assert(surface.find_non_colliding_position(name, position, 32, 1),
-    "No non-colliding position for " .. name)
+  return record.helper
+end
 
-  return assert(surface.create_entity({
-    name = name,
-    position = safe_position,
-    force = force
-  }), "Could not create " .. name)
+local function assert_helper(anchor, tier)
+  local direction
+
+  for _, candidate in ipairs(directions) do
+    if candidate.value == anchor.direction then
+      direction = candidate.name
+      break
+    end
+  end
+
+  assert(direction, "The anchor has an unsupported direction")
+
+  local helper = get_helper(anchor)
+  local expected_name = "pylights-" .. tier .. "-lamp-" .. direction
+
+  assert(helper.name == expected_name,
+    "Expected " .. expected_name .. ", found " .. helper.name)
+  assert(helper.position.x == anchor.position.x
+    and helper.position.y == anchor.position.y,
+    "The helper is not positioned at its anchor")
+  assert(helper.force == anchor.force, "The helper force differs from its anchor")
+  assert(helper.quality.name == anchor.quality.name,
+    "The helper quality differs from its anchor")
+  assert(helper.mirroring == anchor.mirroring,
+    "The helper mirroring differs from its anchor")
+
+  return helper
+end
+
+local function build_anchor(player, surface, tier, direction, position)
+  local item_name = "pylights-" .. tier
+
+  create_chunks(surface, position)
+  player.cursor_stack.clear()
+  assert(player.cursor_stack.set_stack({name = item_name, count = 1}),
+    "Could not put " .. item_name .. " in the cursor")
+
+  assert(player.can_build_from_cursor({
+    position = position,
+    direction = direction
+  }), "Could not place " .. item_name .. " at the test position")
+
+  player.build_from_cursor({
+    position = position,
+    direction = direction
+  })
+
+  local anchor = assert(find_anchor(surface, position, tier),
+    "The " .. tier .. " anchor was not placed")
+
+  assert(anchor.supports_direction,
+    "The " .. tier .. " anchor does not support native direction")
+  assert(anchor.direction == direction,
+    "The " .. tier .. " anchor did not retain its placement direction")
+
+  return anchor
+end
+
+local function invoke_handler(event_id, event)
+  local handler = assert(script.get_event_handler(event_id),
+    "Missing event handler for " .. tostring(event_id))
+  handler(event)
+end
+
+local function test_prototypes()
+  for _, tier in ipairs(tiers) do
+    local item_name = "pylights-" .. tier
+    local anchor_name = item_name .. "-anchor"
+
+    assert(prototypes.item[item_name], "Missing player item " .. item_name)
+    assert(prototypes.entity[anchor_name], "Missing anchor prototype " .. anchor_name)
+    assert(prototypes.entity[anchor_name].type == "simple-entity-with-owner",
+      "The visible building is not a simple-entity-with-owner")
+
+    for _, direction in ipairs(directions) do
+      local helper_name = item_name .. "-lamp-" .. direction.name
+      local helper_prototype = assert(prototypes.entity[helper_name],
+        "Missing helper prototype " .. helper_name)
+
+      assert(helper_prototype.type == "lamp",
+        "The helper is not a native lamp")
+      assert(not helper_prototype.selectable_in_game,
+        "The helper is selectable")
+      assert(not helper_prototype.allow_copy_paste,
+        "The helper allows copy/paste")
+      assert(helper_prototype.minable == nil,
+        "The helper is minable")
+      assert(helper_prototype.placeable_by == nil,
+        "The helper has a player-facing placement item")
+      assert(next(helper_prototype.collision_mask.layers) == nil,
+        "The helper has a collision mask")
+    end
+  end
 end
 
 function tests.run(player)
-  -- The headless scenario starts with a spectator controller. Switch to god
-  -- so cursor and selection APIs behave like normal interactive play.
   if player.controller_type ~= defines.controllers.god then
     player.set_controller({type = defines.controllers.god})
   end
@@ -31,79 +152,243 @@ function tests.run(player)
   assert(player.cursor_stack,
     "The headless test player has no cursor stack in the god controller")
 
-  local surface = player.surface
+  test_prototypes()
 
-  -- Every production tier and cardinal direction must create a real lamp.
-  local tiers = {"small", "medium", "large", "huge"}
-  local directions = {"north", "east", "south", "west"}
+  local surface = player.surface
+  local build_handler = assert(script.get_event_handler(defines.events.on_built_entity),
+    "The player build event handler is not registered")
+  local robot_build_handler = assert(script.get_event_handler(defines.events.on_robot_built_entity),
+    "The robot build event handler is not registered")
+  local platform_build_handler = assert(script.get_event_handler(defines.events.on_space_platform_built_entity),
+    "The platform build event handler is not registered")
+  local script_build_handler = assert(script.get_event_handler(defines.events.script_raised_built),
+    "The script build event handler is not registered")
+  local script_revive_handler = assert(script.get_event_handler(defines.events.script_raised_revive),
+    "The script revive event handler is not registered")
+
+  assert(build_handler == robot_build_handler
+    and build_handler == platform_build_handler
+    and build_handler == script_build_handler
+    and build_handler == script_revive_handler,
+    "Build events do not share the same helper creation handler")
+
+  -- Every tier must place at all four cardinal orientations and rotate natively.
   local index = 0
 
   for _, tier in ipairs(tiers) do
-    for _, direction in ipairs(directions) do
+    for _, placement_direction in ipairs(directions) do
       index = index + 1
-      local name = "pylights-" .. tier .. "-" .. direction
-      assert(prototypes.entity[name], "Missing production lamp: " .. name)
-
-      local lamp = create_entity(
+      local position = {32 + index * 12, 48}
+      local anchor = build_anchor(
+        player,
         surface,
-        name,
-        {32 + index * 3, 32},
-        player.force
+        tier,
+        placement_direction.value,
+        position
       )
 
-      assert(lamp.valid and lamp.name == name)
-      lamp.destroy()
+      assert_helper(anchor, tier)
+      assert(count_helpers(surface, position, tier) == 1,
+        "Placement did not create exactly one helper for " .. tier)
+
+      if index == 1 then
+        local build_actions = player.undo_redo_stack.get_undo_item(1)
+        assert(#build_actions == 2,
+          "Helper creation was not grouped with placement undo")
+      end
+
+      for rotation_index = 1, 4 do
+        assert(anchor.rotate({by_player = player}),
+          "The " .. tier .. " anchor refused native rotation")
+        assert_helper(anchor, tier)
+        assert(count_helpers(surface, position, tier) == 1,
+          "Rotation created duplicate helpers for " .. tier)
+
+        if index == 1 and rotation_index == 1 then
+          local rotation_actions = player.undo_redo_stack.get_undo_item(1)
+          assert(#rotation_actions == 3,
+            "Helper replacement was not grouped with rotation undo")
+        end
+      end
+
+      -- A simple entity may or may not support flipping. If it does, the
+      -- helper must receive the same mirrored state.
+      if anchor.flip({horizontal = true, by_player = player}) then
+        assert_helper(anchor, tier)
+        assert(count_helpers(surface, position, tier) == 1,
+          "Flipping created duplicate helpers for " .. tier)
+      end
+
+      -- Cloning the visible anchor must create a new tracked helper.
+      local clone_position = {position[1], position[2] + 8}
+      local clone = assert(anchor.clone({position = clone_position}),
+        "Could not clone the " .. tier .. " anchor")
+      assert(clone.supports_direction,
+        "The cloned " .. tier .. " anchor lost direction support")
+      assert_helper(clone, tier)
+      assert(count_helpers(surface, clone_position, tier) == 1,
+        "Cloning did not create exactly one helper for " .. tier)
+
+      -- A blueprint settings paste may change an existing anchor's orientation.
+      assert(clone.rotate(), "Could not rotate the cloned anchor for paste testing")
+      invoke_handler(defines.events.on_blueprint_settings_pasted, {
+        entity = clone,
+        player_index = player.index
+      })
+      assert_helper(clone, tier)
+
+      -- Remove the clone and original. The helper must be removed immediately
+      -- by script_raised_destroy; the destruction registration then clears storage.
+      local clone_registration =
+        storage.pylights.anchors[clone.unit_number].registration_number
+      clone.destroy({raise_destroy = true})
+      assert(count_helpers(surface, clone_position, tier) == 0,
+        "Destroying the cloned anchor left a helper")
+      invoke_handler(defines.events.on_object_destroyed, {
+        registration_number = clone_registration
+      })
+      assert(storage.pylights.anchors[clone.unit_number] == nil,
+        "The cloned anchor destruction registration was not cleared")
+
+      local anchor_registration =
+        storage.pylights.anchors[anchor.unit_number].registration_number
+      anchor.destroy({raise_destroy = true})
+      assert(count_helpers(surface, position, tier) == 0,
+        "Destroying the anchor left a helper")
+      invoke_handler(defines.events.on_object_destroyed, {
+        registration_number = anchor_registration
+      })
+      assert(storage.pylights.anchors[anchor.unit_number] == nil,
+        "The anchor destruction registration was not cleared")
     end
   end
 
-  -- Exercise the actual registered handler rather than a copied test version.
-  local handler = assert(script.get_event_handler("pylights-rotate-floodlight"),
-    "The linked Rotate event handler is not registered")
+  -- Script-created anchors must be handled when the creating mod raises the
+  -- documented script_raised_built event.
+  local script_position = {64, 160}
+  create_chunks(surface, script_position)
+  local scripted_anchor = assert(surface.create_entity({
+    name = "pylights-small-anchor",
+    position = script_position,
+    force = player.force
+  }), "Could not create the script-built anchor")
+  script.raise_script_built({entity = scripted_anchor})
+  assert_helper(scripted_anchor, "small")
 
-  local entity = create_entity(surface, "pylights-small-north", {48, 48}, player.force)
-  player.selected = entity
+  -- The same callback handles robot and space-platform build event payloads.
+  -- Calling the registered handler directly tests its shared behaviour without
+  -- constructing a separate robot network or space platform in this scenario.
+  local robot_position = {80, 160}
+  local robot_anchor = assert(surface.create_entity({
+    name = "pylights-medium-anchor",
+    position = robot_position,
+    force = player.force
+  }), "Could not create the robot-built anchor")
+  robot_build_handler({entity = robot_anchor})
+  assert_helper(robot_anchor, "medium")
 
-  -- A held item must take precedence over rotating a selected building.
-  player.cursor_stack.clear()
-  assert(player.cursor_stack.set_stack({name = "iron-plate", count = 1}))
-  invoke_rotation(player, handler)
-  assert(entity.valid and player.selected == entity,
-    "The selected floodlight rotated while the cursor held an item")
-  player.cursor_stack.clear()
+  local platform_position = {96, 160}
+  local platform_anchor = assert(surface.create_entity({
+    name = "pylights-large-anchor",
+    position = platform_position,
+    force = player.force
+  }), "Could not create the platform-built anchor")
+  platform_build_handler({entity = platform_anchor})
+  assert_helper(platform_anchor, "large")
 
-  -- A cursor ghost must also take precedence over rotating a selected building.
-  player.cursor_ghost = "iron-plate"
-  invoke_rotation(player, handler)
-  assert(entity.valid and player.selected == entity,
-    "The selected floodlight rotated while the cursor held a ghost")
-  player.cursor_ghost = nil
+  -- The script-raised revive path shares the build handler as well.
+  script_revive_handler({entity = platform_anchor})
+  assert_helper(platform_anchor, "large")
+  assert(count_helpers(surface, platform_position, "large") == 1,
+    "Script revive created a duplicate helper")
 
-  for _, name in ipairs({
-    "pylights-small-east",
-    "pylights-small-south",
-    "pylights-small-west",
-    "pylights-small-north"
-  }) do
-    invoke_rotation(player, handler)
-    assert(player.selected and player.selected.valid
-      and player.selected.name == name,
-      "Rotate did not advance to " .. name)
+  -- A direct destroy without script_raised_destroy is cleaned by the object
+  -- destruction registration. This also checks that rotations did not discard it.
+  local registration =
+    storage.pylights.anchors[scripted_anchor.unit_number].registration_number
+  scripted_anchor.destroy()
+  invoke_handler(defines.events.on_object_destroyed, {
+    registration_number = registration
+  })
+  assert(count_helpers(surface, script_position, "small") == 0,
+    "Object-destroyed cleanup left a helper")
+  assert(storage.pylights.anchors[scripted_anchor.unit_number] == nil,
+    "Object-destroyed cleanup left a stale anchor record")
+
+  -- The player/robot/platform mining and death handlers remove helpers while
+  -- the anchor is still valid. Their object-destruction registration remains
+  -- intact until the anchor itself is destroyed.
+  local removal_events = {
+    {defines.events.on_player_mined_entity, player.index},
+    {defines.events.on_robot_mined_entity, nil},
+    {defines.events.on_space_platform_mined_entity, nil},
+    {defines.events.on_entity_died, nil}
+  }
+
+  for event_index, removal in ipairs(removal_events) do
+    local position = {112 + event_index * 12, 160}
+    local anchor = assert(surface.create_entity({
+      name = "pylights-small-anchor",
+      position = position,
+      force = player.force
+    }), "Could not create an anchor for removal-event testing")
+    script.raise_script_built({entity = anchor})
+    local helper = get_helper(anchor)
+    local registration_number =
+      storage.pylights.anchors[anchor.unit_number].registration_number
+
+    invoke_handler(removal[1], {
+      entity = anchor,
+      player_index = removal[2]
+    })
+
+    assert(not helper.valid, "A removal event did not destroy the helper")
+    assert(storage.pylights.anchors[anchor.unit_number],
+      "A removal event incorrectly discarded the anchor registration")
+
+    anchor.destroy()
+    invoke_handler(defines.events.on_object_destroyed, {
+      registration_number = registration_number
+    })
   end
 
-  player.selected.destroy()
-  player.selected = nil
+  -- The helper clone event discards cloned internal lamps; the cloned anchor
+  -- event is responsible for creating the destination's tracked helper.
+  local clone_source_position = {160, 160}
+  local clone_destination_position = {176, 160}
+  local clone_source = assert(surface.create_entity({
+    name = "pylights-small-anchor",
+    position = clone_source_position,
+    force = player.force
+  }), "Could not create the source anchor for clone testing")
+  script.raise_script_built({entity = clone_source})
+  local source_helper = get_helper(clone_source)
+  local cloned_helper = assert(source_helper.clone({
+    position = clone_destination_position
+  }), "Could not clone the helper for clone-event testing")
+  assert(not cloned_helper.valid,
+    "Cloning an internal helper left an orphaned lamp")
 
-  -- The same input must leave ordinary entities untouched.
-  local chest = create_entity(surface, "steel-chest", {64, 64}, player.force)
-  player.selected = chest
+  local clone_anchor = assert(clone_source.clone({
+    position = clone_destination_position
+  }), "Could not clone the anchor for clone-event testing")
+  assert_helper(clone_anchor, "small")
+  assert(count_helpers(surface, clone_destination_position, "small") == 1,
+    "Cloning the anchor/helper pair left an incorrect helper count")
 
-  invoke_rotation(player, handler)
+  -- Remove all test entities that remain.
+  for _, entity in ipairs({robot_anchor, platform_anchor, clone_source, clone_anchor}) do
+    if entity and entity.valid then
+      local registration_number =
+        storage.pylights.anchors[entity.unit_number].registration_number
+      entity.destroy({raise_destroy = true})
+      invoke_handler(defines.events.on_object_destroyed, {
+        registration_number = registration_number
+      })
+    end
+  end
 
-  assert(chest.valid and player.selected == chest,
-    "The Rotate control changed a non-floodlight entity")
-
-  chest.destroy()
-  player.selected = nil
+  player.cursor_stack.clear()
 end
 
 return tests

@@ -141,14 +141,117 @@ end
 local function make_picture_on(tier, direction)
   local base_path = "__pylights__/graphics/entity/floodlight/" .. tier.name .. "/" .. direction.name
 
-  -- Factorio draws picture_on over picture_off. The on render has the same
-  -- silhouette as the off render, while the shadow remains in the base layers.
   return {
     filename = base_path .. "-on.png",
     priority = "high",
     width = 256,
     height = 256,
     scale = tier.lamp_picture_scale
+  }
+end
+
+local function make_anchor_picture(tier)
+  local picture = {}
+
+  for _, direction in ipairs(directions) do
+    picture[direction.name] = make_picture_off(tier, direction)
+  end
+
+  return picture
+end
+
+local function make_helper_light(tier, direction)
+  return {
+    type = "oriented",
+    picture = make_light_cone(tier.beam_scale),
+    rotation_shift = direction.rotation_shift,
+    shift = {
+      direction.shift_x * tier.footprint / 2,
+      direction.shift_y * tier.footprint / 2
+    },
+    size = directional_light_size,
+    intensity = 1.0,
+    color = {r = 1, g = 0.97, b = 0.9}
+  }
+end
+
+local function make_helper_prototype(tier, direction, icon)
+  return {
+    type = "lamp",
+    name = "pylights-" .. tier.name .. "-lamp-" .. direction.name,
+    icon = icon,
+    icon_size = floodlight_icon_size,
+    flags = {
+      "not-blueprintable",
+      "not-deconstructable",
+      "not-repairable",
+      "not-on-map",
+      "not-flammable",
+      "not-upgradable",
+      "not-in-kill-statistics",
+      "not-in-made-in",
+      "not-in-mined-by"
+    },
+    selectable_in_game = false,
+    allow_copy_paste = false,
+    is_military_target = false,
+    max_health = 1,
+    collision_box = {{-0.01, -0.01}, {0.01, 0.01}},
+    selection_box = {{0, 0}, {0, 0}},
+    collision_mask = {layers = {}},
+    energy_source = {
+      type = "electric",
+      usage_priority = "lamp"
+    },
+    energy_usage_per_tick = tier.power,
+    darkness_for_all_lamps_on = 0.5,
+    darkness_for_all_lamps_off = 0.3,
+    always_on = false,
+    picture_off = {
+      filename = "__core__/graphics/empty.png",
+      priority = "high",
+      width = 1,
+      height = 1
+    },
+    picture_on = make_picture_on(tier, direction),
+    light = make_helper_light(tier, direction),
+    render_layer = "object",
+    secondary_draw_order = 0
+  }
+end
+
+local function make_anchor_prototype(tier, item_name, icon)
+  local half_size = tier.footprint / 2
+  local collision_half_size = half_size - 0.1
+
+  return {
+    type = "simple-entity-with-owner",
+    name = item_name .. "-anchor",
+    icon = icon,
+    icon_size = floodlight_icon_size,
+    flags = {"placeable-player", "player-creation"},
+    is_military_target = false,
+    max_health = tier.health,
+    collision_box = {
+      {-collision_half_size, -collision_half_size},
+      {collision_half_size, collision_half_size}
+    },
+    selection_box = {
+      {-half_size, -half_size},
+      {half_size, half_size}
+    },
+    build_grid_size = tier.footprint % 2 == 0 and 2 or 1,
+    tile_width = tier.footprint == 4 and 4 or nil,
+    tile_height = tier.footprint == 4 and 4 or nil,
+    minable = {
+      mining_time = 0.2,
+      result = item_name
+    },
+    placeable_by = {item = item_name, count = 1},
+    picture = make_anchor_picture(tier),
+    render_layer = "object",
+    secondary_draw_order = -1,
+    random_variation_on_create = false
   }
 end
 
@@ -174,81 +277,30 @@ local prototypes = {}
 
 for _, tier in ipairs(tiers) do
   local item_name = "pylights-" .. tier.name
-  local floodlight_icon = "__pylights__/graphics/icons/floodlight-" .. tier.name .. ".png"
-  local collision_half_size = (tier.footprint / 2) - 0.1
-  local selection_half_size = tier.footprint / 2
-  local build_grid_size = tier.footprint % 2 == 0 and 2 or 1
-
-  local light_cone = make_light_cone(tier.beam_scale)
+  local anchor_name = item_name .. "-anchor"
+  local icon = "__pylights__/graphics/icons/floodlight-" .. tier.name .. ".png"
 
   for _, direction in ipairs(directions) do
-    local entity_name = item_name .. "-" .. direction.name
-    local picture_off = make_picture_off(tier, direction)
-    local picture_on = make_picture_on(tier, direction)
-
-    table.insert(prototypes, {
-      type = "lamp",
-      name = entity_name,
-      hidden = direction.name ~= "north",
-      hidden_in_factoriopedia = direction.name ~= "north",
-      icon = floodlight_icon,
-      icon_size = floodlight_icon_size,
-      flags = {"placeable-player", "player-creation"},
-      minable = {
-        mining_time = 0.2,
-        result = item_name
-      },
-      max_health = tier.health,
-      collision_box = {
-        {-collision_half_size, -collision_half_size},
-        {collision_half_size, collision_half_size}
-      },
-      selection_box = {
-        {-selection_half_size, -selection_half_size},
-        {selection_half_size, selection_half_size}
-      },
-      build_grid_size = build_grid_size,
-      placeable_by = {item = item_name, count = 1},
-      energy_source = {
-        type = "electric",
-        usage_priority = "lamp"
-      },
-      energy_usage_per_tick = tier.power,
-      darkness_for_all_lamps_on = 0.5,
-      darkness_for_all_lamps_off = 0.3,
-      always_on = false,
-      picture_off = picture_off,
-      picture_on = picture_on,
-      light = {
-        type = "oriented",
-        picture = table.deepcopy(light_cone),
-        rotation_shift = direction.rotation_shift,
-        shift = {
-          direction.shift_x * tier.footprint / 2,
-          direction.shift_y * tier.footprint / 2
-        },
-        size = directional_light_size,
-        intensity = 1.0,
-        color = {r = 1, g = 0.97, b = 0.9}
-      }
-    })
+    table.insert(prototypes, make_helper_prototype(tier, direction, icon))
   end
+
+  table.insert(prototypes, make_anchor_prototype(tier, item_name, icon))
 
   table.insert(prototypes, {
     type = "item",
     name = item_name,
-    icon = floodlight_icon,
+    icon = icon,
     icon_size = floodlight_icon_size,
     subgroup = "circuit-network",
     order = "a[light]-b[pylights]-" .. tier.order,
-    place_result = item_name .. "-north",
+    place_result = anchor_name,
     stack_size = tier.stack_size
   })
 
   local recipe = {
     type = "recipe",
     name = item_name,
-    icon = floodlight_icon,
+    icon = icon,
     icon_size = floodlight_icon_size,
     enabled = false,
     energy_required = tier.recipe_time,
