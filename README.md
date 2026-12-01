@@ -15,7 +15,7 @@ The lamp-head layout describes the number of heads in one horizontal row. It is 
 
 ## Graphics
 
-Each tier has a 256x256 transparent PNG icon under `graphics/icons/`. The icons use the current tier designs: one, two, three, or four heads in a horizontal row. They are used by the inventory item, recipe, and directional lamp prototypes.
+Each tier has a 256x256 transparent PNG icon under `graphics/icons/`. The icons use the corresponding east-facing, unlit (`east-off`) world sprite for the one-, two-, three-, or four-head design. They are used by the inventory item, recipe, and directional lamp prototypes.
 
 The editable Blender source models are:
 
