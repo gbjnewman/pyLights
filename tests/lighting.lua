@@ -179,7 +179,10 @@ function tests.run(player)
   for _, tier in ipairs(tiers) do
     for _, placement_direction in ipairs(directions) do
       index = index + 1
-      local position = {32 + index * 12, 48}
+      local position = {
+        112 + ((index - 1) % 4) * 16,
+        112 + math.floor((index - 1) / 4) * 16
+      }
       local anchor = build_anchor(
         player,
         surface,
