@@ -237,7 +237,13 @@ function tests.run(player)
 
       -- A simple entity may or may not support flipping. If it does, the
       -- helper must receive the same mirrored state.
-      if anchor.flip({horizontal = true, by_player = player}) then
+      local flipped = anchor.flip({horizontal = true, by_player = player})
+
+      if index == 1 then
+        log("pyLights anchor flip supported: " .. tostring(flipped))
+      end
+
+      if flipped then
         assert_helper(anchor, tier)
         assert(count_helpers(surface, position, tier) == 1,
           "Flipping created duplicate helpers for " .. tier)
@@ -322,11 +328,25 @@ function tests.run(player)
   platform_build_handler({entity = platform_anchor})
   assert_helper(platform_anchor, "large")
 
-  -- The script-raised revive path shares the build handler as well.
-  script_revive_handler({entity = platform_anchor})
-  assert_helper(platform_anchor, "large")
-  assert(count_helpers(surface, platform_position, "large") == 1,
-    "Script revive created a duplicate helper")
+  -- Reviving a blueprint-style entity ghost must create its helper through
+  -- the actual script_raised_revive event.
+  local ghost_position = {64, 96}
+  local ghost = assert(surface.create_entity({
+    name = "entity-ghost",
+    inner_name = "pylights-small-anchor",
+    inner_type = "simple-entity-with-owner",
+    position = ghost_position,
+    direction = defines.direction.west,
+    force = player.force,
+    expires = false
+  }), "Could not create a floodlight entity ghost")
+  local overflow, revived_anchor = ghost.revive({raise_revive = true})
+  assert(revived_anchor, "Could not revive the floodlight entity ghost")
+  assert(revived_anchor.direction == defines.direction.west,
+    "The revived blueprint anchor lost its direction")
+  assert_helper(revived_anchor, "small")
+  assert(count_helpers(surface, ghost_position, "small") == 1,
+    "Blueprint ghost revival did not create exactly one helper")
 
   -- A direct destroy without script_raised_destroy is cleaned by the object
   -- destruction registration. This also checks that rotations did not discard it.
@@ -380,7 +400,13 @@ function tests.run(player)
   end
 
   -- Remove all test entities that remain.
-  for _, entity in ipairs({robot_anchor, platform_anchor, clone_source, clone_anchor}) do
+  for _, entity in ipairs({
+    robot_anchor,
+    platform_anchor,
+    revived_anchor,
+    clone_source,
+    clone_anchor
+  }) do
     if entity and entity.valid then
       local registration_number =
         storage.pylights.anchors[entity.unit_number].registration_number
