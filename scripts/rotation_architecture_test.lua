@@ -52,7 +52,16 @@ local function sync_helper(anchor)
     return
   end
 
-  remove_helpers(anchor.surface, anchor.position, tier)
+  local existing = find_helpers(anchor.surface, anchor.position, tier)
+  log("POC sync " .. anchor.name .. " direction=" .. direction .. " existing=" .. #existing)
+
+  for _, old_helper in ipairs(existing) do
+    log("POC old helper " .. old_helper.name .. " at "
+      .. old_helper.position.x .. "," .. old_helper.position.y)
+    local destroyed = old_helper.destroy()
+    log("POC old helper destroy result=" .. tostring(destroyed)
+      .. " valid=" .. tostring(old_helper.valid))
+  end
 
   local helper = anchor.surface.create_entity({
     name = "pylights-" .. tier .. "-rotation-test-lamp-" .. direction,
@@ -64,6 +73,8 @@ local function sync_helper(anchor)
   })
 
   assert(helper, "Could not create helper lamp for " .. anchor.name)
+  log("POC created helper " .. helper.name .. " at "
+    .. helper.position.x .. "," .. helper.position.y)
 end
 
 local function on_built(event)
