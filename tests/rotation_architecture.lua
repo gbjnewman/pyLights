@@ -72,6 +72,8 @@ function tests.run(player)
   local anchor = assert(find_anchor(surface, position),
     "The rotatable anchor was not placed from the cursor")
 
+  assert(anchor.unit_number,
+    "The rotatable anchor has no unit_number for helper tracking")
   assert(anchor.supports_direction,
     "simple-entity-with-owner did not report direction support")
   assert(anchor.direction == defines.direction.east,
@@ -110,11 +112,11 @@ function tests.run(player)
   local helper = find_helper(surface, position, "east")
   assert(helper and not helper.prototype.selectable_in_game,
     "The helper lamp is selectable in-game")
-  assert(helper and helper.prototype.collision_box.left_top.x == 0
-    and helper.prototype.collision_box.left_top.y == 0
-    and helper.prototype.collision_box.right_bottom.x == 0
-    and helper.prototype.collision_box.right_bottom.y == 0,
-    "The helper lamp has a non-empty collision box")
+  assert(helper and #helper.prototype.collision_mask.layers == 0,
+    "The helper lamp has a collision mask")
+  assert(helper and helper.prototype.collision_box.left_top.x == -0.01
+    and helper.prototype.collision_box.right_bottom.x == 0.01,
+    "The helper lamp does not have the expected tiny queryable collision box")
 
   anchor.destroy({raise_destroy = true})
   assert(count_helpers(surface, position) == 0,

@@ -81,7 +81,7 @@ for _, tier in ipairs(tiers) do
       flags = {"not-blueprintable", "not-deconstructable"},
       selectable_in_game = false,
       is_military_target = false,
-      collision_box = {{0, 0}, {0, 0}},
+      collision_box = {{-0.01, -0.01}, {0.01, 0.01}},
       selection_box = {{0, 0}, {0, 0}},
       collision_mask = {layers = {}},
       max_health = 1,

@@ -1,6 +1,9 @@
 -- Experimental runtime for the rotatable-anchor proof of concept.
 
 local directions = {"north", "east", "south", "west"}
+
+storage.pylights_rotation_test_helpers = storage.pylights_rotation_test_helpers or {}
+local helpers = storage.pylights_rotation_test_helpers
 local direction_names = {
   [defines.direction.north] = "north",
   [defines.direction.east] = "east",
@@ -32,15 +35,20 @@ local function find_helpers(surface, position, tier)
   })
 end
 
-local function remove_helpers(surface, position, tier)
-  for _, helper in ipairs(find_helpers(surface, position, tier)) do
-    if helper.valid then
-      helper.destroy()
-    end
+local function remove_helper(anchor, player_index)
+  local helper = helpers[anchor.unit_number]
+
+  if helper and helper.valid then
+    helper.destroy({
+      player = player_index,
+      undo_index = player_index and 1 or nil
+    })
   end
+
+  helpers[anchor.unit_number] = nil
 end
 
-local function sync_helper(anchor)
+local function sync_helper(anchor, player_index)
   if not (anchor and anchor.valid) then
     return
   end
@@ -52,37 +60,29 @@ local function sync_helper(anchor)
     return
   end
 
-  local existing = find_helpers(anchor.surface, anchor.position, tier)
-  log("POC sync " .. anchor.name .. " direction=" .. direction .. " existing=" .. #existing)
-
-  for _, old_helper in ipairs(existing) do
-    log("POC old helper " .. old_helper.name .. " at "
-      .. old_helper.position.x .. "," .. old_helper.position.y)
-    local destroyed = old_helper.destroy()
-    log("POC old helper destroy result=" .. tostring(destroyed)
-      .. " valid=" .. tostring(old_helper.valid))
-  end
+  remove_helper(anchor, player_index)
 
   local helper = anchor.surface.create_entity({
     name = "pylights-" .. tier .. "-rotation-test-lamp-" .. direction,
     position = anchor.position,
     force = anchor.force,
     quality = anchor.quality.name,
+    player = player_index,
+    undo_index = player_index and 1 or nil,
     create_build_effect_smoke = false,
     spawn_decorations = false
   })
 
   assert(helper, "Could not create helper lamp for " .. anchor.name)
-  log("POC created helper " .. helper.name .. " at "
-    .. helper.position.x .. "," .. helper.position.y)
+  helpers[anchor.unit_number] = helper
 end
 
 local function on_built(event)
-  sync_helper(event.entity)
+  sync_helper(event.entity, event.player_index)
 end
 
 local function on_rotated(event)
-  sync_helper(event.entity)
+  sync_helper(event.entity, event.player_index)
 end
 
 local function on_removed(event)
@@ -95,7 +95,7 @@ local function on_removed(event)
   local tier = get_tier(entity.name)
 
   if tier then
-    remove_helpers(entity.surface, entity.position, tier)
+    remove_helper(entity, event.player_index)
   end
 end
 
