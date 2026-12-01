@@ -15,41 +15,46 @@ The lamp-head layout describes the number of heads in one horizontal row. It is 
 
 ## Graphics
 
-Each tier has a 256x256 transparent PNG icon under `graphics/icons/`. The icons use the corresponding east-facing, unlit (`east-off`) world sprite for the one-, two-, three-, or four-head design. They are used by the inventory item, recipe, and directional lamp prototypes.
+Each tier has a 256x256 transparent PNG icon under \`graphics/icons/\`. The icons use the corresponding east-facing, unlit (\`east-off\`) world sprite for the one-, two-, three-, or four-head design. They are used by the inventory item and recipe.
 
 The editable Blender source models are:
 
-- `blender/floodlight-small.blend`
-- `blender/floodlight-medium.blend`
-- `blender/floodlight-large.blend`
-- `blender/floodlight-huge.blend`
+- \`blender/floodlight-small.blend\`
+- \`blender/floodlight-medium.blend\`
+- \`blender/floodlight-large.blend\`
+- \`blender/floodlight-huge.blend\`
 
-Rendered in-world artwork is stored under `graphics/entity/floodlight/<tier>/`. Each tier has north, east, south, and west renders, with separate `off`, `on`, and `shadow` PNGs. All 48 rendered files are 256x256 RGBA images.
-
-The in-world renders are connected to all 16 directional lamp prototypes. Each direction uses its matching unlit body render and shadow as the base picture, with the matching lit render overlaid when the lamp is powered. The directional beam itself remains Factorio's native oriented light.
-
-The source images are 256x256 RGBA PNGs. Sprite scales are 0.5 for Small, 0.75 for Medium, 1.0 for Large, and 1.25 for Huge. The source renders share matching off/on silhouettes, allowing the lit render to overlay the unlit base without changing the sprite alignment.
+Rendered in-world artwork is stored under \`graphics/entity/floodlight/<tier>/\`. Each tier has north, east, south, and west renders, with separate \`off\`, \`on\`, and \`shadow\` PNGs. All 48 rendered files are 256x256 RGBA images.
 
 ## Direction and lighting
 
-Each tier has four internal lamp variants with fixed north, east, south, and west light orientations.
+Each placed floodlight consists of two Factorio entities:
 
-Place a floodlight, hover over it, and press the normal **Rotate** control (R by default) to rotate its beam clockwise. The mod links to the game's Rotate control, so it follows any key remapping. If an item or blueprint is held in the cursor, the normal rotate action is left alone. Rotating swaps the underlying lamp variant; it does not create a separate rendering object.
+- A visible \`simple-entity-with-owner\` anchor, using the four-way off artwork and shadow.
+- An internal native \`lamp\` helper, using the matching directional light definition and on artwork.
 
-The cone scales are proportional to each tier's footprint. They scale the vanilla directional `light-cone.png` sprite; they are not tile distances. The `LightDefinition.size` remains 2. Increasing that value does not produce the same directional beam as scaling the cone sprite.
+The existing Small, Medium, Large, and Huge items place the visible anchor directly. The anchor supports native four-direction placement, so the placement preview responds to Factorio's normal Rotate control. After placement, Factorio rotates the anchor itself; the mod listens for the native rotation event and replaces only the internal lamp helper.
+
+The helper is not selectable, mineable, deconstructable, blueprintable, or colliding. It has no player-facing item. Its off picture is transparent, so the anchor supplies the unlit body and shadow. When powered, the helper draws the matching on artwork over the anchor.
+
+The helper-to-anchor relationship is stored by anchor unit number. Build, rotation, flip, clone, blueprint-settings, teleport, mining, death, and destruction events maintain the relationship. The destruction registration remains active while the helper is replaced during rotation.
+
+The runtime is event-driven. There is no \`on_tick\` handler, periodic entity scan, or normal-operation \`find_entities_filtered\` call. Build and removal events are filtered to pyLights anchor names. Rotation and flip events do not support the same entity-name filters, so their handlers perform a constant-time name lookup.
+
+## Light definition
+
+The cone scales are proportional to each tier's footprint. They scale the vanilla directional \`light-cone.png\` sprite; they are not tile distances. The \`LightDefinition.size\` remains 2. Increasing that value does not produce the same directional beam as scaling the cone sprite.
 
 The light source is shifted to the leading edge of the building footprint in the direction the beam faces.
 
 ## Day/night and power
 
-Floodlights use Factorio's native `lamp` prototype:
+The helper uses Factorio's native \`lamp\` prototype:
 
-- The engine switches them on and off using the native darkness thresholds.
+- The engine switches it on and off using the native darkness thresholds.
 - Electricity is drawn only while the lamp is on.
 - Power demand is handled by the electric network.
-- No Lua polling or per-tick entity scans are used.
-
-The control script only handles the linked rotate-key event. It does not run every tick.
+- The visible anchor has no separate energy source or power demand.
 
 ## Technology and recipes
 
@@ -61,17 +66,22 @@ In a base-game installation, tiers without a matching distribution technology fa
 
 GitHub Actions runs Factorio 2.1.25 headless and checks:
 
-- All 16 production lamp prototypes load with the expected cardinal orientation, tier-specific sprite scale, cone scale, light size, and source offset.
-- All 16 prototypes reference their matching directional off, on, and shadow sprites, with the shadow rendered as a shadow layer.
-- All 16 production lamp entities can be created in-game.
-- The linked Rotate handler cycles through all four directions.
-- A held item or cursor ghost prevents rotation.
-- Ordinary entities are unaffected.
-- The rotation system does not register tick polling.
+- All four player-facing items place the correct native-rotatable anchor.
+- All four anchors use the correct cardinal off and shadow artwork.
+- All 16 internal lamp helpers use the matching lit artwork.
+- All 16 helpers retain their tier power demand, darkness thresholds, cone scales, and directional offsets.
+- Placement and native rotation work through all four directions for every tier.
+- Exactly one helper is maintained through placement, rotation, flipping where supported, cloning, script-raised builds, and destruction.
+- Helper cleanup is handled for player mining, robot mining, space-platform mining, death, script destruction, and object destruction.
+- Placement and rotation helper changes are grouped with their corresponding undo actions.
+- Helper prototypes are non-selectable, non-minable, non-blueprintable, and non-colliding.
+- The runtime has no custom Rotate input, tick polling, or periodic entity scans.
 - All four icon files and all 48 directional artwork files exist and have the expected PNG dimensions and RGBA format.
 
-Headless Factorio validates prototype loading and runtime Lua behaviour. It does not render the light or sprites, so graphical testing is still required to establish sprite alignment, beam direction, useful beam reach, width, and ribbon-world coverage.
+Headless Factorio validates prototype loading and runtime Lua behaviour. It does not render the light or sprites, so graphical testing is still required to establish sprite alignment, beam direction, useful beam reach, width, day/night switching, and ribbon-world coverage.
 
 ## Performance
 
-Each placed production floodlight is one native lamp entity with one native oriented light. There is no persistent rendering object, no `on_tick` handler, and no background scan. The only Lua work occurs when a player presses the rotate control while hovering over one of the floodlights.
+The new architecture uses one additional simple entity per placed floodlight. The native lamp remains the only light source and power consumer. The additional entity adds entity-manager and memory/save-state overhead; the Lua runtime adds no per-tick work.
+
+A headless benchmark compares the original one-lamp-per-floodlight arrangement with the anchor/helper arrangement at 100, 500, and 1,000 floodlights. This isolates simulation/entity-manager overhead. It does not measure GPU rendering cost; graphical performance still needs to be checked in-game.
