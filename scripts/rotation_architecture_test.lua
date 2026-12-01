@@ -64,7 +64,6 @@ local function sync_helper(anchor)
   })
 
   assert(helper, "Could not create helper lamp for " .. anchor.name)
-  helper.destructible = false
 end
 
 local function on_built(event)
