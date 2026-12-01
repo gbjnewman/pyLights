@@ -24,7 +24,10 @@ end
 
 local function find_helpers(surface, position, tier)
   return surface.find_entities_filtered({
-    position = position,
+    area = {
+      {position.x - 0.1, position.y - 0.1},
+      {position.x + 0.1, position.y + 0.1}
+    },
     name = helper_names(tier)
   })
 end

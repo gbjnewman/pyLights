@@ -80,6 +80,7 @@ for _, tier in ipairs(tiers) do
       icon_size = 256,
       flags = {"not-blueprintable", "not-deconstructable"},
       selectable_in_game = false,
+      is_military_target = false,
       collision_box = {{0, 0}, {0, 0}},
       selection_box = {{0, 0}, {0, 0}},
       collision_mask = {layers = {}},
@@ -120,6 +121,8 @@ for _, tier in ipairs(tiers) do
     icon = "__pylights__/graphics/icons/floodlight-" .. tier.name .. ".png",
     icon_size = 256,
     flags = {"placeable-player", "player-creation"},
+    render_layer = "lower-object",
+    is_military_target = false,
     max_health = tier.health,
     collision_box = {
       {-collision_half_size, -collision_half_size},
