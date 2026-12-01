@@ -46,9 +46,10 @@ local function destroy_helper(record, player_index)
 
   if helper and helper.valid then
     if player_index then
+      -- Let Factorio select the appropriate undo item. A fixed index is not
+      -- always available yet, notably during on_player_mined_entity.
       helper.destroy({
-        player = player_index,
-        undo_index = 1
+        player = player_index
       })
     else
       helper.destroy()
