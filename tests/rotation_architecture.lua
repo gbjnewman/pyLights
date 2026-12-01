@@ -20,8 +20,8 @@ end
 local function find_helper(surface, position, tier, direction)
   local found = surface.find_entities_filtered({
     area = {
-      {position[1] - 0.1, position[2] - 0.1},
-      {position[1] + 0.1, position[2] + 0.1}
+      {position[1] - 3, position[2] - 3},
+      {position[1] + 3, position[2] + 3}
     },
     name = "pylights-" .. tier .. "-rotation-test-lamp-" .. direction
   })
