@@ -80,6 +80,11 @@ end
 
 local function build_anchor(player, surface, tier, direction, position)
   local item_name = "pylights-" .. tier
+  local recipe = player.force.recipes[item_name]
+
+  if recipe then
+    recipe.enabled = true
+  end
 
   create_chunks(surface, position)
   player.cursor_stack.clear()
