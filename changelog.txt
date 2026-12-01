@@ -17,6 +17,8 @@ Date: 2026-12-01
   Fixes:
     - Remove internal lamp helpers without assuming a player undo item exists.
     - Let Factorio select undo items automatically for helper creation and player-driven replacement.
+    - Localise the four visible anchor prototypes so undo/redo notifications display floodlight names instead of unknown prototype keys.
+    - Verify placement and rotation undo/redo playback in-game.
 
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.1

@@ -60,14 +60,14 @@ This is a pre-release implementation change. The mod has not been published, so 
 - [ ] Verify exactly one helper exists per anchor through actual player placement, rotations, flips, direct clone, script build and ghost revival (passed); verify actual robot/platform actions.
 - [ ] Verify real mining, death and robot/platform removal (direct callback and script-destruction tests passed).
 - [ ] Verify actual robot blueprint placement and area cloning (direct cloning, script build and ghost revival passed).
-- [ ] Verify undo and redo of placement and rotation leave the anchor and helper in the correct state.
+- [x] Verify undo and redo of placement and rotation leave the anchor and helper in the correct state (manually verified in-game).
 - [x] Verify player-mining cleanup with an empty undo stack; helper removal must not create an independent undo action.
 - [ ] Verify helper interaction restrictions in the client (prototype validation passed).
 - [x] Verify loaded prototype power demand, darkness thresholds, light cone and directional offset (actual day/night behaviour still requires gameplay tests).
 - [x] Verify event filters exclude unrelated entities and no tick handler or periodic world scan is registered.
 - [x] Run the Factorio 2.1.25 headless CI suite (passed for the current implementation; rerun before merge).
 
-The checks below are historical results for the previous single-entity implementation. The replacement's own headless test run is [46647517081](https://github.com/gbjnewman/pyLights/actions/runs/46647517081). The real robot/platform, undo/redo and save/reload checks remain open.
+The checks below are historical results for the previous single-entity implementation. The replacement's own headless test run is [46647517081](https://github.com/gbjnewman/pyLights/actions/runs/46647517081). The real robot/platform and save/reload checks remain open.
 
 ## Existing implementation automated validation (baseline)
 
