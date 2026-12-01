@@ -118,6 +118,42 @@ local function invoke_handler(event_id, event)
   handler(event)
 end
 
+
+local function test_event_filters()
+  local filtered_events = {
+    defines.events.on_built_entity,
+    defines.events.on_robot_built_entity,
+    defines.events.on_space_platform_built_entity,
+    defines.events.script_raised_built,
+    defines.events.script_raised_revive,
+    defines.events.on_entity_cloned,
+    defines.events.script_raised_teleported,
+    defines.events.on_player_mined_entity,
+    defines.events.on_robot_mined_entity,
+    defines.events.on_space_platform_mined_entity,
+    defines.events.on_entity_died,
+    defines.events.script_raised_destroy
+  }
+
+  for _, event_id in ipairs(filtered_events) do
+    local filters = assert(script.get_event_filter(event_id),
+      "Missing entity-name filters for event " .. tostring(event_id))
+    local names = {}
+
+    for _, filter in ipairs(filters) do
+      assert(filter.filter == "name",
+        "Unexpected filter type for event " .. tostring(event_id))
+      names[filter.name] = true
+    end
+
+    for _, tier in ipairs(tiers) do
+      local anchor_name = "pylights-" .. tier .. "-anchor"
+      assert(names[anchor_name],
+        "Event filter is missing " .. anchor_name)
+    end
+  end
+end
+
 local function test_prototypes()
   for _, tier in ipairs(tiers) do
     local item_name = "pylights-" .. tier
