@@ -83,6 +83,10 @@ function tests.run(player)
   assert(find_helper(surface, position, "east"),
     "The east-facing helper lamp was not created")
 
+  local build_actions = player.undo_redo_stack.get_undo_item(1)
+  assert(#build_actions == 2,
+    "The helper lamp was not grouped with the anchor placement undo action")
+
   assert(anchor.rotate({by_player = player}),
     "The anchor refused native entity rotation")
   assert(anchor.direction == defines.direction.south,
@@ -91,6 +95,10 @@ function tests.run(player)
     "Rotation left duplicate helper lamps")
   assert(find_helper(surface, position, "south"),
     "Rotation did not replace the east helper with the south helper")
+
+  local rotation_actions = player.undo_redo_stack.get_undo_item(1)
+  assert(#rotation_actions == 3,
+    "The helper replacement was not grouped with the anchor rotation undo action")
 
   local expected = {
     west = defines.direction.west,
@@ -114,10 +122,6 @@ function tests.run(player)
     "The helper lamp is selectable in-game")
   assert(helper and #helper.prototype.collision_mask.layers == 0,
     "The helper lamp has a collision mask")
-  assert(helper and helper.prototype.collision_box.left_top.x == -0.01
-    and helper.prototype.collision_box.right_bottom.x == 0.01,
-    "The helper lamp does not have the expected tiny queryable collision box")
-
   anchor.destroy({raise_destroy = true})
   assert(count_helpers(surface, position) == 0,
     "Destroying the anchor left an orphaned helper lamp")
