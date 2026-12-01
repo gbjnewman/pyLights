@@ -240,26 +240,28 @@ function tests.run(player)
 
       -- Remove the clone and original. The helper must be removed immediately
       -- by script_raised_destroy; the destruction registration then clears storage.
+      local clone_unit_number = clone.unit_number
       local clone_registration =
-        storage.pylights.anchors[clone.unit_number].registration_number
+        storage.pylights.anchors[clone_unit_number].registration_number
       clone.destroy({raise_destroy = true})
       assert(count_helpers(surface, clone_position, tier) == 0,
         "Destroying the cloned anchor left a helper")
       invoke_handler(defines.events.on_object_destroyed, {
         registration_number = clone_registration
       })
-      assert(storage.pylights.anchors[clone.unit_number] == nil,
+      assert(storage.pylights.anchors[clone_unit_number] == nil,
         "The cloned anchor destruction registration was not cleared")
 
+      local anchor_unit_number = anchor.unit_number
       local anchor_registration =
-        storage.pylights.anchors[anchor.unit_number].registration_number
+        storage.pylights.anchors[anchor_unit_number].registration_number
       anchor.destroy({raise_destroy = true})
       assert(count_helpers(surface, position, tier) == 0,
         "Destroying the anchor left a helper")
       invoke_handler(defines.events.on_object_destroyed, {
         registration_number = anchor_registration
       })
-      assert(storage.pylights.anchors[anchor.unit_number] == nil,
+      assert(storage.pylights.anchors[anchor_unit_number] == nil,
         "The anchor destruction registration was not cleared")
     end
   end
@@ -305,15 +307,16 @@ function tests.run(player)
 
   -- A direct destroy without script_raised_destroy is cleaned by the object
   -- destruction registration. This also checks that rotations did not discard it.
+  local scripted_anchor_unit_number = scripted_anchor.unit_number
   local registration =
-    storage.pylights.anchors[scripted_anchor.unit_number].registration_number
+    storage.pylights.anchors[scripted_anchor_unit_number].registration_number
   scripted_anchor.destroy()
   invoke_handler(defines.events.on_object_destroyed, {
     registration_number = registration
   })
   assert(count_helpers(surface, script_position, "small") == 0,
     "Object-destroyed cleanup left a helper")
-  assert(storage.pylights.anchors[scripted_anchor.unit_number] == nil,
+  assert(storage.pylights.anchors[scripted_anchor_unit_number] == nil,
     "Object-destroyed cleanup left a stale anchor record")
 
   -- The player/robot/platform mining and death handlers remove helpers while
