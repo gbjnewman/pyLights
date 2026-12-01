@@ -217,6 +217,13 @@ local function initialize_storage()
   get_state()
 end
 
+local lighting_tests
+
+if script.test_arg == "pylights" then
+  -- Factorio requires modules to be loaded while control.lua is being parsed.
+  lighting_tests = require("tests.lighting")
+end
+
 local function run_tests()
   local player = game.players[1]
 
@@ -225,7 +232,7 @@ local function run_tests()
   end
 
   local success, message = pcall(function()
-    require("tests.lighting").run(player)
+    lighting_tests.run(player)
   end)
 
   if not success then

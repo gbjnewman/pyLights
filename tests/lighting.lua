@@ -134,9 +134,10 @@ local function test_prototypes()
         "The helper is selectable")
       assert(not helper_prototype.allow_copy_paste,
         "The helper allows copy/paste")
-      assert(helper_prototype.minable == nil,
+      assert(not helper_prototype.mineable_properties.minable,
         "The helper is minable")
-      assert(helper_prototype.placeable_by == nil,
+      assert(not helper_prototype.items_to_place_this
+        or #helper_prototype.items_to_place_this == 0,
         "The helper has a player-facing placement item")
       assert(next(helper_prototype.collision_mask.layers) == nil,
         "The helper has a collision mask")

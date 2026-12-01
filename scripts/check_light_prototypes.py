@@ -221,8 +221,8 @@ def check():
             assert close(helper["darkness_for_all_lamps_off"], 0.3)
             assert helper["selectable_in_game"] is False
             assert helper["allow_copy_paste"] is False
-            assert helper["minable"] is None
-            assert helper["placeable_by"] is None
+            assert helper.get("minable") is None
+            assert helper.get("placeable_by") is None
             assert helper["collision_mask"]["layers"] == {}
 
             light = helper["light"]
