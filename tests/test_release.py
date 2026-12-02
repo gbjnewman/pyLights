@@ -143,6 +143,26 @@ class PortalTests(unittest.TestCase):
             with self.assertRaisesRegex(mod_portal.PortalError, "unfinished release"):
                 mod_portal.check_base("0.1.15")
 
+    def test_listing_uses_a_fresh_url_each_time(self):
+        with patch.object(mod_portal.time, "time_ns", side_effect=[101, 102]), patch.object(mod_portal, "request_json", return_value={}) as api:
+            mod_portal.listing("pylights")
+            mod_portal.listing("pylights")
+        self.assertEqual(api.call_args_list[0].args[0], mod_portal.PORTAL + "/api/mods/pylights?_pylights_release_check=101")
+        self.assertEqual(api.call_args_list[1].args[0], mod_portal.PORTAL + "/api/mods/pylights?_pylights_release_check=102")
+        self.assertTrue(all(call.kwargs == {"allow_missing": True} for call in api.call_args_list))
+
+    def test_upload_waits_for_listing_and_rejects_wrong_hash(self):
+        old = {"releases": [{"version": "0.1.13", "sha1": "old"}]}
+        for digest in (self.sha, "wrong"):
+            new = {"releases": [{"version": "0.1.14", "sha1": digest}]}
+            with patch.dict(os.environ, self.keys, clear=True), patch.object(mod_portal, "listing", side_effect=[old, old, new]), patch.object(mod_portal, "request_json", side_effect=[{"upload_url": "https://mods.factorio.com/signed"}, {"success": True}]), patch.object(mod_portal.time, "sleep") as sleep, contextlib.redirect_stdout(io.StringIO()):
+                if digest == self.sha:
+                    mod_portal.publish(self.archive, False)
+                else:
+                    with self.assertRaisesRegex(mod_portal.PortalError, "different ZIP bytes"):
+                        mod_portal.publish(self.archive, False)
+                sleep.assert_called_once_with(1)
+
     def test_publish_existing_mod(self):
         remote_before = {"releases": [{"version": "0.1.13", "sha1": "old"}]}
         remote_after = {"releases": [{"version": "0.1.14", "sha1": self.sha}]}

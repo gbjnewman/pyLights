@@ -67,6 +67,9 @@ jobs:
         run: |
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             test "$GITHUB_REF" = refs/heads/main
+          elif [ ! -s release-notes.txt ]; then
+            # Automation-only PRs still need a dry-run candidate, never a published release.
+            NOTES="Release automation preview (not for publication)"
           fi
           base=$(python -c 'import json; print(json.load(open("info.json"))["version"])')
           git merge-base --is-ancestor "v$base" HEAD
