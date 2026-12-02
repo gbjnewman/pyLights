@@ -4,16 +4,16 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Use current for the prepared version or retry; increment only for an unprepared release
+        description: Version increment (current = resume an unfinished recorded release)
         type: choice
         options:
-          - current
           - patch
           - minor
           - major
-        default: current
+          - current
+        default: patch
       notes:
-        description: Optional changelog entries (one per line); defaults to commit subjects
+        description: Optional changelog override (one entry per line)
         type: string
         default: ""
       publish:
@@ -24,12 +24,28 @@ on:
         description: Sync listing information after publication (requires Edit Mods key)
         type: boolean
         default: true
+  pull_request:
+    paths:
+      - ".github/workflows/release.yml"
+      - ".github/workflows/test.yml"
+      - ".github/workflows/py-integration.yml"
+      - "scripts/prepare_release.py"
+      - "scripts/mod_portal.py"
+      - "scripts/package_mod.py"
+      - "scripts/github_release.py"
+      - "scripts/check_save_upgrade.py"
+      - "tests/test_release.py"
+      - "tests/upgrade-scenario/**"
 
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 concurrency:
-  group: pylights-portal
+  group: ${{ github.event_name == 'workflow_dispatch' && 'pylights-portal' || format('pylights-release-check-{0}', github.event.pull_request.number) }}
   cancel-in-progress: false
 
 jobs:
@@ -37,6 +53,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.candidate.outputs.version }}
+      source: ${{ steps.candidate.outputs.source }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -44,14 +61,53 @@ jobs:
       - name: Prepare candidate version and changelog
         id: candidate
         env:
-          KIND: ${{ inputs.version }}
+          KIND: ${{ inputs.version || 'patch' }}
           NOTES: ${{ inputs.notes }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          test "$GITHUB_REF" = refs/heads/main
-          version=$(python scripts/prepare_release.py "$KIND" --notes="$NOTES")
-          python scripts/package_mod.py
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            test "$GITHUB_REF" = refs/heads/main
+          fi
+          base=$(python -c 'import json; print(json.load(open("info.json"))["version"])')
+          git merge-base --is-ancestor "v$base" HEAD
+          if [ "$KIND" = current ]; then
+            test -z "$NOTES" || { echo "Retries cannot change release notes" >&2; exit 1; }
+            version="$base"
+            source=$(git rev-parse "v$version^{commit}")
+            git worktree add --detach "$RUNNER_TEMP/recorded-release" "$source"
+            python "$RUNNER_TEMP/recorded-release/scripts/package_mod.py"
+            mkdir -p dist
+            cp "$RUNNER_TEMP/recorded-release/dist/pylights_$version.zip" dist/
+          else
+            # Refuse another increment while a previous release is incomplete.
+            python scripts/mod_portal.py check-base "$base"
+            mkdir -p "$RUNNER_TEMP/published"
+            gh release download "v$base" --repo "$GITHUB_REPOSITORY" --pattern "pylights_$base.zip" --dir "$RUNNER_TEMP/published"
+            previous="$RUNNER_TEMP/published/pylights_$base.zip"
+            test "$(python scripts/mod_portal.py preflight "$previous" --public | tail -1)" = existing
+            test "$(python scripts/github_release.py check "$GITHUB_REPOSITORY" "v$base" "$previous")" = existing
+            version=$(python scripts/prepare_release.py "$KIND" --notes="$NOTES")
+            if git show-ref --verify --quiet "refs/tags/v$version"; then
+              echo "Candidate tag already exists; resolve the recorded release" >&2
+              exit 1
+            fi
+            source=$(git rev-parse HEAD)
+            python scripts/package_mod.py
+          fi
+          zip="dist/pylights_$version.zip"
+          status=$(python scripts/mod_portal.py preflight "$zip" --public | tail -1)
+          github_status=$(python scripts/github_release.py check "$GITHUB_REPOSITORY" "v$version" "$zip")
+          if [ "$KIND" = current ] && [ "$status" = existing ] && [ "$github_status" = existing ]; then
+            echo "Version $version is already published and verified. Use a new increment or the information-only workflow." >&2
+            exit 1
+          fi
+          if [ "$KIND" != current ] && { [ "$status" != upload ] || [ "$github_status" != missing ]; }; then
+            echo "A new release must use an unused version" >&2
+            exit 1
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "Candidate: $version" >> "$GITHUB_STEP_SUMMARY"
+          echo "source=$source" >> "$GITHUB_OUTPUT"
+          echo "Candidate: $version (portal: $status, GitHub: $github_status)" >> "$GITHUB_STEP_SUMMARY"
       - name: Store candidate ZIP
         uses: actions/upload-artifact@v4
         with:
@@ -64,21 +120,25 @@ jobs:
     uses: ./.github/workflows/test.yml
     with:
       candidate_artifact: release-candidate
+      candidate_ref: ${{ needs.prepare.outputs.source }}
 
   pyanodon:
     needs: prepare
     uses: ./.github/workflows/py-integration.yml
     with:
       candidate_artifact: release-candidate
+      candidate_ref: ${{ needs.prepare.outputs.source }}
 
   publish:
     needs: [prepare, standalone, pyanodon]
-    if: inputs.publish && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
+      SOURCE: ${{ needs.prepare.outputs.source }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -87,7 +147,7 @@ jobs:
         with:
           name: release-candidate
           path: dist
-      - name: Check portal state and required credentials
+      - name: Check portal state, GitHub asset and required credentials
         env:
           FACTORIO_MOD_API_KEY: ${{ secrets.FACTORIO_MOD_API_KEY }}
           FACTORIO_MOD_EDIT_API_KEY: ${{ secrets.FACTORIO_MOD_EDIT_API_KEY }}
@@ -98,11 +158,21 @@ jobs:
             exit 1
           fi
           python scripts/mod_portal.py preflight "dist/pylights_$VERSION.zip"
+          python scripts/github_release.py check "$GITHUB_REPOSITORY" "v$VERSION" "dist/pylights_$VERSION.zip"
       - name: Record tested version and immutable Git tag
         run: |
           git fetch origin main --tags
-          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
-          python - <<'PY'
+          tag="v$VERSION"
+          zip="dist/pylights_$VERSION.zip"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            # A retry resumes the immutable recorded candidate, not the latest main.
+            git merge-base --is-ancestor "$tag" origin/main
+            git worktree add --detach "$RUNNER_TEMP/recorded-release" "$tag"
+            python scripts/package_mod.py --root "$RUNNER_TEMP/recorded-release" --verify "$zip"
+          else
+            test "$(git rev-parse origin/main)" = "$SOURCE"
+            test "$(git rev-parse HEAD)" = "$SOURCE"
+            python - <<'PY'
           import os
           from pathlib import Path
           from zipfile import ZipFile
@@ -111,43 +181,26 @@ jobs:
               for file in ("info.json", "changelog.txt"):
                   Path(file).write_bytes(archive.read(f"{folder}/{file}"))
           PY
-          tag="v$VERSION"
-          if git show-ref --verify --quiet "refs/tags/$tag"; then
-            test "$(git rev-parse "$tag^{commit}")" = "$(git rev-parse HEAD)"
-            git diff --exit-code -- info.json changelog.txt
-          else
+            python scripts/package_mod.py --verify "$zip"
+            # The release commit consumes the prepared notes, once and only once.
+            : > release-notes.txt
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add info.json changelog.txt
-            if ! git diff --cached --quiet; then git commit -m "Release $tag"; fi
+            git add info.json changelog.txt release-notes.txt
+            git commit -m "Release $tag"
             git tag "$tag"
             git push --atomic origin HEAD:refs/heads/main "refs/tags/$tag:refs/tags/$tag"
           fi
       - name: Publish tested ZIP to Factorio
         env:
           FACTORIO_MOD_API_KEY: ${{ secrets.FACTORIO_MOD_API_KEY }}
-        run: |
-          python scripts/mod_portal.py publish "dist/pylights_$VERSION.zip"
-      - name: Create corresponding GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="v$VERSION"
-          zip="dist/pylights_$VERSION.zip"
-          python - <<'PY'
-          from pathlib import Path
-          section = Path("changelog.txt").read_text().split("-" * 99)[1].strip()
-          Path("dist/release-notes.md").write_text(section + "\n")
-          PY
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx "$(basename "$zip")"; then
-              gh release upload "$tag" "$zip" --repo "$GITHUB_REPOSITORY"
-            fi
-          else
-            gh release create "$tag" "$zip" --repo "$GITHUB_REPOSITORY" --verify-tag --title "pyLights $tag" --notes-file dist/release-notes.md
-          fi
+        run: python scripts/mod_portal.py publish "dist/pylights_$VERSION.zip"
+      - name: Create and verify corresponding GitHub release
+        run: python scripts/github_release.py publish "$GITHUB_REPOSITORY" "v$VERSION" "dist/pylights_$VERSION.zip"
       - name: Update portal information
         if: inputs.update_information
         env:
           FACTORIO_MOD_EDIT_API_KEY: ${{ secrets.FACTORIO_MOD_EDIT_API_KEY }}
-        run: python scripts/mod_portal.py information --apply
+        run: |
+          git checkout --detach "v$VERSION"
+          python scripts/mod_portal.py information --apply

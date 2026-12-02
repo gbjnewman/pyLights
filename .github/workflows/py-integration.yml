@@ -7,6 +7,10 @@ on:
       candidate_artifact:
         type: string
         default: ""
+      candidate_ref:
+        type: string
+        default: ""
+  pull_request:
   push:
     paths:
       - "info.json"
@@ -41,6 +45,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.candidate_ref || github.sha }}
       - name: Cache Factorio headless
         id: factorio-cache
         uses: actions/cache@v6
@@ -71,13 +77,21 @@ jobs:
           test_dir="$RUNNER_TEMP/pylights-py-test"
           "$HOME/factorio/bin/x64/factorio" --mod-directory "$test_dir/mods" -c "$test_dir/config.ini" --dump-data
           python scripts/check_recipe_unlocks.py "$test_dir/script-output/data-raw-dump.json" ${{ matrix.mode }}
-          python scripts/check_light_prototypes.py "$test_dir/script-output/data-raw-dump.json"
+          zip=$(find dist -maxdepth 1 -name "pylights_*.zip")
+          python -m zipfile -e "$zip" "$test_dir/packaged"
+          python scripts/check_light_prototypes.py "$test_dir/script-output/data-raw-dump.json" on "$test_dir/packaged/$(basename "$zip" .zip)"
           "$HOME/factorio/bin/x64/factorio" --mod-directory "$test_dir/mods" -c "$test_dir/config.ini" --dump-prototype-locale
           python scripts/check_technology_locale.py "$test_dir/script-output/technology-locale.json"
       - name: Run fresh-map floodlight lifecycle tests with Pyanodon sources
         run: |
           test_dir="$RUNNER_TEMP/pylights-py-test"
           "$HOME/factorio/bin/x64/factorio" --mod-directory "$test_dir/mods" -c "$test_dir/config.ini" --test-scenario base/freeplay --test-arg pylights --test-ticks 600
+      - name: Verify actual save upgrade from published v0.1.14
+        if: inputs.candidate_artifact != ''
+        run: |
+          zip=$(find dist -maxdepth 1 -name "pylights_*.zip")
+          python scripts/check_save_upgrade.py "$HOME/factorio/bin/x64/factorio" "$RUNNER_TEMP/pylights-py-test" "$zip"
+
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -86,4 +100,5 @@ jobs:
           path: |
             ${{ runner.temp }}/pylights-py-test/factorio-current.log
             ${{ runner.temp }}/pylights-py-test/factorio-previous.log
+            ${{ runner.temp }}/pylights-py-test/upgrade-*.log
           if-no-files-found: warn

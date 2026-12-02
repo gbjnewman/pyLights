@@ -9,6 +9,9 @@ on:
       candidate_artifact:
         type: string
         default: ""
+      candidate_ref:
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -22,6 +25,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.candidate_ref || github.sha }}
 
       - name: Test release automation
         run: python -m unittest discover -s tests -p 'test_release*.py'
@@ -100,10 +105,18 @@ jobs:
           cp dist/pylights_*.zip "$test_dir/mods/"
           factorio --mod-directory "$test_dir/mods" -c "$test_dir/config.ini" --test-scenario base/freeplay --test-arg pylights --test-ticks 600
           factorio --mod-directory "$test_dir/mods" -c "$test_dir/config.ini" --dump-data
-          python scripts/check_light_prototypes.py "$test_dir/script-output/data-raw-dump.json"
+          zip=$(find dist -maxdepth 1 -name "pylights_*.zip")
+          python -m zipfile -e "$zip" "$test_dir/packaged"
+          python scripts/check_light_prototypes.py "$test_dir/script-output/data-raw-dump.json" on "$test_dir/packaged/$(basename "$zip" .zip)"
           python scripts/check_recipe_unlocks.py "$test_dir/script-output/data-raw-dump.json"
           factorio --mod-directory "$test_dir/mods" -c "$test_dir/config.ini" --dump-prototype-locale
           python scripts/check_technology_locale.py "$test_dir/script-output/technology-locale.json"
+
+      - name: Verify actual save upgrade from published v0.1.14
+        if: inputs.candidate_artifact != ''
+        run: |
+          zip=$(find dist -maxdepth 1 -name "pylights_*.zip")
+          python scripts/check_save_upgrade.py "$HOME/factorio/bin/x64/factorio" "$PWD/factorio-test-data-dir" "$zip"
 
       - name: Upload tested release ZIP
         uses: actions/upload-artifact@v4

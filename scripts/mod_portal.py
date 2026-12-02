@@ -125,15 +125,18 @@ def listing(name):
     return request_json(f"{PORTAL}/api/mods/{name}", allow_missing=True)
 
 
-def release_status(path, create):
+def release_status(path, create, require_key=True):
     info = package_info(path)
     name, version = info["name"], info["version"]
     remote = listing(name)
     if remote is None:
         if not create:
             raise PortalError("Mod listing not found; publish the first version separately before running the update workflow")
-        key_for("create")
+        if require_key:
+            key_for("create")
         return "create", info
+    if any(version_tuple(r["version"]) > version_tuple(version) for r in remote["releases"]):
+        raise PortalError("A newer release is already published")
     for release in remote["releases"]:
         if release["version"] == version:
             if release.get("sha1") != hashlib.sha1(path.read_bytes()).hexdigest():
@@ -142,10 +145,20 @@ def release_status(path, create):
             return "existing", info
     if create:
         raise PortalError("Mod listing already exists; omit --create for updates")
-    if any(version_tuple(r["version"]) >= version_tuple(version) for r in remote["releases"]):
-        raise PortalError("Release must be newer than published versions")
-    key_for("upload")
+    if require_key:
+        key_for("upload")
     return "upload", info
+
+
+def check_base(version):
+    name = json.loads((ROOT / "info.json").read_text())["name"]
+    remote = listing(name)
+    if not remote or not remote["releases"]:
+        raise PortalError("No published base release; complete first publication separately")
+    latest = max((r["version"] for r in remote["releases"]), key=version_tuple)
+    if version != latest:
+        raise PortalError(f"Repository version {version} differs from published {latest}; resolve the unfinished release before incrementing")
+    return latest
 
 
 def upload_url(result):
@@ -213,6 +226,10 @@ def main():
         release = sub.add_parser(command)
         release.add_argument("archive", type=Path)
         release.add_argument("--create", action="store_true")
+        if command == "preflight":
+            release.add_argument("--public", action="store_true", help="Check eligibility without credentials")
+    base = sub.add_parser("check-base")
+    base.add_argument("version")
     edit = sub.add_parser("information")
     edit.add_argument("--apply", action="store_true")
     gallery = sub.add_parser("add-image")
@@ -220,7 +237,10 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == "preflight":
-            release_status(args.archive, args.create)
+            status, _ = release_status(args.archive, args.create, require_key=not args.public)
+            print(status)
+        elif args.command == "check-base":
+            print(check_base(args.version))
         elif args.command == "publish":
             publish(args.archive, args.create)
         elif args.command == "information":
