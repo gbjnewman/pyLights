@@ -1,4 +1,13 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.15
+Date: 2026-12-02
+
+  Changes:
+    - Add four independent Floodlighting technologies with balanced standalone and Pyanodon research costs.
+    - Preserve previously unlocked floodlights when updating existing saves.
+    - Fix Floodlighting technology names and descriptions.
+
+---------------------------------------------------------------------------------------------------
 Version: 0.1.14
 Date: 2026-12-02
 

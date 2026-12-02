@@ -1,3 +1,0 @@
-Add four independent Floodlighting technologies with balanced standalone and Pyanodon research costs.
-Preserve previously unlocked floodlights when updating existing saves.
-Fix Floodlighting technology names and descriptions.
