@@ -62,6 +62,7 @@ jobs:
         run: |
           factorio --executable-path "$HOME/factorio/bin/x64/" --mod-directory "$PWD/factorio-test-data-dir/mods" -c "$PWD/factorio-test-data-dir/config.ini" --dump-data
           python scripts/check_light_prototypes.py "$PWD/factorio-test-data-dir/script-output/data-raw-dump.json"
+          python scripts/check_recipe_unlocks.py "$PWD/factorio-test-data-dir/script-output/data-raw-dump.json"
 
       - name: Validate disabled extended search setting
         run: |

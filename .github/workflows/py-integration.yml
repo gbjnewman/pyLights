@@ -1,0 +1,49 @@
+name: Pyanodon source integration
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - implementation/native-rotatable-floodlights
+    paths:
+      - "info.json"
+      - "data*.lua"
+      - "prototypes/**"
+      - "scripts/check_recipe_unlocks.py"
+      - "scripts/prepare_py_source_test.py"
+      - ".github/workflows/py-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Pyanodon public source data-stage validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache Factorio headless
+        id: factorio-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/factorio
+          key: factorio-headless-2.1.25
+      - name: Download Factorio 2.1.25 headless
+        if: steps.factorio-cache.outputs.cache-hit != 'true'
+        run: curl -fsSL "https://factorio.com/get-download/2.1.25/headless/linux64" | tar -xJ -C "$HOME"
+      - name: Prepare pinned Pyanodon public source mods
+        run: python scripts/prepare_py_source_test.py "$RUNNER_TEMP/pylights-py-test"
+      - name: Load modpack sources and validate recipes
+        run: |
+          test_dir="$RUNNER_TEMP/pylights-py-test"
+          "$HOME/factorio/bin/x64/factorio" --mod-directory "$test_dir/mods" -c "$test_dir/config.ini" --dump-data
+          python scripts/check_recipe_unlocks.py "$test_dir/script-output/data-raw-dump.json" py
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pylights-py-source-test
+          path: ${{ runner.temp }}/pylights-py-test/factorio-current.log
+          if-no-files-found: warn

@@ -1,0 +1,71 @@
+"""Prepare isolated Py source-only headless test from official public commits.
+
+Graphic repositories are private; test-only empty graphics mods satisfy
+dependencies in the headless engine, which does not load their image assets.
+This is not a substitute for testing the complete portal release in a client.
+"""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+
+PINS = {
+    "pycoalprocessing": "d41802ffaaea986bdb84996bcfc0e2b00d05c108",
+    "pyindustry": "f16315f6fe64e79030b27b7a2ba441c903bf8644",
+    "pyfusionenergy": "39c49f018aa49a3598df32c1ceef95b2bf971da7",
+    "pyhightech": "cfbb72b43f63386f6581827868cd4f433184c6b4",
+    "pyrawores": "8c5fe2a5069b7f67f4efca53cfffce8714c2af43",
+    "pypetroleumhandling": "76c07a5b7f3ee19b44b7b8118680078b189ee932",
+    "pyalienlife": "fa5200aefb419bf1ac55832e3ca0d0b2ef0e116f",
+    "pyalternativeenergy": "2209166ec087cc500cba2a354bbb3700b4683f91",
+    "pypostprocessing": "ae6590133d0af49ac81aae59659a06511c9d56c5"
+}
+
+GRAPHICS = [
+    "pycoalprocessinggraphics", "pyindustrygraphics", "pyfusionenergygraphics",
+    "pyhightechgraphics", "pyraworesgraphics", "pypetroleumhandlinggraphics",
+    "pyalienlifegraphics", "pyalienlifegraphics2", "pyalienlifegraphics3",
+    "pyalternativeenergygraphics",
+]
+
+
+def main():
+    directory = Path(sys.argv[1]).resolve()
+    mods = directory / "mods"
+    mods.mkdir(parents=True)
+    for name, ref in PINS.items():
+        path = mods / name
+        path.mkdir()
+        archive = directory / f"{name}.tar.gz"
+        url = f"https://github.com/pyanodon/{name}/archive/{ref}.tar.gz"
+        subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", str(archive), url], check=True)
+        subprocess.run(["tar", "-xzf", str(archive), "--strip-components=1", "-C", str(path)], check=True)
+        archive.unlink()
+        info = json.loads((path / "info.json").read_text(encoding="utf-8"))
+        print(f"{name} {info['version']} {ref}", flush=True)
+
+    for name in GRAPHICS:
+        path = mods / name
+        path.mkdir()
+        (path / "info.json").write_text(json.dumps({
+            "name": name, "version": "3.1.1", "title": name + " (test-only asset placeholder)",
+            "author": "pyLights test fixture", "factorio_version": "2.1", "dependencies": ["base"]
+        }), encoding="utf-8")
+
+    # Only named modules participate; no personal saves or settings.
+    (mods / "pylights").symlink_to(Path(__file__).resolve().parents[1], target_is_directory=True)
+    (mods / "mod-list.json").write_text(json.dumps({
+        "mods": [{"name": name, "enabled": True} for name in ["base", "pylights", *PINS, *GRAPHICS]]
+        + [{"name": name, "enabled": False} for name in ["space-age", "quality", "elevated-rails", "recycler"]]
+    }), encoding="utf-8")
+    (directory / "config.ini").write_text(
+        "[path]\nread-data=__PATH__executable__/../../data\n"
+        f"write-data={directory.as_posix()}\n\n[other]\ncheck_updates=false\n",
+        encoding="utf-8",
+    )
+
+
+if __name__ == "__main__":
+    main()

@@ -1,4 +1,12 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.13
+Date: 2026-12-02
+
+  Fixes:
+    - Declare Pyanodon Post Processing as an optional dependency so all installed Pyanodon item and technology definitions load before pyLights selects recipes and unlocks.
+    - Keep the same ingredients, crafting times, power demand and beam geometry.
+
+---------------------------------------------------------------------------------------------------
 Version: 0.1.12
 Date: 2026-12-02
 

@@ -60,7 +60,7 @@ The helper uses Factorio's native `lamp` prototype:
 
 ## Technology and recipes
 
-When the Pyanodon electric-energy-distribution technologies are present, the tiers unlock at Electric Energy Distribution 1 through 4.
+When the Pyanodon electric-energy-distribution technologies are present, the tiers unlock at Electric Energy Distribution 1 through 4. The optional `pypostprocessing` dependency orders pyLights after installed Pyanodon modules; pyLights remains usable without Pyanodon. All ingredient quantities and tier balance are unchanged.
 
 In a base-game installation, tiers without a matching distribution technology fall back to the latest available distribution technology. Large and Huge use Pyanodon materials when those items are present; otherwise they use base-game ingredients.
 
