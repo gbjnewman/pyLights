@@ -1,23 +1,24 @@
 local floodlight_icon_size = 256
 local directional_light_size = 2
-local lamp_head_offset_y_pixels = -40
+local cone_picture_size = 200
+local pixels_per_tile = 32
 
 local function make_light_cone(scale)
   return {
     filename = "__core__/graphics/light-cone.png",
     priority = "extra-high",
     flags = {"light"},
-    width = 200,
-    height = 200,
+    width = cone_picture_size,
+    height = cone_picture_size,
     scale = scale
   }
 end
 
 local directions = {
-  {name = "north", rotation_shift = 0},
-  {name = "east", rotation_shift = 0.25},
-  {name = "south", rotation_shift = 0.5},
-  {name = "west", rotation_shift = 0.75}
+  {name = "north", rotation_shift = 0, forward = {0, -1}},
+  {name = "east", rotation_shift = 0.25, forward = {1, 0}},
+  {name = "south", rotation_shift = 0.5, forward = {0, 1}},
+  {name = "west", rotation_shift = 0.75, forward = {-1, 0}}
 }
 
 local pyanodons_materials_available =
@@ -26,6 +27,9 @@ local pyanodons_materials_available =
   and data.raw.item["refined-concrete"] ~= nil
   and data.raw.item["advanced-circuit"] ~= nil
 
+-- Lamp-head offsets relative to the 256px sprite centre, measured from the
+-- lit artwork for east, south and west. North is estimated by symmetry
+-- because the emitting faces are hidden in that view.
 local tiers = {
   {
     name = "small",
@@ -35,6 +39,7 @@ local tiers = {
     power = "5kW",
     health = 100,
     lamp_picture_scale = 0.5,
+    lamp_head_pixels = {north = {0, -44}, east = {13, -33}, south = {0, -21}, west = {-13, -32}},
     recipe_time = 5,
     stack_size = 50,
     technology = "electric-energy-distribution-1",
@@ -54,6 +59,7 @@ local tiers = {
     power = "20kW",
     health = 150,
     lamp_picture_scale = 0.75,
+    lamp_head_pixels = {north = {0, -55}, east = {12, -45}, south = {0, -35}, west = {-12, -45}},
     recipe_time = 10,
     stack_size = 20,
     technology = "electric-energy-distribution-2",
@@ -73,6 +79,7 @@ local tiers = {
     power = "45kW",
     health = 200,
     lamp_picture_scale = 1,
+    lamp_head_pixels = {north = {0, -47}, east = {10, -37}, south = {0, -29}, west = {-10, -38}},
     recipe_time = 15,
     stack_size = 10,
     technology = "electric-energy-distribution-3",
@@ -97,6 +104,7 @@ local tiers = {
     power = "110kW",
     health = 300,
     lamp_picture_scale = 1.25,
+    lamp_head_pixels = {north = {0, -47}, east = {10, -38}, south = {0, -31}, west = {-11, -40}},
     recipe_time = 20,
     stack_size = 5,
     technology = "electric-energy-distribution-4",
@@ -162,16 +170,24 @@ local function make_anchor_picture(tier)
 end
 
 local function make_helper_light(tier, direction)
+  local head = tier.lamp_head_pixels[direction.name]
+  local sprite_to_tiles = tier.lamp_picture_scale / pixels_per_tile
+
+  -- LightDefinition.shift moves the centre of the entire cone, not its tip.
+  -- Screenshot measurements place the tip about 6.2 tiles behind the centre
+  -- per unit of cone scale. Use the nominal 200/32 = 6.25 tiles per scale:
+  -- consistent with a light texture drawn at twice the normal pixel size.
+  -- Move the centre forward so the
+  -- narrow end starts at the physical emitter.
+  local centre_offset = cone_picture_size * tier.beam_scale / pixels_per_tile
+
   return {
     type = "oriented",
     picture = make_light_cone(tier.beam_scale),
     rotation_shift = direction.rotation_shift,
-    -- The lamp-head centre is 40 rendered pixels above the sprite origin.
-    -- LightDefinition.shift uses tiles, so convert the pixel offset using
-    -- the same scale as the lamp artwork.
     shift = {
-      0,
-      lamp_head_offset_y_pixels * tier.lamp_picture_scale / 32
+      direction.forward[1] * centre_offset + head[1] * sprite_to_tiles,
+      direction.forward[2] * centre_offset + head[2] * sprite_to_tiles
     },
     size = directional_light_size,
     intensity = 1.0,

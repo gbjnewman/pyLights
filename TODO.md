@@ -12,7 +12,8 @@ The current lamp-head layouts are Small 1x1, Medium 2x1, Large 3x1, and Huge 4x1
 - [x] Connect directional off/shadow artwork to four anchor prototypes and on artwork to 16 lamp helpers.
 - [x] Review the four directional renders for each tier and confirm they are distinct cardinal views.
 - [x] Confirm each sprite's lamp-face direction matches its native light direction in-game; cardinal facing is correct.
-- [x] Position the light source at the lamp-head centre using a 40-pixel sprite offset converted to tiles and scaled for each tier.
+- [x] Displace the cone centre forward by its nominal tip-to-centre distance, with tier- and direction-specific lamp-head offsets.
+- [ ] Verify actual cone-tip alignment in all four directions; north-facing head offsets are estimated.
 - [ ] Check sprite scale, shift, overhang, clipping, and shadow placement at normal gameplay zoom.
 - [ ] Confirm the off and on artwork changes correctly in-game.
 
@@ -28,7 +29,7 @@ This is a pre-release implementation change. The mod has not been published, so 
 - [x] Add four internal lamp-helper variants per tier (16 total), each using the matching directional on artwork and native oriented light definition.
 - [x] Keep the existing player-facing item prototypes, item names, icons, recipes, ingredients, technology unlocks, stack sizes, and locale. Point each existing item at its new visible anchor.
 - [x] Do not add a second player-facing item or a hidden placement item.
-- [x] Preserve the existing tier health, mining result, collision footprint, selection footprint, placement grid, beam scale, light size, power demand, and day/night thresholds; position the light source at the lamp-head centre using the sprite-scaled offset.
+- [x] Preserve the existing tier health, mining result, collision footprint, selection footprint, placement grid, beam scale, light size, power demand, and day/night thresholds; position the cone centre forward of the lamp head using the sprite-scaled head offset.
 - [x] Ensure native four-way direction and check the corresponding sprite references (visual check below).
 - [x] Ensure the helper is not player-selectable, mineable, deconstructable, blueprintable, colliding, or a military target.
 - [ ] Confirm the helper's illuminated sprite overlays the visible anchor correctly without duplicating the body or shadow; verify render layer and draw order in-game.
@@ -75,8 +76,8 @@ This is a pre-release implementation change. The mod has not been published, so 
 - [x] Verify undo and redo of placement and rotation leave the anchor and helper in the correct state (manually verified in-game).
 - [x] Verify player-mining cleanup with an empty undo stack; helper removal must not create an independent undo action.
 - [ ] Verify helper interaction restrictions in the client (prototype validation passed).
-- [x] Verify loaded prototype power demand, darkness thresholds, light cone, cardinal orientation, and sprite-scaled lamp-head source offset (actual visual alignment and day/night behaviour still require gameplay tests).
-- [x] Verify the expected light-source offset is applied to all 16 helper prototypes.
+- [x] Verify loaded prototype power demand, darkness thresholds, light cone, cardinal orientation, and calculated cone-centre displacement (actual visual alignment and day/night behaviour still require gameplay tests).
+- [x] Verify the expected cone-centre displacement and lamp-head offsets are applied to all 16 helper prototypes.
 - [x] Verify event filters exclude unrelated entities and no tick handler, periodic world scan, or runtime entity search is registered.
 - [x] Verify the settings GUI opens only inside the anchor's normal selection box and ignores clicks over GUIs or on visible sprite overhang.
 - [x] Run the Factorio 2.1.25 headless CI suite (passed for the current implementation; rerun before merge).
@@ -117,7 +118,7 @@ The checks below are historical results for the previous single-entity implement
 - [ ] Confirm the placement preview rotates through all four directions when R is pressed while holding the floodlight item.
 - [ ] Confirm pressing R over a placed floodlight rotates the visible anchor natively and the helper follows immediately.
 - [ ] Confirm all four tiers display the correct north, east, south, and west artwork.
-- [x] Confirm the beam and physical lamp face the same cardinal direction for every tier.
+- [ ] Reconfirm the beam and physical lamp face the same cardinal direction for every tier after the cone-centre correction.
 - [x] Confirm shadows look correct in-game.
 - [ ] Check sprite scale, base-to-hitbox alignment, overhang, clipping, and on/off overlay at normal gameplay zoom.
 - [ ] Confirm the beam source is visually aligned with the physical lamp head.
@@ -125,7 +126,7 @@ The checks below are historical results for the previous single-entity implement
 - [ ] Confirm Always on keeps the lamp lit at daylight while still requiring electrical power.
 - [ ] Confirm daylight shutdown stops electricity consumption.
 - [x] Confirm power loss extinguishes the floodlight (verified in-game).
-- [x] Check actual light reach and cone width for Small, Medium, Large, and Huge; accepted as adequate for the current version.
+- [ ] Reconfirm useful light reach after correcting the cone position for all four tiers; the cone scale and width are unchanged.
 - [ ] Test two Huge floodlights at opposite edges of the 128-tile ribbon.
 - [ ] Confirm the 1x1, 2x2, 3x3, and 4x4 placement footprints.
 - [x] Confirm blueprints, rotated blueprints, and construction robots place the anchor and create exactly one matching helper (verified in-game).

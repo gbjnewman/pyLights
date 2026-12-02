@@ -47,7 +47,7 @@ The runtime is event-driven. There is no `on_tick` handler, periodic entity scan
 
 The cone scales are proportional to each tier's footprint. They scale the vanilla directional `light-cone.png` sprite; they are not tile distances. The `LightDefinition.size` remains 2. Increasing that value does not produce the same directional beam as scaling the cone sprite.
 
-The lamp-head centre is approximately 40 rendered pixels above the sprite origin in the four directional renders. The oriented light source uses that vertical offset, converted to tiles and multiplied by the tier's sprite scale. Beam direction is controlled separately by the oriented light's rotation shift.
+The oriented light shift moves the centre of the cone texture, not its narrow tip. Comparison of in-game screenshots showed that the tip was approximately 6.2 tiles behind the centre for each unit of cone scale. The centre now moves forward by the nominal 6.25 tiles per unit of scale (200 pixels / 32 pixels per tile), plus tier- and facing-specific lamp-head pixel offsets converted to tiles using the body sprite scale. The visible lamp-face offsets are measured from the lit artwork; north-facing values are estimates because the faces are hidden. The engine's actual graphical alignment, especially in the north/south directions, still requires client validation.
 
 ## Day/night and power
 
@@ -71,7 +71,7 @@ GitHub Actions runs Factorio 2.1.25 headless and checks:
 - All four player-facing items place the correct native-rotatable anchor.
 - All four anchors use the correct cardinal off and shadow artwork.
 - All 16 internal lamp helpers use the matching lit artwork.
-- All 16 helpers retain their tier power demand, darkness thresholds, cone scales, and cardinal orientations, with the lamp-head source offset scaled to the matching artwork.
+- All 16 helpers retain their tier power demand, darkness thresholds, cone scales, and cardinal orientations, with forward cone-centre displacement and lamp-head offsets scaled to the matching artwork.
 - Placement and native rotation work through all four directions for every tier.
 - Exactly one helper is maintained through placement, rotation, flipping, direct anchor cloning, and script-raised builds and ghost revival.
 - The registered player-mining, robot-mining, space-platform-mining and death callbacks are tested directly, including player mining with an empty undo queue; script-raised destruction is also exercised.

@@ -13,6 +13,7 @@ TIERS = {
         "footprint": 1,
         "beam_scale": 2.5,
         "sprite_scale": 0.5,
+        "head_pixels": {"north": (0, -44), "east": (13, -33), "south": (0, -21), "west": (-13, -32)},
         "power": "5kW",
         "health": 100,
     },
@@ -20,6 +21,7 @@ TIERS = {
         "footprint": 2,
         "beam_scale": 5,
         "sprite_scale": 0.75,
+        "head_pixels": {"north": (0, -55), "east": (12, -45), "south": (0, -35), "west": (-12, -45)},
         "power": "20kW",
         "health": 150,
     },
@@ -27,6 +29,7 @@ TIERS = {
         "footprint": 3,
         "beam_scale": 7.5,
         "sprite_scale": 1.0,
+        "head_pixels": {"north": (0, -47), "east": (10, -37), "south": (0, -29), "west": (-10, -38)},
         "power": "45kW",
         "health": 200,
     },
@@ -34,16 +37,17 @@ TIERS = {
         "footprint": 4,
         "beam_scale": 10,
         "sprite_scale": 1.25,
+        "head_pixels": {"north": (0, -47), "east": (10, -38), "south": (0, -31), "west": (-11, -40)},
         "power": "110kW",
         "health": 300,
     },
 }
 
 DIRECTIONS = {
-    "north": {"rotation": 0.0},
-    "east": {"rotation": 0.25},
-    "south": {"rotation": 0.5},
-    "west": {"rotation": 0.75},
+    "north": {"rotation": 0.0, "forward": (0, -1)},
+    "east": {"rotation": 0.25, "forward": (1, 0)},
+    "south": {"rotation": 0.5, "forward": (0, 1)},
+    "west": {"rotation": 0.75, "forward": (-1, 0)},
 }
 
 GRAPHIC_STATES = ("off", "on", "shadow")
@@ -233,9 +237,13 @@ def check():
             assert close(light["intensity"], 1.0)
 
             actual_shift = vector(light["shift"])
-            expected_shift = (
-                0.0,
-                -40.0 * spec["sprite_scale"] / 32.0,
+            # Shift the cone centre, not the narrow end, in the beam direction.
+            # The nominal tip-to-centre distance is 6.25 tiles per scale.
+            centre_offset = 6.25 * spec["beam_scale"]
+            head = spec["head_pixels"][direction]
+            expected_shift = tuple(
+                forward * centre_offset + px * spec["sprite_scale"] / 32.0
+                for forward, px in zip(direction_spec["forward"], head)
             )
             assert all(
                 close(actual, expected)
@@ -272,7 +280,7 @@ def check():
     print("PASS: four anchor prototypes use the correct cardinal off and shadow artwork.")
     print("PASS: all 16 internal lamp helpers use the matching lit artwork.")
     print("PASS: all 16 helpers retain tier power, darkness thresholds, cone scales, and cardinal orientations.")
-    print("PASS: all 16 light sources use the sprite-scaled lamp-head offset.")
+    print("PASS: all 16 cone centres include forward displacement and lamp-head offsets.")
     print("PASS: all 48 directional sprites and four icons exist as 256px RGBA PNGs.")
     print("PASS: helper entities are non-selectable, non-minable, non-blueprintable, and non-colliding.")
     print("PASS: native rotation, flip, clone, and destruction events are registered.")

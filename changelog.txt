@@ -1,4 +1,17 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.7
+Date: 2026-12-02
+
+  Fixes:
+    - Move the centre of the oriented cone forward so its narrow end starts at the lamp rather than far behind it.
+    - Use the measured lamp-face positions for each tier and direction instead of a universal vertical offset.
+    - Preserve the existing cone scales, native power handling, graphics, selection boxes and settings interaction.
+
+  Info:
+    - Screenshots and vanilla headlight definitions inform the nominal cone-centre displacement.
+    - North-facing lamp-head offsets are estimates; visual alignment and resulting forward reach need client verification.
+
+---------------------------------------------------------------------------------------------------
 Version: 0.1.6
 Date: 2026-12-02
 
