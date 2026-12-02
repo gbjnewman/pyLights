@@ -2,7 +2,7 @@
   "name": "pylights",
   "version": "0.1.14",
   "title": "pyLights",
-  "author": "gbjnewman",
+  "author": "pybren",
   "factorio_version": "2.1",
   "dependencies": [
     "base >= 2.1.0",
