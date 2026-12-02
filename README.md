@@ -12,6 +12,8 @@ Directional floodlights for Factorio 2.1, designed for large factories and ribbo
 | Large | 3×3 | 45 kW |
 | Huge | 4×4 | 110 kW |
 
+Unlock each size through its own Floodlighting technology, independently of electric energy distribution.
+
 Rotate floodlights normally and enable **Always on** if you need daytime lighting. If FPS suffers, disable **Extended light rendering distance** in startup mod settings and restart Factorio.
 
 Works with standalone Factorio, Pyanodon and Pyanodon Hard Mode. Space-platform compatibility has not been verified.
