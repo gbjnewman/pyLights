@@ -8,6 +8,7 @@ This is not a substitute for testing the complete portal release in a client.
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -38,6 +39,21 @@ GRAPHICS = [
 ]
 
 
+def fetch_pinned_git(url, ref, path):
+    """Export exactly the pinned commit without relying on archive endpoints."""
+    with tempfile.TemporaryDirectory() as directory:
+        repo = Path(directory) / "source"
+        repo.mkdir()
+        subprocess.run(["git", "-C", str(repo), "init", "-q"], check=True)
+        subprocess.run(["git", "-C", str(repo), "fetch", "--no-tags", "--depth=1", url, ref], check=True)
+        commit = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "FETCH_HEAD"], text=True).strip()
+        if commit != ref:
+            raise RuntimeError(f"Expected {ref}, got {commit}")
+        archive = Path(directory) / "source.tar"
+        subprocess.run(["git", "-C", str(repo), "archive", "--format=tar", "-o", str(archive), commit], check=True)
+        subprocess.run(["tar", "-xf", str(archive), "-C", str(path)], check=True)
+
+
 def main():
     directory = Path(sys.argv[1]).resolve()
     mods = directory / "mods"
@@ -49,17 +65,22 @@ def main():
     }
     if hard_mode:
         sources.update({
-            name: f"https://git.gay/reowned-factorio-mods/{name}/archive/{ref}.tar.gz"
-            for name, ref in HARD_MODE_PINS.items()
+            name: f"https://git.gay/reowned-factorio-mods/{name}.git"
+            for name in HARD_MODE_PINS
         })
 
     for name, url in sources.items():
         path = mods / name
         path.mkdir()
-        archive = directory / f"{name}.tar.gz"
-        subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", str(archive), url], check=True)
-        subprocess.run(["tar", "-xzf", str(archive), "--strip-components=1", "-C", str(path)], check=True)
-        archive.unlink()
+        if name in HARD_MODE_PINS:
+            # The host's tarball endpoint can fail while Git fetch still works.
+            fetch_pinned_git(url, HARD_MODE_PINS[name], path)
+            url += "@" + HARD_MODE_PINS[name]
+        else:
+            archive = directory / f"{name}.tar.gz"
+            subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", str(archive), url], check=True)
+            subprocess.run(["tar", "-xzf", str(archive), "--strip-components=1", "-C", str(path)], check=True)
+            archive.unlink()
         info = json.loads((path / "info.json").read_text(encoding="utf-8"))
         print(f"{name} {info['version']} {url}", flush=True)
 
