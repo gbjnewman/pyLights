@@ -10,7 +10,9 @@
 - [x] Keep only the production prototypes and the useful regression/benchmark fixtures; exclude generated benchmark output, Blender source files and development scripts from the release ZIP.
 - [x] Provide a versioned release ZIP, portal thumbnail, consistent locale and changelog; validate the packaged mod on a fresh map.
 - [x] Select the MIT license and add its LICENSE file to the source and release ZIP.
-- [ ] Merge the approved implementation into main and publish the initial version to the Factorio mod portal.
+- [x] Merge the approved implementation into main (PyHM source download returned HTTP 500 in CI; the identical packaged mod passed local PyHM tests).
+- [ ] Publish the initial version to the Factorio mod portal.
+- [ ] Rerun PyHM CI when the pinned upstream source host is available again.
 
 ## Deferred / follow-up
 
