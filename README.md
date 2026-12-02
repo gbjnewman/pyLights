@@ -35,11 +35,11 @@ Each placed floodlight consists of two Factorio entities:
 
 The existing Small, Medium, Large, and Huge items place the visible anchor directly. The anchor supports native four-direction placement, so the placement preview responds to Factorio's normal Rotate control. After placement, Factorio rotates the anchor itself; the mod listens for the native rotation event and replaces only the internal lamp helper.
 
-The helper is not selectable, mineable, deconstructable, blueprintable, or colliding. It has no player-facing item. Its off picture is transparent, so the anchor supplies the unlit body and shadow. When powered, the helper draws the matching on artwork over the anchor.
+The helper is not selectable, mineable, deconstructable, blueprintable, colliding, or damageable; the visible anchor takes damage. It has no player-facing item. Its off picture is transparent, so the anchor supplies the unlit body and shadow. When powered, the helper draws the matching on artwork over the anchor.
 
-Using Factorio's built-in `open-gui` control on a placed floodlight opens its settings panel (left-click by default). The interaction uses the anchor's normal selection box and respects the player's control binding; visible sprite overhang outside that box is not clickable. The **Always on** checkbox controls the hidden lamp's native `always_on` property. It bypasses the darkness threshold, but the lamp still requires electrical power. The setting is retained when the helper is replaced during rotation.
+Using Factorio's built-in `open-gui` control on a placed floodlight opens its settings panel (left-click by default). The interaction uses the anchor's normal selection box and respects the player's control binding; visible sprite overhang outside that box is not clickable. The **Always on** checkbox controls the hidden lamp's native `always_on` property. It bypasses the darkness threshold, but the lamp still requires electrical power. The setting is retained when the helper is replaced during rotation or when the floodlight is cloned.
 
-The helper-to-anchor relationship is stored by anchor unit number. Build, rotation, flip, clone, blueprint-settings, teleport, mining, death, and destruction events maintain the relationship. The destruction registration remains active while the helper is replaced during rotation.
+The helper-to-anchor relationship is stored by anchor unit number. Build, rotation, flip, clone, blueprint-settings, teleport, mining, death, and destruction events maintain the relationship. The destruction registration remains active while the helper is replaced during rotation. Area cloning discards independently cloned helpers so each cloned anchor has exactly one tracked lamp.
 
 The runtime is event-driven. There is no `on_tick` handler, periodic entity scan, or runtime `find_entities_filtered` call. Normal helper updates and cleanup use stored references. Build and removal events are filtered to pyLights anchor names. Rotation and flip events do not support the same entity-name filters, so their handlers perform a constant-time name lookup.
 
@@ -74,7 +74,9 @@ GitHub Actions runs Factorio 2.1.25 headless and checks:
 - All 16 helpers retain their tier power demand, darkness thresholds, cone scales, and cardinal orientations, with forward cone-centre displacement and lamp-head offsets scaled to the matching artwork.
 - Placement and native rotation work through all four directions for every tier.
 - Exactly one helper is maintained through placement, rotation, flipping, direct anchor cloning, and script-raised builds and ghost revival.
-- The registered player-mining, robot-mining, space-platform-mining and death callbacks are tested directly, including player mining with an empty undo queue; script-raised destruction is also exercised.
+- The registered player-mining, robot-mining and space-platform-mining callbacks are tested directly, including player mining with an empty undo queue; script-raised destruction is also exercised.
+- Engine-driven whole-area cloning for all four tiers retains one helper per anchor and copies Always on.
+- Lethal damage cannot destroy a private lamp; actual anchor death and deferred object-destruction events remove helpers and their records.
 - Placement and rotation helper changes are grouped with their corresponding undo actions; undo and redo playback for placement and rotation have been verified in-game.
 - Actual construction-robot placement from normal and rotated blueprints, plus robot deconstruction, have been verified in-game.
 - Save/reload has been verified in-game for all four tiers; anchors and helpers remained aligned and functional after loading, including subsequent rotation, mining and robot deconstruction.
@@ -89,7 +91,7 @@ Headless Factorio validates prototype loading and runtime Lua behaviour, not ren
 
 The new architecture uses one additional simple entity per placed floodlight. The native lamp remains the only light source and power consumer. The additional entity adds entity-manager and memory/save-state overhead; the Lua runtime adds no per-tick work.
 
-A headless benchmark compares the pinned previous implementation (`441e7d1`) with the anchor/helper arrangement at 100, 500, and 1,000 floodlights. This isolates simulation/entity-manager overhead. It does not measure GPU rendering cost; graphical performance still needs to be checked in-game. Actual construction-robot blueprint placement (including rotated blueprints) and robot deconstruction have been verified in-game. Save/reload has been verified in-game for all four tiers, including subsequent rotation, mining and robot deconstruction. Area cloning and space-platform actions remain unverified.
+A headless benchmark compares the pinned previous implementation (`441e7d1`) with the anchor/helper arrangement at 100, 500, and 1,000 floodlights. This isolates simulation/entity-manager overhead. It does not measure GPU rendering cost; graphical performance still needs to be checked in-game. Actual construction-robot blueprint placement (including rotated blueprints) and robot deconstruction have been verified in-game. Save/reload has been verified in-game for all four tiers, including subsequent rotation, mining and robot deconstruction. Area cloning, helper damage protection, anchor death and actual object-destruction callbacks passed the headless regression suite. Actual space-platform actions remain unverified.
 
 ### Measured headless performance
 

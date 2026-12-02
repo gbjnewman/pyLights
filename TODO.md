@@ -50,15 +50,16 @@ This is a pre-release implementation change. The mod has not been published, so 
 - [x] Create helpers for player, script, and construction-robot builds; actual construction-robot blueprint placement and deconstruction verified in-game.
 - [ ] Verify actual space-platform builds and removals (callbacks tested).
 - [x] Use Factorio's native entity-rotation event to replace/update the helper when the anchor rotates; do not replace the visible anchor.
-- [ ] Verify whole-area cloning does not duplicate helpers (flipping and direct anchor cloning passed).
-- [ ] Verify that damage to a hidden lamp cannot leave an otherwise intact anchor unlit.
+- [x] Verify whole-area cloning does not duplicate helpers and preserves Always on for all four tiers (engine-driven headless test passed).
+- [x] Verify that damage to a hidden lamp cannot leave an otherwise intact anchor unlit (lethal explosion damage test passed for all four tiers).
 - [x] Verify actual blueprint construction by robots (including rotated blueprints; verified in-game).
 - [x] Verify actual player mining and construction-robot deconstruction; verified in-game.
-- [ ] Verify actual space-platform removal and entity death; shared callbacks and script destruction passed.
+- [x] Verify actual entity death (engine-driven headless test passed).
+- [ ] Verify actual space-platform removal (shared callback tested).
 - [x] Track the anchor/helper relationship in persistent `storage`, using the anchor's unit number and a direct helper reference.
 - [x] Register anchor destruction once and retain that registration through rotations; clear the registration and helper mapping only when the anchor is actually destroyed.
 - [x] Verify save/reload with all four tiers; anchors and helpers remained aligned and functional after loading, rotation, mining, and robot deconstruction.
-- [ ] Verify independently raised object-destruction events without stale references, orphan helpers, or duplicate helpers.
+- [x] Verify independently raised object-destruction events without stale references, orphan helpers, or duplicate helpers (actual deferred engine callbacks tested).
 - [x] Preserve the anchor's surface, position, direction, force, quality, and mirrored state when creating or replacing its helper.
 - [x] Group helper creation/removal with placement and rotation undo actions; verify actual undo and redo below.
 - [x] Filter build, clone, teleport and removal events to anchor names; rotation/flip use a constant-time name lookup, while settings use the built-in Open GUI control and the selected entity.
@@ -73,10 +74,11 @@ This is a pre-release implementation change. The mod has not been published, so 
 - [x] Test native rotation through north, east, south, and west for all four tiers.
 - [x] Verify the helper direction, surface, position, force, quality, and mirrored state match its anchor after placement, rotation, flipping, direct cloning and same-surface teleportation.
 - [x] Verify exactly one helper exists per anchor through actual player placement, rotations, flips, direct clone, script build, ghost revival, and construction-robot blueprint placement (verified in-game).
-- [ ] Verify actual area cloning and space-platform actions.
-- [ ] Verify real mining, death and robot/platform removal (direct callback and script-destruction tests passed).
+- [x] Verify actual area cloning (headless engine test passed).
+- [ ] Verify actual space-platform actions.
+- [x] Verify real mining, death and robot removal (player/robot mining verified in-game; death tested headlessly).
+- [ ] Verify actual platform removal.
 - [x] Verify actual robot blueprint placement, including rotated blueprints (verified in-game).
-- [ ] Verify actual area cloning (direct cloning, script build and ghost revival passed).
 - [x] Verify undo and redo of placement and rotation leave the anchor and helper in the correct state (manually verified in-game).
 - [x] Verify player-mining cleanup with an empty undo stack; helper removal must not create an independent undo action.
 - [ ] Verify helper interaction restrictions in the client (prototype validation passed).
@@ -86,7 +88,7 @@ This is a pre-release implementation change. The mod has not been published, so 
 - [x] Verify the settings GUI opens only inside the anchor's normal selection box and ignores clicks over GUIs or on visible sprite overhang.
 - [x] Run the Factorio 2.1.25 headless CI suite (passed for the current implementation; rerun before merge).
 
-The checks below are historical results for the previous single-entity implementation. The replacement's own headless test run is [46647517081](https://github.com/gbjnewman/pyLights/actions/runs/46647517081). The construction-robot blueprint placement and deconstruction, and save/reload checks, have been verified in-game. Space-platform and area-cloning checks remain open.
+The checks below are historical results for the previous single-entity implementation. The replacement's own headless test run is [46647517081](https://github.com/gbjnewman/pyLights/actions/runs/46647517081). The construction-robot blueprint placement and deconstruction, and save/reload checks, have been verified in-game. Actual whole-area cloning and destruction checks passed in [46804416521](https://github.com/gbjnewman/pyLights/actions/runs/46804416521). Space-platform checks remain open.
 
 ## Existing implementation automated validation (baseline)
 
@@ -136,7 +138,8 @@ The checks below are historical results for the previous single-entity implement
 - [ ] Confirm the 1x1, 2x2, 3x3, and 4x4 placement footprints.
 - [x] Confirm blueprints, rotated blueprints, and construction robots place the anchor and create exactly one matching helper (verified in-game).
 - [x] Confirm player mining and construction-robot deconstruction remove the helper without leaving an invisible or unselectable entity behind.
-- [ ] Confirm entity death and space-platform removal clean up the helper.
+- [x] Confirm actual entity death cleans up the helper (headless engine test passed).
+- [ ] Confirm actual space-platform removal cleans up the helper.
 - [x] Confirm the helper and anchor remain correctly aligned after save/load (all four tiers tested in-game; subsequent rotation, mining and robot deconstruction also worked).
 
 ## Follow-up

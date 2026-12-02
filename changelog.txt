@@ -9,7 +9,7 @@ Date: 2026-12-02
 
   Info:
     - Day/night switching, Always on, daylight electricity shutoff and settings persistence passed in-game verification.
-    - Extend the headless regression suite to exercise area cloning, damage, actual death and deferred object-destruction events.
+    - Headless regression tests passed for area cloning, damage, actual death and deferred object-destruction events.
 
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.9
