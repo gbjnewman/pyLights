@@ -15,7 +15,7 @@
 - [x] Add separate information-only workflow and repo-managed listing description, FAQ, metadata and optional gallery upload.
 - [x] Configure upload, edit and first-publication API keys (repository owner confirmed; live authentication not yet exercised).
 - [x] Restore PyHM CI using Git fetch of the same exact pinned commits; [standalone](https://github.com/gbjnewman/pyLights/actions/runs/46820178221) and [Py/PyHM integration](https://github.com/gbjnewman/pyLights/actions/runs/46820177830) passed.
-- [ ] Run the combined Release pyLights workflow in build/test-only mode.
+- [x] Run the combined Release pyLights workflow in build/test-only mode ([successful v0.1.14 dry run](https://github.com/gbjnewman/pyLights/actions/runs/46820842444)).
 - [ ] Perform the first live portal publication and information sync.
 
 ## Deferred / follow-up
