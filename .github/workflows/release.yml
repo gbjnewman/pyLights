@@ -1,0 +1,164 @@
+name: Release pyLights
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version increment; current for initial publication or retry
+        type: choice
+        options:
+          - current
+          - patch
+          - minor
+          - major
+        default: current
+      notes:
+        description: Optional changelog entries (one per line); defaults to commit subjects
+        type: string
+        default: ""
+      publish:
+        description: Publish after all checks pass (unchecked = test and build only)
+        type: boolean
+        default: false
+      create_on_portal:
+        description: Create the first mod listing (requires Publish Mods key)
+        type: boolean
+        default: false
+      update_information:
+        description: Sync listing information after publication (requires Edit Mods key)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pylights-portal
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.candidate.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Prepare candidate version and changelog
+        id: candidate
+        env:
+          KIND: ${{ inputs.version }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/main
+          version=$(python scripts/prepare_release.py "$KIND" --notes="$NOTES")
+          python scripts/package_mod.py
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Candidate: $version" >> "$GITHUB_STEP_SUMMARY"
+      - name: Store candidate ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-candidate
+          path: dist/pylights_*.zip
+          if-no-files-found: error
+
+  standalone:
+    needs: prepare
+    uses: ./.github/workflows/test.yml
+    with:
+      candidate_artifact: release-candidate
+
+  pyanodon:
+    needs: prepare
+    uses: ./.github/workflows/py-integration.yml
+    with:
+      candidate_artifact: release-candidate
+
+  publish:
+    needs: [prepare, standalone, pyanodon]
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      CREATE: ${{ inputs.create_on_portal }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-candidate
+          path: dist
+      - name: Check portal state and required credentials
+        env:
+          FACTORIO_MOD_API_KEY: ${{ secrets.FACTORIO_MOD_API_KEY }}
+          FACTORIO_MOD_PUBLISH_API_KEY: ${{ secrets.FACTORIO_MOD_PUBLISH_API_KEY }}
+          FACTORIO_MOD_EDIT_API_KEY: ${{ secrets.FACTORIO_MOD_EDIT_API_KEY }}
+          UPDATE_INFORMATION: ${{ inputs.update_information }}
+        run: |
+          if [ "$UPDATE_INFORMATION" = true ] && [ -z "$FACTORIO_MOD_EDIT_API_KEY" ]; then
+            echo "Missing FACTORIO_MOD_EDIT_API_KEY secret" >&2
+            exit 1
+          fi
+          args=()
+          if [ "$CREATE" = true ]; then args+=(--create); fi
+          python scripts/mod_portal.py preflight "dist/pylights_$VERSION.zip" "${args[@]}"
+      - name: Record tested version and immutable Git tag
+        run: |
+          git fetch origin main --tags
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from zipfile import ZipFile
+          folder = "pylights_" + os.environ["VERSION"]
+          with ZipFile(f"dist/{folder}.zip") as archive:
+              for file in ("info.json", "changelog.txt"):
+                  Path(file).write_bytes(archive.read(f"{folder}/{file}"))
+          PY
+          tag="v$VERSION"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            test "$(git rev-parse "$tag^{commit}")" = "$(git rev-parse HEAD)"
+            git diff --exit-code -- info.json changelog.txt
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add info.json changelog.txt
+            if ! git diff --cached --quiet; then git commit -m "Release $tag"; fi
+            git tag "$tag"
+            git push --atomic origin HEAD:refs/heads/main "refs/tags/$tag:refs/tags/$tag"
+          fi
+      - name: Publish tested ZIP to Factorio
+        env:
+          FACTORIO_MOD_API_KEY: ${{ secrets.FACTORIO_MOD_API_KEY }}
+          FACTORIO_MOD_PUBLISH_API_KEY: ${{ secrets.FACTORIO_MOD_PUBLISH_API_KEY }}
+        run: |
+          args=()
+          if [ "$CREATE" = true ]; then args+=(--create); fi
+          python scripts/mod_portal.py publish "dist/pylights_$VERSION.zip" "${args[@]}"
+      - name: Create corresponding GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$VERSION"
+          zip="dist/pylights_$VERSION.zip"
+          python - <<'PY'
+          from pathlib import Path
+          section = Path("changelog.txt").read_text().split("-" * 99)[1].strip()
+          Path("dist/release-notes.md").write_text(section + "\n")
+          PY
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx "$(basename "$zip")"; then
+              gh release upload "$tag" "$zip" --repo "$GITHUB_REPOSITORY"
+            fi
+          else
+            gh release create "$tag" "$zip" --repo "$GITHUB_REPOSITORY" --verify-tag --title "pyLights $tag" --notes-file dist/release-notes.md
+          fi
+      - name: Update portal information
+        if: inputs.update_information
+        env:
+          FACTORIO_MOD_EDIT_API_KEY: ${{ secrets.FACTORIO_MOD_EDIT_API_KEY }}
+        run: python scripts/mod_portal.py information --apply

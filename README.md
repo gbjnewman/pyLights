@@ -13,7 +13,7 @@ Directional electric floodlights for Factorio 2.1, with four sizes intended for 
 - Tested with Factorio 2.1.25, standalone and with standard Pyanodon and Pyanodon Hard Mode 1.3.39. Pyanodon is optional.
 - Actual Space Age space-platform placement and removal remain unverified; support is not claimed.
 
-The project is preparing its first publication. Install a built ZIP by placing it in the Factorio mods directory without extracting it.
+Install a built ZIP by placing it in the Factorio mods directory without extracting it.
 
 ## Tiers
 
@@ -181,8 +181,37 @@ python scripts/package_mod.py
 
 The script writes `dist/pylights_<version>.zip`, taking the version from `info.json` and checking it against `changelog.txt`. Only the release files are included: Factorio metadata, thumbnail, changelog, Lua code, locale, rendered PNGs, and the opt-in `tests/lighting.lua` module required for directly testing the same archive with Factorio's headless test flag. The latter is not loaded during ordinary gameplay. The editable Blender models, developer scripts, generated saves, graphics benchmark results, and CI configuration are excluded. If a LICENSE file exists, it is included.
 
-The Factorio regression workflow builds, tests and uploads the ZIP as the `pylights-release` artifact. The Py/PyHM integration workflow independently tests the packaged mod with the pinned sources. The archive is a release candidate, not a published mod portal release.
+The Factorio regression workflow builds, tests and uploads the ZIP as the `pylights-release` artifact. The Py/PyHM integration workflow independently tests the packaged mod with the pinned sources. The testing workflow produces a candidate archive; only the release workflow publishes a mod portal release.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+
+## Automated releases and Mod Portal information
+
+Set the following repository Actions secrets in GitHub Settings (never commit API keys to the repository):
+
+| Secret | Factorio API permission |
+| --- | --- |
+| `FACTORIO_MOD_API_KEY` | ModPortal: Upload Mods — upload subsequent versions |
+| `FACTORIO_MOD_EDIT_API_KEY` | ModPortal: Edit Mods — update listing details and add gallery images |
+| `FACTORIO_MOD_PUBLISH_API_KEY` | ModPortal: Publish Mods — optional, for the first publication only |
+
+Create keys at [factorio.com/profile](https://factorio.com/profile). The first listing may instead be created manually.
+
+### Release a version
+
+1. Open **Actions → Release pyLights → Run workflow** on main.
+2. Choose `current` for the first publication or to retry a recorded version; choose `patch`, `minor` or `major` for a new release. For a new version, the changelog is generated from commit subjects since the previous version tag (or the last change to info.json if no tag exists). Optionally enter explicit release notes, one per line.
+3. Leave **publish** unchecked for a build/test preview. Check it only when ready to publish. For a new mod listing, also check **create_on_portal** and configure the Publish Mods secret. For subsequent updates, leave it unchecked.
+4. Standalone, standard Py and PyHM jobs test the same candidate ZIP. Each must pass before any publication. An unavailable pinned dependency also blocks publication; retry when the host recovers.
+5. When publishing, the workflow checks the portal version and credentials, commits the tested version/changelog to main, creates its Git tag, uploads the ZIP, verifies the portal release and creates the matching GitHub release. Optionally check **update_information** to sync listing details after upload.
+
+If a portal upload or GitHub release step fails after the version/tag is recorded, run the workflow again with `current` before merging more changes. It will reuse the recorded version and refuse to replace an already published version with different ZIP contents. If the portal already contains an identical archive, upload is skipped. Do not bump the version just to retry a network failure. A manually published first version with different ZIP bytes should be followed by a new version rather than overwritten.
+
+### Information-only updates
+
+Edit `portal/description.md`, `portal/faq.md`, and `portal/metadata.json`; the title and short description come from `info.json`. Run **Actions → Update Mod Portal information** on main, previewing first and selecting **apply** when ready. This does not change the version, publish a ZIP, or modify releases. Optionally provide the path to an existing PNG or JPEG under `portal/` to add a gallery image; the workflow never removes or reorders existing images.
+
+The changelog is part of the release ZIP and is updated through the release workflow, not the separate listing-information API.

@@ -11,7 +11,9 @@
 - [x] Provide a versioned release ZIP, portal thumbnail, consistent locale and changelog; validate the packaged mod on a fresh map.
 - [x] Select the MIT license and add its LICENSE file to the source and release ZIP.
 - [x] Merge the approved implementation into main (PyHM source download returned HTTP 500 in CI; the identical packaged mod passed local PyHM tests).
-- [ ] Publish the initial version to the Factorio mod portal.
+- [x] Add release automation: version/changelog preparation, tested ZIP, Git tag, Mod Portal upload and GitHub release.
+- [x] Add separate information-only workflow and repo-managed listing description, FAQ, metadata and optional gallery upload.
+- [ ] Configure the Edit Mods key (and optional Publish Mods key) and perform the first live portal publication and information sync.
 - [ ] Rerun PyHM CI when the pinned upstream source host is available again.
 
 ## Deferred / follow-up

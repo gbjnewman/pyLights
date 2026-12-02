@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      candidate_artifact:
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -17,6 +22,16 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+
+      - name: Test release automation
+        run: python -m unittest discover -s tests -p 'test_release*.py'
+
+      - name: Download release candidate
+        if: inputs.candidate_artifact != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.candidate_artifact }}
+          path: dist
 
       - name: Cache Factorio headless
         id: factorio-cache
@@ -76,8 +91,10 @@ jobs:
         run: python scripts/benchmark_graphics.py "$HOME/factorio/bin/x64/factorio" --prepare-only --output "$PWD/factorio-test-data-dir/graphics-benchmark"
 
       - name: Build and test the release ZIP
+        env:
+          CANDIDATE_ARTIFACT: ${{ inputs.candidate_artifact }}
         run: |
-          python scripts/package_mod.py
+          if [ -z "$CANDIDATE_ARTIFACT" ]; then python scripts/package_mod.py; fi
           test_dir="$PWD/factorio-test-data-dir"
           rm "$test_dir/mods/pylights" "$test_dir/mods/mod-settings.dat"
           cp dist/pylights_*.zip "$test_dir/mods/"

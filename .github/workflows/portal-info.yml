@@ -1,0 +1,40 @@
+name: Update Mod Portal information
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply the information update (unchecked = preview only)
+        type: boolean
+        default: false
+      gallery_image:
+        description: Optional PNG or JPEG path under portal/ to add to gallery
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pylights-portal
+  cancel-in-progress: false
+
+jobs:
+  information:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Preview or apply portal information
+        env:
+          APPLY: ${{ inputs.apply }}
+          FACTORIO_MOD_EDIT_API_KEY: ${{ secrets.FACTORIO_MOD_EDIT_API_KEY }}
+          IMAGE: ${{ inputs.gallery_image }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/main
+          if [ "$APPLY" = true ]; then
+            python scripts/mod_portal.py information --apply
+            if [ -n "$IMAGE" ]; then python scripts/mod_portal.py add-image -- "$IMAGE"; fi
+          else
+            python scripts/mod_portal.py information
+            if [ -n "$IMAGE" ]; then printf 'Gallery image selected: %s\n' "$IMAGE"; fi
+          fi

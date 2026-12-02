@@ -3,7 +3,7 @@
 import json
 import re
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
 def main():
@@ -39,7 +39,11 @@ def main():
     with ZipFile(output, "w", compression=ZIP_DEFLATED, compresslevel=9) as archive:
         for path in sorted(files):
             assert path.is_file(), f"Missing release file: {path}"
-            archive.write(path, f"{folder}/{path.relative_to(root).as_posix()}")
+            # Stable archive metadata lets a failed upload be retried byte-for-byte.
+            entry = ZipInfo(f"{folder}/{path.relative_to(root).as_posix()}")
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            archive.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
     with ZipFile(output) as archive:
         assert archive.testzip() is None, "Invalid release ZIP"
         assert len(archive.namelist()) == len(files), "Duplicate or missing archive entries"

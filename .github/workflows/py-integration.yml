@@ -2,6 +2,11 @@ name: Pyanodon source integration
 
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      candidate_artifact:
+        type: string
+        default: ""
   push:
     paths:
       - "info.json"
@@ -46,9 +51,17 @@ jobs:
         run: curl -fsSL "https://factorio.com/get-download/2.1.25/headless/linux64" | tar -xJ -C "$HOME"
       - name: Prepare pinned Pyanodon public source mods
         run: python scripts/prepare_py_source_test.py "$RUNNER_TEMP/pylights-py-test" ${{ matrix.mode }}
+      - name: Download release candidate
+        if: inputs.candidate_artifact != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.candidate_artifact }}
+          path: dist
       - name: Install release ZIP in the integration test
+        env:
+          CANDIDATE_ARTIFACT: ${{ inputs.candidate_artifact }}
         run: |
-          python scripts/package_mod.py
+          if [ -z "$CANDIDATE_ARTIFACT" ]; then python scripts/package_mod.py; fi
           test_dir="$RUNNER_TEMP/pylights-py-test"
           rm "$test_dir/mods/pylights"
           cp dist/pylights_*.zip "$test_dir/mods/"
