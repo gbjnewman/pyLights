@@ -1,4 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.9
+Date: 2026-12-02
+
+  Fixes:
+    - Centre the north-facing Medium, Large and Huge cones horizontally using their measured offsets.
+    - Leave the confirmed Small floodlight and all other directions unchanged.
+
+  Info:
+    - The three corrected north-facing variants require final in-game verification.
+
+---------------------------------------------------------------------------------------------------
 Version: 0.1.8
 Date: 2026-12-02
 

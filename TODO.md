@@ -14,7 +14,9 @@ The current lamp-head layouts are Small 1x1, Medium 2x1, Large 3x1, and Huge 4x1
 - [x] Confirm each sprite's lamp-face direction matches its native light direction in-game; cardinal facing is correct.
 - [x] Displace the cone centre forward with tier- and direction-specific lamp-head offsets.
 - [x] Reduce the forward displacement by 0.5 tiles per unit of cone scale to close the dark gap observed in the east-facing screenshots.
-- [ ] Verify actual cone-tip alignment in all four directions; north-facing head offsets are estimated.
+- [x] Verify cone-tip alignment for Small in every direction and Medium, Large and Huge facing east, south or west.
+- [x] Apply north-only horizontal corrections for Medium, Large and Huge based on the in-game screenshots.
+- [ ] Verify the three corrected north-facing beams in-game.
 - [ ] Check sprite scale, shift, overhang, clipping, and shadow placement at normal gameplay zoom.
 - [ ] Confirm the off and on artwork changes correctly in-game.
 
@@ -119,7 +121,7 @@ The checks below are historical results for the previous single-entity implement
 - [ ] Confirm the placement preview rotates through all four directions when R is pressed while holding the floodlight item.
 - [ ] Confirm pressing R over a placed floodlight rotates the visible anchor natively and the helper follows immediately.
 - [ ] Confirm all four tiers display the correct north, east, south, and west artwork.
-- [ ] Reconfirm the beam and physical lamp face the same cardinal direction for every tier after the cone-centre correction.
+- [x] Reconfirm the beam and physical lamp face the same cardinal direction for every tier after the cone-centre correction.
 - [x] Confirm shadows look correct in-game.
 - [ ] Check sprite scale, base-to-hitbox alignment, overhang, clipping, and on/off overlay at normal gameplay zoom.
 - [ ] Confirm the beam source is visually aligned with the physical lamp head.
@@ -127,7 +129,7 @@ The checks below are historical results for the previous single-entity implement
 - [ ] Confirm Always on keeps the lamp lit at daylight while still requiring electrical power.
 - [ ] Confirm daylight shutdown stops electricity consumption.
 - [x] Confirm power loss extinguishes the floodlight (verified in-game).
-- [ ] Reconfirm useful light reach after correcting the cone position for all four tiers; the cone scale and width are unchanged.
+- [x] Reconfirm useful light reach after correcting the cone position for all four tiers; the cone scale and width are unchanged.
 - [ ] Test two Huge floodlights at opposite edges of the 128-tile ribbon.
 - [ ] Confirm the 1x1, 2x2, 3x3, and 4x4 placement footprints.
 - [x] Confirm blueprints, rotated blueprints, and construction robots place the anchor and create exactly one matching helper (verified in-game).

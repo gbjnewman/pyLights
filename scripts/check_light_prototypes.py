@@ -14,6 +14,7 @@ TIERS = {
         "beam_scale": 2.5,
         "sprite_scale": 0.5,
         "head_pixels": {"north": (0, -44), "east": (13, -33), "south": (0, -21), "west": (-13, -32)},
+        "north_shift_x": 0,
         "power": "5kW",
         "health": 100,
     },
@@ -22,6 +23,7 @@ TIERS = {
         "beam_scale": 5,
         "sprite_scale": 0.75,
         "head_pixels": {"north": (0, -55), "east": (12, -45), "south": (0, -35), "west": (-12, -45)},
+        "north_shift_x": -0.25,
         "power": "20kW",
         "health": 150,
     },
@@ -30,6 +32,7 @@ TIERS = {
         "beam_scale": 7.5,
         "sprite_scale": 1.0,
         "head_pixels": {"north": (0, -47), "east": (10, -37), "south": (0, -29), "west": (-10, -38)},
+        "north_shift_x": -0.375,
         "power": "45kW",
         "health": 200,
     },
@@ -38,6 +41,7 @@ TIERS = {
         "beam_scale": 10,
         "sprite_scale": 1.25,
         "head_pixels": {"north": (0, -47), "east": (10, -38), "south": (0, -31), "west": (-11, -40)},
+        "north_shift_x": -0.5,
         "power": "110kW",
         "health": 300,
     },
@@ -244,6 +248,11 @@ def check():
                 forward * centre_offset + px * spec["sprite_scale"] / 32.0
                 for forward, px in zip(direction_spec["forward"], head)
             )
+            if direction == "north":
+                expected_shift = (
+                    expected_shift[0] + spec["north_shift_x"],
+                    expected_shift[1],
+                )
             assert all(
                 close(actual, expected)
                 for actual, expected in zip(actual_shift, expected_shift)
