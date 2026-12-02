@@ -237,9 +237,8 @@ def check():
             assert close(light["intensity"], 1.0)
 
             actual_shift = vector(light["shift"])
-            # Shift the cone centre, not the narrow end, in the beam direction.
-            # The nominal tip-to-centre distance is 6.25 tiles per scale.
-            centre_offset = 6.25 * spec["beam_scale"]
+            # Nominal tip-to-centre distance minus the measured fade overlap.
+            centre_offset = 5.75 * spec["beam_scale"]
             head = spec["head_pixels"][direction]
             expected_shift = tuple(
                 forward * centre_offset + px * spec["sprite_scale"] / 32.0

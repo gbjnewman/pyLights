@@ -1,4 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.8
+Date: 2026-12-02
+
+  Fixes:
+    - Reduce the cone's forward displacement by 0.5 tiles per unit of cone scale so its visible fade-in overlaps the lamp head.
+    - Preserve the existing cone size, direction, artwork, power handling and click area.
+
+  Info:
+    - In-game verification of the visible beam-to-lamp connection remains pending.
+
+---------------------------------------------------------------------------------------------------
 Version: 0.1.7
 Date: 2026-12-02
 

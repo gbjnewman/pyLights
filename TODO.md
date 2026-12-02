@@ -12,7 +12,8 @@ The current lamp-head layouts are Small 1x1, Medium 2x1, Large 3x1, and Huge 4x1
 - [x] Connect directional off/shadow artwork to four anchor prototypes and on artwork to 16 lamp helpers.
 - [x] Review the four directional renders for each tier and confirm they are distinct cardinal views.
 - [x] Confirm each sprite's lamp-face direction matches its native light direction in-game; cardinal facing is correct.
-- [x] Displace the cone centre forward by its nominal tip-to-centre distance, with tier- and direction-specific lamp-head offsets.
+- [x] Displace the cone centre forward with tier- and direction-specific lamp-head offsets.
+- [x] Reduce the forward displacement by 0.5 tiles per unit of cone scale to close the dark gap observed in the east-facing screenshots.
 - [ ] Verify actual cone-tip alignment in all four directions; north-facing head offsets are estimated.
 - [ ] Check sprite scale, shift, overhang, clipping, and shadow placement at normal gameplay zoom.
 - [ ] Confirm the off and on artwork changes correctly in-game.

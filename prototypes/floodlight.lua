@@ -2,6 +2,7 @@ local floodlight_icon_size = 256
 local directional_light_size = 2
 local cone_picture_size = 200
 local pixels_per_tile = 32
+local cone_tip_fade_overlap = 0.5
 
 local function make_light_cone(scale)
   return {
@@ -173,13 +174,12 @@ local function make_helper_light(tier, direction)
   local head = tier.lamp_head_pixels[direction.name]
   local sprite_to_tiles = tier.lamp_picture_scale / pixels_per_tile
 
-  -- LightDefinition.shift moves the centre of the entire cone, not its tip.
-  -- Screenshot measurements place the tip about 6.2 tiles behind the centre
-  -- per unit of cone scale. Use the nominal 200/32 = 6.25 tiles per scale:
-  -- consistent with a light texture drawn at twice the normal pixel size.
-  -- Move the centre forward so the
-  -- narrow end starts at the physical emitter.
-  local centre_offset = cone_picture_size * tier.beam_scale / pixels_per_tile
+  -- Align the visible cone, not the nominal edge of its texture. The
+  -- screenshots show the cone fades in over its first few tiles, with
+  -- the dark gap proportional to beam scale. Overlap that fade with the
+  -- lamp head by 0.5 tiles per unit of scale.
+  local centre_offset =
+    (cone_picture_size / pixels_per_tile - cone_tip_fade_overlap) * tier.beam_scale
 
   return {
     type = "oriented",
