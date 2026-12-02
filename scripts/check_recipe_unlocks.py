@@ -16,7 +16,8 @@ BASE = {
     "huge": ("electric-energy-distribution-2", {"steel-plate": 64, "iron-gear-wheel": 40, "processing-unit": 20, "copper-cable": 80}),
 }
 PY = {
-    **BASE,
+    "small": ("electric-energy-distribution-1", {"steel-plate": 8, "small-parts-01": 5, "electronic-circuit": 5, "copper-cable": 10}),
+    "medium": ("electric-energy-distribution-2", {"steel-plate": 16, "small-parts-01": 10, "electronic-circuit": 10, "copper-cable": 20}),
     "large": ("electric-energy-distribution-3", {"refined-concrete": 10, "stainless-steel": 8, "nexelit-plate": 5, "advanced-circuit": 5}),
     "huge": ("electric-energy-distribution-4", {"refined-concrete": 20, "stainless-steel": 20, "nexelit-plate": 15, "advanced-circuit": 10}),
 }

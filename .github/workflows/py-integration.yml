@@ -40,10 +40,17 @@ jobs:
           test_dir="$RUNNER_TEMP/pylights-py-test"
           "$HOME/factorio/bin/x64/factorio" --mod-directory "$test_dir/mods" -c "$test_dir/config.ini" --dump-data
           python scripts/check_recipe_unlocks.py "$test_dir/script-output/data-raw-dump.json" py
+          python scripts/check_light_prototypes.py "$test_dir/script-output/data-raw-dump.json"
+      - name: Run fresh-map floodlight lifecycle tests with Pyanodon sources
+        run: |
+          test_dir="$RUNNER_TEMP/pylights-py-test"
+          "$HOME/factorio/bin/x64/factorio" --mod-directory "$test_dir/mods" -c "$test_dir/config.ini" --test-scenario base/freeplay --test-arg pylights --test-ticks 600
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: pylights-py-source-test
-          path: ${{ runner.temp }}/pylights-py-test/factorio-current.log
+          path: |
+            ${{ runner.temp }}/pylights-py-test/factorio-current.log
+            ${{ runner.temp }}/pylights-py-test/factorio-previous.log
           if-no-files-found: warn
