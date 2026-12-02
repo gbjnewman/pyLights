@@ -42,7 +42,7 @@ This is a pre-release implementation change. The mod has not been published, so 
 - [x] Ignore settings-input clicks made over GUIs.
 - [x] Preserve the Always on setting when the helper is replaced during rotation.
 - [x] Verify the settings GUI opens only within the intended click area in-game.
-- [ ] Verify the Always on checkbox changes actual lamp behaviour.
+- [x] Verify the Always on checkbox changes actual lamp behaviour.
 - [x] Confirm the helper is created in the correct position and direction for all four footprints, including the Large and Huge tiers.
 
 ### Runtime and entity lifecycle
@@ -80,7 +80,7 @@ This is a pre-release implementation change. The mod has not been published, so 
 - [x] Verify undo and redo of placement and rotation leave the anchor and helper in the correct state (manually verified in-game).
 - [x] Verify player-mining cleanup with an empty undo stack; helper removal must not create an independent undo action.
 - [ ] Verify helper interaction restrictions in the client (prototype validation passed).
-- [x] Verify loaded prototype power demand, darkness thresholds, light cone, cardinal orientation, and calculated cone-centre displacement (visual alignment confirmed; day/night behaviour still requires gameplay tests).
+- [x] Verify loaded prototype power demand, darkness thresholds, light cone, cardinal orientation, and calculated cone-centre displacement (visual alignment and day/night behaviour confirmed in-game).
 - [x] Verify the expected cone-centre displacement and lamp-head offsets are applied to all 16 helper prototypes.
 - [x] Verify event filters exclude unrelated entities and no tick handler, periodic world scan, or runtime entity search is registered.
 - [x] Verify the settings GUI opens only inside the anchor's normal selection box and ignores clicks over GUIs or on visible sprite overhang.
@@ -110,7 +110,7 @@ The checks below are historical results for the previous single-entity implement
 - [x] Compare total simulation update time, entity update time, script update time and compressed save size.
 - [ ] Compare render preparation/render time and client memory overhead where measurable.
 - [x] Compare equal powered lamp counts and electrical layouts across identical accelerated day/night cycles; setup verifies power at the initial nighttime save.
-- [ ] Confirm actual daylight, power-loss and nighttime behaviour in the client.
+- [x] Confirm actual daylight, power-loss and nighttime behaviour in the client.
 - [x] Record simulation benchmarks in README.md (raw logs validated; simulation overhead appears acceptable).
 - [ ] Evaluate sprite-layer/render overhead before merging.
 - [x] Check that event filtering and direct helper references avoid unnecessary Lua work; confirm there are no periodic scans or per-tick updates.
@@ -126,10 +126,10 @@ The checks below are historical results for the previous single-entity implement
 - [x] Confirm shadows look correct in-game.
 - [ ] Check sprite scale, base-to-hitbox alignment, overhang, clipping, and on/off overlay at normal gameplay zoom.
 - [x] Confirm the beam source is visually aligned with the physical lamp head for all 16 tier/direction combinations.
-- [ ] Confirm the lamp switches off during daylight when Always on is disabled.
-- [ ] Confirm Always on keeps the lamp lit at daylight while still requiring electrical power.
-- [ ] Confirm Always on persists through rotation and save/reload in-game.
-- [ ] Confirm daylight shutdown stops electricity consumption.
+- [x] Confirm the lamp switches off during daylight when Always on is disabled.
+- [x] Confirm Always on keeps the lamp lit at daylight while still requiring electrical power.
+- [x] Confirm Always on persists through rotation and save/reload in-game.
+- [x] Confirm daylight shutdown stops electricity consumption.
 - [x] Confirm power loss extinguishes the floodlight (verified in-game).
 - [x] Reconfirm useful light reach after correcting the cone position for all four tiers; the cone scale and width are unchanged.
 - [ ] Test two Huge floodlights at opposite edges of the 128-tile ribbon.

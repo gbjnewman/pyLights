@@ -1,4 +1,17 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.10
+Date: 2026-12-02
+
+  Fixes:
+    - Prevent damage to the hidden lamp from extinguishing an otherwise intact floodlight.
+    - Discard independently cloned helper lamps; retain exactly one helper per cloned anchor.
+    - Preserve Always on when cloning a floodlight.
+
+  Info:
+    - Day/night switching, Always on, daylight electricity shutoff and settings persistence passed in-game verification.
+    - Extend the headless regression suite to exercise area cloning, damage, actual death and deferred object-destruction events.
+
+---------------------------------------------------------------------------------------------------
 Version: 0.1.9
 Date: 2026-12-02
 

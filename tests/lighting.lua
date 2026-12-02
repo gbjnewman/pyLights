@@ -83,6 +83,7 @@ local function assert_helper(anchor, tier)
     "The helper quality differs from its anchor")
   assert(helper.mirroring == anchor.mirroring,
     "The helper mirroring differs from its anchor")
+  assert(not helper.destructible, "The helper can be damaged independently")
 
   return helper
 end
@@ -589,7 +590,102 @@ function tests.run(player)
     end
   end
 
+  -- Clone a populated area through the engine, rather than invoking a
+  -- synthetic callback. All four anchors and their private lamps are cloned.
+  local originals = {}
+  local final_registrations = {}
+
+  for index, tier in ipairs(tiers) do
+    local position = {16 * index, 128}
+    local anchor = build_anchor(player, surface, tier, defines.direction.east, position)
+    local helper = assert_helper(anchor, tier)
+    local record = storage.pylights.anchors[anchor.unit_number]
+
+    record.always_on = true
+    helper.always_on = true
+
+    -- Lethal damage to the hidden lamp must not leave a valid dark anchor.
+    local health = helper.health
+    helper.damage(1000, game.forces.enemy, "explosion")
+    assert(helper.valid and helper.health == health and anchor.valid,
+      "Damage destroyed or injured the private " .. tier .. " lamp")
+    originals[index] = anchor
+  end
+
+  surface.clone_area({
+    source_area = {{8, 120}, {72, 136}},
+    destination_area = {{8, 152}, {72, 168}},
+    clone_entities = true,
+    clone_tiles = false,
+    clone_decoratives = false,
+    clear_destination_entities = false,
+    clear_destination_decoratives = false
+  })
+
+  local function remember_registration(anchor)
+    local unit = anchor.unit_number
+    local registration = storage.pylights.anchors[unit].registration_number
+    final_registrations[unit] = registration
+  end
+
+  for index, tier in ipairs(tiers) do
+    local original = originals[index]
+    local source_position = {16 * index, 128}
+    local destination_position = {16 * index, 160}
+    local clone = assert(find_anchor(surface, destination_position, tier),
+      "Area cloning did not create the " .. tier .. " anchor")
+    local helper = assert_helper(clone, tier)
+    assert(count_helpers(surface, source_position, tier) == 1,
+      "Area cloning changed the source helper count")
+    assert(count_helpers(surface, destination_position, tier) == 1,
+      "Area cloning duplicated the " .. tier .. " helper")
+    assert(helper.always_on and storage.pylights.anchors[clone.unit_number].always_on,
+      "Area cloning lost the Always on setting")
+    assert(assert_helper(original, tier).always_on,
+      "Area cloning changed the original Always on setting")
+
+    -- Real death fires the registered engine event immediately.
+    remember_registration(clone)
+    assert(clone.die(game.forces.enemy), "Could not kill the cloned anchor")
+    assert(not helper.valid and count_helpers(surface, destination_position, tier) == 0,
+      "Anchor death left a private lamp")
+
+    -- Plain destroy raises no script_raised_destroy event. Leave the
+    -- object-destroyed callback to the engine, without invoking it manually.
+    remember_registration(original)
+    original.destroy()
+  end
+
   player.cursor_stack.clear()
+
+  -- Object destruction registration is delivered at the end of the current
+  -- or next tick. Wait only in test mode, then validate the actual callbacks.
+  local verify_after = game.tick + 2
+  script.on_nth_tick(1, function(event)
+    if event.tick < verify_after then
+      return
+    end
+
+    script.on_nth_tick(1, nil)
+    local success, message = pcall(function()
+      for unit, registration in pairs(final_registrations) do
+        assert(storage.pylights.anchors[unit] == nil,
+          "Actual object destruction left a stale anchor record")
+        assert(storage.pylights.registration_to_anchor[registration] == nil,
+          "Actual object destruction left a stale registration")
+      end
+
+      for index, tier in ipairs(tiers) do
+        assert(count_helpers(surface, {16 * index, 128}, tier) == 0,
+          "Plain destruction left a private lamp")
+      end
+    end)
+
+    if not success then
+      log(message)
+    end
+    script.finish_test(success)
+  end)
 end
 
 return tests

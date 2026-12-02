@@ -83,7 +83,7 @@ GitHub Actions runs Factorio 2.1.25 headless and checks:
 - Using Factorio's built-in Open GUI control on an anchor inside its normal selection box opens the settings GUI; clicks over GUIs or outside the selection box do not open it. The Always on checkbox updates the hidden lamp and survives helper replacement during rotation.
 - All four icon files and all 48 directional artwork files exist and have the expected PNG dimensions and RGBA format.
 
-Headless Factorio validates prototype loading and runtime Lua behaviour, not rendering. In-game beam alignment, direction, reach and width have been confirmed for all 16 tier/direction combinations. Day/night switching, Always on behaviour and ribbon-world coverage still need in-game validation.
+Headless Factorio validates prototype loading and runtime Lua behaviour, not rendering. In-game beam alignment, direction, reach and width have been confirmed for all 16 tier/direction combinations. Day/night switching, Always on behaviour, electrical shutoff during daylight, and setting persistence through rotation and save/reload have also passed in-game checks. Ribbon-world coverage still needs validation.
 
 ## Performance
 
@@ -101,4 +101,4 @@ Factorio 2.1.25, [benchmark run 46647517102](https://github.com/gbjnewman/pyLigh
 | 500 | 0.121065 | 0.122519 | 0.005538 | 0.005428 | 0.000116 | 0.000093 | 807,399 | 822,355 |
 | 1000 | 0.120480 | 0.123892 | 0.005463 | 0.005651 | 0.000102 | 0.000120 | 814,064 | 837,976 |
 
-At 1,000 lamps, the measured total update difference is about +0.0034 ms/tick and the compressed save is 23,912 bytes larger. Script timing includes all active scripts, not just pyLights. The measured simulation cost is small relative to the 16.67 ms/tick budget for 60 UPS, but these are single-runner, isolated-map results with timing variability, not a guarantee for a large Pyanodon factory. Rendering/GPU overhead, actual day/night transitions and the client appearance still require in-game validation. See TODO.md for the remaining lifecycle checks.
+At 1,000 lamps, the measured total update difference is about +0.0034 ms/tick and the compressed save is 23,912 bytes larger. Script timing includes all active scripts, not just pyLights. The measured simulation cost is small relative to the 16.67 ms/tick budget for 60 UPS, but these are single-runner, isolated-map results with timing variability, not a guarantee for a large Pyanodon factory. Rendering/GPU overhead still requires client measurement. See TODO.md for the remaining lifecycle checks.

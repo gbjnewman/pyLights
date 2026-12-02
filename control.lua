@@ -8,11 +8,17 @@ local directions = {
 local tiers = {"small", "medium", "large", "huge"}
 local anchor_tiers = {}
 local anchor_names = {}
+local clone_names = {}
 
 for _, tier in ipairs(tiers) do
   local anchor_name = "pylights-" .. tier .. "-anchor"
   anchor_tiers[anchor_name] = tier
   table.insert(anchor_names, anchor_name)
+  table.insert(clone_names, anchor_name)
+
+  for _, direction in pairs(directions) do
+    table.insert(clone_names, "pylights-" .. tier .. "-lamp-" .. direction)
+  end
 end
 
 local function make_name_filters(names)
@@ -29,7 +35,7 @@ local function make_name_filters(names)
 end
 
 local anchor_filters = make_name_filters(anchor_names)
-local clone_filters = make_name_filters(anchor_names)
+local clone_filters = make_name_filters(clone_names)
 
 local function get_state()
   storage.pylights = storage.pylights or {}
@@ -137,6 +143,9 @@ local function sync_helper(anchor, player_index)
   })
 
   assert(helper, "Could not create lamp helper for " .. anchor.name)
+  -- The visible anchor is the building that takes damage; its private
+  -- lamp must not be destroyed independently by an explosion or fire.
+  helper.destructible = false
   helper.always_on = record.always_on
   record.helper = helper
 end
@@ -268,7 +277,29 @@ local function on_blueprint_settings_pasted(event)
 end
 
 local function on_cloned(event)
-  sync_helper(event.destination)
+  local destination = event.destination
+
+  if not (destination and destination.valid) then
+    return
+  end
+
+  if not anchor_tiers[destination.name] then
+    -- Area cloning also clones private lamps. The cloned anchor creates
+    -- its own tracked helper, so discard any independently cloned helper.
+    destination.destroy()
+    return
+  end
+
+  sync_helper(destination)
+
+  local state = get_state()
+  local source_record = state.anchors[event.source.unit_number]
+  local record = state.anchors[destination.unit_number]
+
+  if source_record and record then
+    record.always_on = source_record.always_on
+    record.helper.always_on = record.always_on
+  end
 end
 
 local function on_teleported(event)
@@ -345,9 +376,9 @@ local function run_tests()
 
   if not success then
     log(message)
+    script.finish_test(false)
   end
-
-  script.finish_test(success)
+  -- The test module finishes after verifying deferred destruction events.
 end
 
 if script.test_arg == "pylights" then
