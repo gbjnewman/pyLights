@@ -182,3 +182,7 @@ python scripts/package_mod.py
 The script writes `dist/pylights_<version>.zip`, taking the version from `info.json` and checking it against `changelog.txt`. Only the release files are included: Factorio metadata, thumbnail, changelog, Lua code, locale, rendered PNGs, and the opt-in `tests/lighting.lua` module required for directly testing the same archive with Factorio's headless test flag. The latter is not loaded during ordinary gameplay. The editable Blender models, developer scripts, generated saves, graphics benchmark results, and CI configuration are excluded. If a LICENSE file exists, it is included.
 
 The Factorio regression workflow builds, tests and uploads the ZIP as the `pylights-release` artifact. The Py/PyHM integration workflow independently tests the packaged mod with the pinned sources. The archive is a release candidate, not a published mod portal release.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

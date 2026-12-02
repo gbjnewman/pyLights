@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "info.json"
+      - "LICENSE"
       - "data*.lua"
       - "control.lua"
       - "settings.lua"

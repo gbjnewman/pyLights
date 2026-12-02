@@ -9,7 +9,7 @@
 - [x] Verify Factorio 2.1.25 lifecycle, geometry, recipe and performance tests ([v0.1.14 runs](https://github.com/gbjnewman/pyLights/actions/runs/46814664471), [Py/PyHM](https://github.com/gbjnewman/pyLights/actions/runs/46814664388), [simulation benchmark](https://github.com/gbjnewman/pyLights/actions/runs/46814664361)).
 - [x] Keep only the production prototypes and the useful regression/benchmark fixtures; exclude generated benchmark output, Blender source files and development scripts from the release ZIP.
 - [x] Provide a versioned release ZIP, portal thumbnail, consistent locale and changelog; validate the packaged mod on a fresh map.
-- [ ] Select the distribution license and add its LICENSE file before publishing.
+- [x] Select the MIT license and add its LICENSE file to the source and release ZIP.
 - [ ] Merge the approved implementation into main and publish the initial version to the Factorio mod portal.
 
 ## Deferred / follow-up
