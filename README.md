@@ -66,7 +66,7 @@ In a base-game installation, tiers without a matching distribution technology fa
 
 ### Verified Pyanodon integration (v0.1.13)
 
-The [Pyanodon public-source integration test](https://github.com/gbjnewman/pyLights/actions/runs/46809487631) loaded the official full modpack's nine public Lua components at the pinned commits in `scripts/prepare_py_source_test.py` using Factorio 2.1.25. Py's real post-processing technology cache was applied. The private graphics packages were represented by empty, test-only metadata mods because the headless engine does not render their assets. This validates data-stage and fresh-map lifecycle compatibility of those sources; it is not a full portal-package graphical client test.
+The [Pyanodon public-source integration test](https://github.com/gbjnewman/pyLights/actions/runs/46809487631) loaded the official full modpack's nine public Lua components at the pinned commits in `scripts/prepare_py_source_test.py` using Factorio 2.1.25. Py's real post-processing technology cache was applied. The private graphics packages were represented by empty, test-only metadata mods because the headless engine does not render their assets. This validates data-stage and fresh-map lifecycle compatibility of those sources; it is not a full portal-package graphical client test. The user has confirmed that their in-game testing to date was performed with Pyanodon Hard Mode (pyHM). The headless test did not independently validate Hard Mode's recipe and progression changes.
 
 | Tier | Final technology | Highest required science pack | Final ingredients |
 | --- | --- | --- | --- |

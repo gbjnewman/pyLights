@@ -8,7 +8,7 @@ Date: 2026-12-02
 
   Info:
     - Full Pyanodon public source data-stage and fresh-map lifecycle tests passed with placeholder graphics dependencies; all four post-processed recipe unlocks validated.
-    - Complete installed modpack graphical smoke test and gameplay balance review remain pending.
+    - The user confirmed previous in-game testing was performed with Pyanodon Hard Mode; gameplay balance review remains pending.
 
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.12

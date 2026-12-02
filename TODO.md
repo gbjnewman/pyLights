@@ -121,7 +121,7 @@ The checks below are historical results for the previous single-entity implement
 
 - [x] Load pinned current Pyanodon public source modules headlessly and run fresh-map floodlight lifecycle tests (CI run 46809487631). Private graphics dependencies are test-only empty metadata placeholders.
 - [x] Confirm all four actual post-processed recipes use the intended distribution technologies and ingredients (base and full Py source runs passed).
-- [ ] Perform a graphical smoke test with the complete installed Pyanodon mod set, including real graphics packages, on a fresh map.
+- [x] User confirms that the in-game testing to date was performed with Pyanodon Hard Mode (pyHM). The standard Py public-source headless integration test is separate.
 - [ ] Confirm the placement preview rotates through all four directions when R is pressed while holding the floodlight item.
 - [ ] Confirm pressing R over a placed floodlight rotates the visible anchor natively and the helper follows immediately.
 - [ ] Confirm all four tiers display the correct north, east, south, and west artwork.
