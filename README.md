@@ -18,7 +18,7 @@ Works with standalone Factorio, Pyanodon and Pyanodon Hard Mode. Space-platform 
 
 ## Installation
 
-Place the mod ZIP in the Factorio mods directory without extracting it.
+Install from the [Factorio Mod Portal](https://mods.factorio.com/mod/pylights), or place the release ZIP in the Factorio mods directory without extracting it.
 
 To build from source:
 
