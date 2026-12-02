@@ -89,7 +89,7 @@ Headless Factorio validates prototype loading and runtime Lua behaviour, not ren
 
 ## Performance
 
-Factorio's vanilla global light renderer search distance is 20 tiles. The Huge cone can extend approximately 122 tiles from its source, so pyLights defaults to raising `light_renderer_search_distance_limit` to at least 128 in `data-final-fixes.lua`, without lowering a larger value set by another mod. **Settings → Mod settings → Startup → Extended light rendering distance** can be unchecked if this affects FPS. Restart Factorio to apply the change. When disabled, pyLights leaves the engine's existing value unchanged (20 tiles in the base game); long beams can again disappear when their source is off-screen. This prevents the renderer from excluding distant light sources that may still illuminate the viewport. It is a global rendering setting, not a per-lamp setting; larger search regions may increase render preparation time and FPS cost. No extra runtime entities, recurring Lua work or beam geometry changes are introduced. Headless benchmarks do not measure this rendering cost, and off-screen Huge illumination has been confirmed in-game. Actual FPS measurement requires the graphical client.
+Factorio's vanilla global light renderer search distance is 20 tiles. The Huge cone can extend approximately 122 tiles from its source, so pyLights defaults to raising `light_renderer_search_distance_limit` to at least 128 in `data-final-fixes.lua`, without lowering a larger value set by another mod. **Settings → Mod settings → Startup → Extended light rendering distance** can be unchecked if this affects FPS. Restart Factorio to apply the change. When disabled, pyLights leaves the engine's existing value unchanged (20 tiles in the base game); long beams can again disappear when their source is off-screen. This prevents the renderer from excluding distant light sources that may still illuminate the viewport. It is a global rendering setting, not a per-lamp setting; larger search regions may increase render preparation time and FPS cost. No extra runtime entities, recurring Lua work or beam geometry changes are introduced. Headless benchmarks do not measure this rendering cost, and off-screen Huge illumination has been confirmed in-game. The graphical-client measurement is recorded below.
 
 The new architecture uses one additional simple entity per placed floodlight. The native lamp remains the only light source and power consumer. The additional entity adds entity-manager and memory/save-state overhead; the Lua runtime adds no per-tick work.
 
@@ -105,7 +105,7 @@ Factorio 2.1.25, [benchmark run 46647517102](https://github.com/gbjnewman/pyLigh
 | 500 | 0.121065 | 0.122519 | 0.005538 | 0.005428 | 0.000116 | 0.000093 | 807,399 | 822,355 |
 | 1000 | 0.120480 | 0.123892 | 0.005463 | 0.005651 | 0.000102 | 0.000120 | 814,064 | 837,976 |
 
-At 1,000 lamps, the measured total update difference is about +0.0034 ms/tick and the compressed save is 23,912 bytes larger. Script timing includes all active scripts, not just pyLights. The measured simulation cost is small relative to the 16.67 ms/tick budget for 60 UPS, but these are single-runner, isolated-map results with timing variability, not a guarantee for a large Pyanodon factory. Rendering/GPU overhead still requires client measurement. See TODO.md for the remaining lifecycle checks.
+At 1,000 lamps, the measured total update difference is about +0.0034 ms/tick and the compressed save is 23,912 bytes larger. Script timing includes all active scripts, not just pyLights. The measured simulation cost is small relative to the 16.67 ms/tick budget for 60 UPS, but these are single-runner, isolated-map results with timing variability, not a guarantee for a large Pyanodon factory. This simulation benchmark does not isolate rendering overhead from the anchor/helper architecture; the client comparison below measures only the extended search distance. See TODO.md for remaining checks.
 
 ### Client graphics benchmark
 
@@ -116,3 +116,20 @@ python scripts/benchmark_graphics.py "C:\path\to\Factorio\bin\x64\factorio.exe"
 ```
 
 The output directory must not already exist. Compare the `off` and `on` graphics logs and `render-stats.txt` files (FPS, frame timing, render preparation and render cost where reported). This is a synthetic stress scene, not a Pyanodon megabase; results depend on GPU, CPU, display and settings. CI validates the scene and both startup setting values headlessly, but cannot measure graphical performance.
+
+#### Measured extended-search rendering performance
+
+Factorio 2.1.25 (Windows 11, Direct3D 11, Ryzen 5 7600X, Radeon RX 9070 XT), 1920×1080, high graphics preset, VSync enabled. The [raw results](https://github.com/gbjnewman/pyLights/tree/9cd9c77b41b308299e5a753160807e1f1624e6ec/graphics-benchmark-results-2) contain 1,777 disabled and 1,800 enabled frame records. Both saves used the same 1,024 powered lamps (128 Huge, 896 vanilla). The actual persisted startup settings were verified to be disabled and enabled respectively. The table reports medians after excluding the first 120 frames; GPU-stage medians use records with nonzero GPU draw and light-composition measurements.
+
+| Metric | Disabled (20 tiles) | Enabled (128 tiles) |
+| --- | ---: | ---: |
+| Sprite count | 463 | 1,333 |
+| Render preparation (ms) | 0.1433 | 0.1483 |
+| CPU rendering (ms) | 0.0755 | 0.0989 |
+| GPU draw engine (ms) | 0.2009 | 0.2320 |
+| GPU light composition (ms) | 0.0576 | 0.0579 |
+| Median CPU frame time (ms) | 16.5466 | 16.5370 |
+
+Untrimmed frame throughput (frame records divided by summed CPU frame duration) was 47.94 FPS disabled and 59.99 FPS enabled. The disabled run had an isolated 7.29-second frame interruption, not explained by its measured rendering work; after excluding only that interruption and the first 120 frames, throughput is 59.62 FPS disabled and 60.00 FPS enabled. This is a sensitivity analysis, not evidence that enabling the setting improves FPS. Both cases were essentially 60 FPS in steady gameplay. Initial program VRAM usage was 1,569.06 MB disabled and 1,568.81 MB enabled; these figures precede map loading and do not establish gameplay memory overhead.
+
+The enabled search processes roughly 2.88 times as many sprites in this scene, but median CPU rendering increased by only 0.0234 ms and median GPU draw time by only 0.0311 ms. No sustained FPS reduction was observed on this hardware. Keep the setting enabled by default and retain the opt-out. This is one paired run at a fixed camera and a single graphics configuration; it does not establish worst-case costs on a dense Pyanodon factory, weaker hardware, or other zoom levels. CPU and GPU stages can overlap; their times must not be summed as a direct FPS penalty.

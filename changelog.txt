@@ -9,7 +9,7 @@ Date: 2026-12-02
   Info:
     - Off-screen Huge floodlight visibility confirmed in-game.
     - Extended distance may affect graphical performance; disabling it can restore premature beam culling.
-    - Client graphics benchmarking remains pending.
+    - A 1,024-lamp graphics benchmark sustained 60 FPS with extended search enabled on the test PC; keep the default enabled with the optional opt-out. See README.md for results and limitations.
 
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.11

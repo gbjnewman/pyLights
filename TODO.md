@@ -113,7 +113,8 @@ The checks below are historical results for the previous single-entity implement
 - [ ] Evaluate sprite-layer/render overhead before merging.
 - [x] Add an enabled-by-default startup setting so players can leave the global renderer search distance unchanged.
 - [x] Prepare an isolated graphics benchmark comparing enabled and disabled startup settings.
-- [ ] Measure the client FPS/render preparation impact of raising the global light renderer search distance from 20 to 128 tiles.
+- [x] Measure the client FPS/render preparation impact of raising the global light renderer search distance from 20 to 128 tiles (1,024-lamp fixed-camera scene; steady 60 FPS in both cases; results recorded in README.md).
+- [ ] Reassess extended-search cost on lower-end hardware or dense factories if players report FPS problems.
 - [x] Check that event filtering and direct helper references avoid unnecessary Lua work; confirm there are no periodic scans or per-tick updates.
 
 ## In-game validation
