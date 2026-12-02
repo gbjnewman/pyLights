@@ -10,6 +10,7 @@ Date: 2026-12-02
   Info:
     - Add pinned Hard Mode public-source integration testing alongside standard Pyanodon.
     - Verify direct ingredient-producer availability from each recipe's unlock technology and prerequisites.
+    - Add the mod thumbnail and a versioned release archive builder; correct misleading item range descriptions.
 
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.13

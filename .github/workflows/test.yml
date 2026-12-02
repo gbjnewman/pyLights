@@ -75,10 +75,31 @@ jobs:
       - name: Validate graphics benchmark fixtures (headless only)
         run: python scripts/benchmark_graphics.py "$HOME/factorio/bin/x64/factorio" --prepare-only --output "$PWD/factorio-test-data-dir/graphics-benchmark"
 
+      - name: Build and test the release ZIP
+        run: |
+          python scripts/package_mod.py
+          test_dir="$PWD/factorio-test-data-dir"
+          rm "$test_dir/mods/pylights" "$test_dir/mods/mod-settings.dat"
+          cp dist/pylights_*.zip "$test_dir/mods/"
+          factorio --mod-directory "$test_dir/mods" -c "$test_dir/config.ini" --test-scenario base/freeplay --test-arg pylights --test-ticks 600
+          factorio --mod-directory "$test_dir/mods" -c "$test_dir/config.ini" --dump-data
+          python scripts/check_light_prototypes.py "$test_dir/script-output/data-raw-dump.json"
+          python scripts/check_recipe_unlocks.py "$test_dir/script-output/data-raw-dump.json"
+
+      - name: Upload tested release ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: pylights-release
+          path: dist/pylights_*.zip
+          if-no-files-found: error
+
       - name: Upload Factorio logs and test results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: factorio-test-results
-          path: factorio-test-data-dir/
+          path: |
+            factorio-test-data-dir/*.log
+            factorio-test-data-dir/script-output/data-raw-dump.json
+            factorio-test-data-dir/graphics-benchmark/*/*.log
           if-no-files-found: warn

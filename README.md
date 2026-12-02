@@ -1,6 +1,19 @@
 # pyLights
 
+[![Factorio Tests](https://github.com/gbjnewman/pyLights/actions/workflows/test.yml/badge.svg)](https://github.com/gbjnewman/pyLights/actions/workflows/test.yml)
+[![Pyanodon integration](https://github.com/gbjnewman/pyLights/actions/workflows/py-integration.yml/badge.svg)](https://github.com/gbjnewman/pyLights/actions/workflows/py-integration.yml)
+
 Directional electric floodlights for Factorio 2.1, with four sizes intended for large factory layouts and ribbon worlds.
+
+## Usage and compatibility
+
+- Place and rotate each floodlight using the normal Rotate control before or after placement.
+- The lamp turns on automatically in darkness when powered; open its settings and enable **Always on** if needed.
+- To opt out of extended light rendering distance, disable the startup setting of that name and restart Factorio. Long beams can then disappear while their source is off-screen.
+- Tested with Factorio 2.1.25, standalone and with standard Pyanodon and Pyanodon Hard Mode 1.3.39. Pyanodon is optional.
+- Actual Space Age space-platform placement and removal remain unverified; support is not claimed.
+
+The project is preparing its first publication. Install a built ZIP by placing it in the Factorio mods directory without extracting it.
 
 ## Tiers
 
@@ -75,7 +88,7 @@ The [Pyanodon public-source integration test](https://github.com/gbjnewman/pyLig
 | Large | Electric Energy Distribution 3 | Py science pack 2 | 10 refined concrete, 8 stainless steel, 5 nexelit plates, 15 electronic circuits |
 | Huge | Electric Energy Distribution 4 | Chemical | 20 refined concrete, 20 stainless steel, 15 nexelit plates, 10 advanced circuits |
 
-All four recipe unlocks are unique, and the expected ingredients exist in the loaded prototypes. Pyanodon Petroleum Handling's global replacement of iron gears with small parts 1 is intentional. All 16 floodlight helper prototypes and fresh-map in-engine lifecycle tests passed with the Py sources. The [base-game regression suite](https://github.com/gbjnewman/pyLights/actions/runs/46809487662) also passed.
+All four recipe unlocks are unique, and the expected ingredients exist in the loaded prototypes. Pyanodon Petroleum Handling's global replacement of iron gears with small parts 1 is intentional. All 16 floodlight helper prototypes and fresh-map in-engine lifecycle tests passed with the Py sources. The [v0.1.14 regression suite](https://github.com/gbjnewman/pyLights/actions/runs/46814664471) and [standard Py and Hard Mode source integration](https://github.com/gbjnewman/pyLights/actions/runs/46814664388) passed.
 
 ### Balance review (v0.1.14)
 
@@ -85,7 +98,7 @@ The final data dumps passed direct producer-availability checks for every recipe
 
 Power remains at 5/20/45/110 kW. The cone texture scales 2.5/5/7.5/10 imply relative nominal area ratios of 1/4/9/16. Small, Medium and Large therefore have constant power per nominal area; Huge consumes 37.5% more than the area-proportional 80 kW, a premium for its long reach and reduced number of installations. These are relative geometric estimates, not measurements of equally illuminated terrain. No beam geometry, intensity, rendering distance, collision boxes, graphics, or runtime behaviour changed.
 
-The existing Pyanodon source integration workflow now checks both standard Py and Hard Mode using pinned public sources. The same direct recipe and geometry checks and fresh-map lifecycle tests apply to both configurations.
+The Pyanodon source integration workflow checks both standard Py and Hard Mode using pinned public sources and the built release ZIP. The same direct recipe and geometry checks and fresh-map lifecycle tests apply to both configurations.
 
 ## Automated validation
 
@@ -116,19 +129,19 @@ Factorio's vanilla global light renderer search distance is 20 tiles. The Huge c
 
 The new architecture uses one additional simple entity per placed floodlight. The native lamp remains the only light source and power consumer. The additional entity adds entity-manager and memory/save-state overhead; the Lua runtime adds no per-tick work.
 
-A headless benchmark compares the pinned previous implementation (`441e7d1`) with the anchor/helper arrangement at 100, 500, and 1,000 floodlights. This isolates simulation/entity-manager overhead. It does not measure GPU rendering cost; graphical performance still needs to be checked in-game. Actual construction-robot blueprint placement (including rotated blueprints) and robot deconstruction have been verified in-game. Save/reload has been verified in-game for all four tiers, including subsequent rotation, mining and robot deconstruction. Area cloning, helper damage protection, anchor death and actual object-destruction callbacks passed the headless regression suite. Actual space-platform compatibility testing is deferred.
+A headless benchmark compares the pinned previous implementation (`441e7d1`) with the anchor/helper arrangement at 100, 500, and 1,000 floodlights. This isolates simulation/entity-manager overhead. It does not measure GPU rendering cost; the architecture-only graphical overhead has not been isolated. Actual construction-robot blueprint placement (including rotated blueprints) and robot deconstruction have been verified in-game. Save/reload has been verified in-game for all four tiers, including subsequent rotation, mining and robot deconstruction. Area cloning, helper damage protection, anchor death and actual object-destruction callbacks passed the headless regression suite. Actual space-platform compatibility testing is deferred.
 
 ### Measured headless performance
 
-Factorio 2.1.25, [benchmark run 46647517102](https://github.com/gbjnewman/pyLights/actions/runs/46647517102), implementation commit `49676eb` and pinned baseline `441e7d1`. Each case uses a fixed-seed lab map, identical placement and electric grid, 100, 500 or 1,000 Small north-facing floodlights, and a 1,200-tick day/night cycle. The setup asserts the expected number of powered native lamps. Each save was benchmarked three times for 3,600 ticks. The raw benchmark logs completed successfully; the workflow summary parser failed because tick indices are prefixed with `t`. The following means were independently extracted from all 10,800 validated samples per case. All times are milliseconds per tick; save sizes are compressed bytes.
+Factorio 2.1.25, pinned previous implementation `441e7d1` and current v0.1.14 implementation `ebdcb67`. The [earlier benchmark](https://github.com/gbjnewman/pyLights/actions/runs/46647517102) used commit `49676eb`. Each case uses a fixed-seed lab map, identical placement and electric grid, 100, 500 or 1,000 Small north-facing floodlights, and a 1,200-tick day/night cycle. The setup asserts the expected number of powered native lamps. Each save was benchmarked three times for 3,600 ticks. The earlier benchmark summary parser was subsequently fixed. The latest [v0.1.14 benchmark](https://github.com/gbjnewman/pyLights/actions/runs/46814664361) completed successfully, and the table reports means from 10,800 validated samples per case. All times are milliseconds per tick; save sizes are compressed bytes.
 
 | Lamps | Old update | New update | Old entity | New entity | Old script | New script | Old save (B) | New save (B) |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 0.128924 | 0.122929 | 0.005636 | 0.007670 | 0.000116 | 0.000112 | 801,155 | 804,568 |
-| 500 | 0.121065 | 0.122519 | 0.005538 | 0.005428 | 0.000116 | 0.000093 | 807,399 | 822,355 |
-| 1000 | 0.120480 | 0.123892 | 0.005463 | 0.005651 | 0.000102 | 0.000120 | 814,064 | 837,976 |
+| 100 | 0.090393 | 0.088567 | 0.004465 | 0.004324 | 0.000063 | 0.000066 | 801,314 | 804,761 |
+| 500 | 0.088200 | 0.095880 | 0.004437 | 0.004640 | 0.000063 | 0.000066 | 807,401 | 822,658 |
+| 1000 | 0.088898 | 0.098019 | 0.004271 | 0.004745 | 0.000062 | 0.000084 | 814,145 | 838,652 |
 
-At 1,000 lamps, the measured total update difference is about +0.0034 ms/tick and the compressed save is 23,912 bytes larger. Script timing includes all active scripts, not just pyLights. The measured simulation cost is small relative to the 16.67 ms/tick budget for 60 UPS, but these are single-runner, isolated-map results with timing variability, not a guarantee for a large Pyanodon factory. This simulation benchmark does not isolate rendering overhead from the anchor/helper architecture; the client comparison below measures only the extended search distance. See TODO.md for remaining checks.
+At 1,000 lamps, the measured total update difference is about +0.0091 ms/tick and the compressed save is 24,507 bytes larger. Script timing includes all active scripts, not just pyLights. The measured simulation cost is small relative to the 16.67 ms/tick budget for 60 UPS, but these are single-runner, isolated-map results with timing variability, not a guarantee for a large Pyanodon factory. This simulation benchmark does not isolate rendering overhead from the anchor/helper architecture; the client comparison below measures only the extended search distance. See TODO.md for remaining checks.
 
 ### Client graphics benchmark
 
@@ -142,7 +155,7 @@ The output directory must not already exist. Compare the `off` and `on` graphics
 
 #### Measured extended-search rendering performance
 
-Factorio 2.1.25 (Windows 11, Direct3D 11, Ryzen 5 7600X, Radeon RX 9070 XT), 1920×1080, high graphics preset, VSync enabled. The [raw results](https://github.com/gbjnewman/pyLights/tree/9cd9c77b41b308299e5a753160807e1f1624e6ec/graphics-benchmark-results-2) contain 1,777 disabled and 1,800 enabled frame records. Both saves used the same 1,024 powered lamps (128 Huge, 896 vanilla). The actual persisted startup settings were verified to be disabled and enabled respectively. The table reports medians after excluding the first 120 frames; GPU-stage medians use records with nonzero GPU draw and light-composition measurements.
+Factorio 2.1.25 (Windows 11, Direct3D 11, Ryzen 5 7600X, Radeon RX 9070 XT), 1920×1080, high graphics preset, VSync enabled. The [raw results](https://github.com/gbjnewman/pyLights/tree/9cd9c77b41b308299e5a753160807e1f1624e6ec/graphics-benchmark-results-2) contain 1,777 disabled and 1,800 enabled frame records. The generated benchmark directory has been removed from the live checkout; the pinned commit preserves the raw results. Both saves used the same 1,024 powered lamps (128 Huge, 896 vanilla). The actual persisted startup settings were verified to be disabled and enabled respectively. The table reports medians after excluding the first 120 frames; GPU-stage medians use records with nonzero GPU draw and light-composition measurements.
 
 | Metric | Disabled (20 tiles) | Enabled (128 tiles) |
 | --- | ---: | ---: |
@@ -156,3 +169,16 @@ Factorio 2.1.25 (Windows 11, Direct3D 11, Ryzen 5 7600X, Radeon RX 9070 XT), 192
 Untrimmed frame throughput (frame records divided by summed CPU frame duration) was 47.94 FPS disabled and 59.99 FPS enabled. The disabled run had an isolated 7.29-second frame interruption, not explained by its measured rendering work; after excluding only that interruption and the first 120 frames, throughput is 59.62 FPS disabled and 60.00 FPS enabled. This is a sensitivity analysis, not evidence that enabling the setting improves FPS. Both cases were essentially 60 FPS in steady gameplay. Initial program VRAM usage was 1,569.06 MB disabled and 1,568.81 MB enabled; these figures precede map loading and do not establish gameplay memory overhead.
 
 The enabled search processes roughly 2.88 times as many sprites in this scene, but median CPU rendering increased by only 0.0234 ms and median GPU draw time by only 0.0311 ms. No sustained FPS reduction was observed on this hardware. Keep the setting enabled by default and retain the opt-out. This is one paired run at a fixed camera and a single graphics configuration; it does not establish worst-case costs on a dense Pyanodon factory, weaker hardware, or other zoom levels. CPU and GPU stages can overlap; their times must not be summed as a direct FPS penalty.
+
+
+## Build the release ZIP
+
+From the repository root, using Python 3:
+
+```sh
+python scripts/package_mod.py
+```
+
+The script writes `dist/pylights_<version>.zip`, taking the version from `info.json` and checking it against `changelog.txt`. Only the release files are included: Factorio metadata, thumbnail, changelog, Lua code, locale, rendered PNGs, and the opt-in `tests/lighting.lua` module required for directly testing the same archive with Factorio's headless test flag. The latter is not loaded during ordinary gameplay. The editable Blender models, developer scripts, generated saves, graphics benchmark results, and CI configuration are excluded. If a LICENSE file exists, it is included.
+
+The Factorio regression workflow builds, tests and uploads the ZIP as the `pylights-release` artifact. The Py/PyHM integration workflow independently tests the packaged mod with the pinned sources. The archive is a release candidate, not a published mod portal release.

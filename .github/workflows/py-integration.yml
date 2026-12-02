@@ -3,11 +3,17 @@ name: Pyanodon source integration
 on:
   workflow_dispatch:
   push:
-    branches:
-      - implementation/native-rotatable-floodlights
     paths:
       - "info.json"
       - "data*.lua"
+      - "control.lua"
+      - "settings.lua"
+      - "changelog.txt"
+      - "thumbnail.png"
+      - "locale/**"
+      - "graphics/**"
+      - "tests/lighting.lua"
+      - "scripts/package_mod.py"
       - "prototypes/**"
       - "scripts/check_recipe_unlocks.py"
       - "scripts/prepare_py_source_test.py"
@@ -39,6 +45,12 @@ jobs:
         run: curl -fsSL "https://factorio.com/get-download/2.1.25/headless/linux64" | tar -xJ -C "$HOME"
       - name: Prepare pinned Pyanodon public source mods
         run: python scripts/prepare_py_source_test.py "$RUNNER_TEMP/pylights-py-test" ${{ matrix.mode }}
+      - name: Install release ZIP in the integration test
+        run: |
+          python scripts/package_mod.py
+          test_dir="$RUNNER_TEMP/pylights-py-test"
+          rm "$test_dir/mods/pylights"
+          cp dist/pylights_*.zip "$test_dir/mods/"
       - name: Load modpack sources and validate recipes
         run: |
           test_dir="$RUNNER_TEMP/pylights-py-test"

@@ -1,6 +1,10 @@
-factorio-test-data-dir/
+/dist/
+/factorio-test-data-dir/
+/factorio-benchmark-data-dir/
+/benchmark-baseline/
+/benchmark-results/
+/graphics-benchmark-results*/
+__pycache__/
+*.py[cod]
 *.blend1
 *.blend2
-
-# Local graphics benchmark results
-/graphics-benchmark-results/
