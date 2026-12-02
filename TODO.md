@@ -119,8 +119,9 @@ The checks below are historical results for the previous single-entity implement
 
 ## In-game validation
 
-- [ ] Confirm the mod loads with the current Pyanodon mod set.
-- [ ] Confirm all four recipes unlock at the intended technology.
+- [x] Load pinned current Pyanodon public source modules headlessly and run fresh-map floodlight lifecycle tests (CI run 46809487631). Private graphics dependencies are test-only empty metadata placeholders.
+- [x] Confirm all four actual post-processed recipes use the intended distribution technologies and ingredients (base and full Py source runs passed).
+- [ ] Perform a graphical smoke test with the complete installed Pyanodon mod set, including real graphics packages, on a fresh map.
 - [ ] Confirm the placement preview rotates through all four directions when R is pressed while holding the floodlight item.
 - [ ] Confirm pressing R over a placed floodlight rotates the visible anchor natively and the helper follows immediately.
 - [ ] Confirm all four tiers display the correct north, east, south, and west artwork.
@@ -149,7 +150,7 @@ The checks below are historical results for the previous single-entity implement
 ## Follow-up
 
 - [ ] Tune light intensity and power consumption from in-game results.
-- [ ] Review Pyanodon recipe balance after testing.
+- [ ] Review Pyanodon recipe balance after testing, including whether advanced circuits in the Large tier should require additional research beyond Distribution 3. Also review processing-unit availability for standalone Huge.
 - [ ] Remove all proof-of-concept-only prototypes, scripts, and tests before release.
 - [x] Update README.md and changelog.txt to describe the anchor/helper implementation and measured headless performance.
 - [ ] Finalize documentation after client validation.

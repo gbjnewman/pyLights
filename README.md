@@ -64,6 +64,21 @@ When the Pyanodon electric-energy-distribution technologies are present, the tie
 
 In a base-game installation, tiers without a matching distribution technology fall back to the latest available distribution technology. Large and Huge use Pyanodon materials when those items are present; otherwise they use base-game ingredients.
 
+### Verified Pyanodon integration (v0.1.13)
+
+The [Pyanodon public-source integration test](https://github.com/gbjnewman/pyLights/actions/runs/46809487631) loaded the official full modpack's nine public Lua components at the pinned commits in `scripts/prepare_py_source_test.py` using Factorio 2.1.25. Py's real post-processing technology cache was applied. The private graphics packages were represented by empty, test-only metadata mods because the headless engine does not render their assets. This validates data-stage and fresh-map lifecycle compatibility of those sources; it is not a full portal-package graphical client test.
+
+| Tier | Final technology | Highest required science pack | Final ingredients |
+| --- | --- | --- | --- |
+| Small | Electric Energy Distribution 1 | Py science pack 1 | 8 steel plates, 5 small parts 1, 5 electronic circuits, 10 copper cables |
+| Medium | Electric Energy Distribution 2 | Logistic | 16 steel plates, 10 small parts 1, 10 electronic circuits, 20 copper cables |
+| Large | Electric Energy Distribution 3 | Py science pack 2 | 10 refined concrete, 8 stainless steel, 5 nexelit plates, 5 advanced circuits |
+| Huge | Electric Energy Distribution 4 | Chemical | 20 refined concrete, 20 stainless steel, 15 nexelit plates, 10 advanced circuits |
+
+All four recipe unlocks are unique, and the expected ingredients exist in the loaded prototypes. Pyanodon Petroleum Handling's global replacement of iron gears with small parts 1 is intentional. All 16 floodlight helper prototypes and fresh-map in-engine lifecycle tests passed with the Py sources. The [base-game regression suite](https://github.com/gbjnewman/pyLights/actions/runs/46809487662) also passed.
+
+Progression review: direct ingredient-producer checks found that the Large Pyanodon floodlight's advanced circuits are not produced by a recipe unlocked in Distribution 3's prerequisite chain. The base-game Huge recipe similarly needs processing-unit research beyond Distribution 2's prerequisite chain. These are balance review items, not invalid recipes; no Pyanodon technology prerequisites or ingredient amounts have been changed. Review whether the additional research requirement is appropriate before release.
+
 ## Automated validation
 
 GitHub Actions runs Factorio 2.1.25 headless and checks:

@@ -6,6 +6,10 @@ Date: 2026-12-02
     - Declare Pyanodon Post Processing as an optional dependency so all installed Pyanodon item and technology definitions load before pyLights selects recipes and unlocks.
     - Keep the same ingredients, crafting times, power demand and beam geometry.
 
+  Info:
+    - Full Pyanodon public source data-stage and fresh-map lifecycle tests passed with placeholder graphics dependencies; all four post-processed recipe unlocks validated.
+    - Complete installed modpack graphical smoke test and gameplay balance review remain pending.
+
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.12
 Date: 2026-12-02
