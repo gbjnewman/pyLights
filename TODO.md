@@ -13,8 +13,10 @@
 - [x] Merge the approved implementation into main (PyHM source download returned HTTP 500 in CI; the identical packaged mod passed local PyHM tests).
 - [x] Add release automation: version/changelog preparation, tested ZIP, Git tag, Mod Portal upload and GitHub release.
 - [x] Add separate information-only workflow and repo-managed listing description, FAQ, metadata and optional gallery upload.
-- [ ] Configure the Edit Mods key (and optional Publish Mods key) and perform the first live portal publication and information sync.
-- [ ] Rerun PyHM CI when the pinned upstream source host is available again.
+- [x] Configure upload, edit and first-publication API keys (repository owner confirmed; live authentication not yet exercised).
+- [x] Restore PyHM CI using Git fetch of the same exact pinned commits; [standalone](https://github.com/gbjnewman/pyLights/actions/runs/46820178221) and [Py/PyHM integration](https://github.com/gbjnewman/pyLights/actions/runs/46820177830) passed.
+- [ ] Run the combined Release pyLights workflow in build/test-only mode.
+- [ ] Perform the first live portal publication and information sync.
 
 ## Deferred / follow-up
 
