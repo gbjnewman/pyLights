@@ -1,3 +1,6 @@
 factorio-test-data-dir/
 *.blend1
 *.blend2
+
+# Local graphics benchmark results
+/graphics-benchmark-results/

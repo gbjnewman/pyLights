@@ -48,17 +48,11 @@ local function setup()
     end
   end
 
-  local player = assert(game.get_player(1))
-  assert(player.teleport({140, 140}, surface))
-  player.zoom = 1
+  force.set_spawn_position({140, 140}, surface)
 end
 
-script.on_nth_tick(1, function()
-  script.on_nth_tick(1, nil)
-  setup()
-end)
-
-script.on_nth_tick(60, function()
+local function save_scene()
+  if game.tick < 60 then return end
   script.on_nth_tick(60, nil)
   local surface = assert(game.surfaces["pylights-fps"])
   local lamps = surface.find_entities_filtered({type = "lamp"})
@@ -67,5 +61,21 @@ script.on_nth_tick(60, function()
     assert(lamp.energy > 0, "Unpowered benchmark lamp")
   end
   log("pyLights FPS scene: 1024 powered lamps")
-  game.auto_save("pylights-fps")
+  game.server_save("pylights-fps")
+end
+
+script.on_init(function()
+  script.on_nth_tick(1, function()
+    script.on_nth_tick(1, nil)
+    setup()
+  end)
+  script.on_nth_tick(60, save_scene)
+end)
+
+script.on_event(defines.events.on_player_created, function(event)
+  local player = assert(game.get_player(event.player_index))
+  local surface = assert(game.surfaces["pylights-fps"])
+  assert(player.teleport({140, 140}, surface))
+  player.zoom = 1
+  log("pyLights FPS scene: camera positioned")
 end)
