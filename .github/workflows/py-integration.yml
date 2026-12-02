@@ -18,7 +18,11 @@ permissions:
 
 jobs:
   test:
-    name: Pyanodon public source data-stage validation
+    name: Pyanodon public source validation (${{ matrix.mode }})
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [py, pyhm]
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -34,12 +38,12 @@ jobs:
         if: steps.factorio-cache.outputs.cache-hit != 'true'
         run: curl -fsSL "https://factorio.com/get-download/2.1.25/headless/linux64" | tar -xJ -C "$HOME"
       - name: Prepare pinned Pyanodon public source mods
-        run: python scripts/prepare_py_source_test.py "$RUNNER_TEMP/pylights-py-test"
+        run: python scripts/prepare_py_source_test.py "$RUNNER_TEMP/pylights-py-test" ${{ matrix.mode }}
       - name: Load modpack sources and validate recipes
         run: |
           test_dir="$RUNNER_TEMP/pylights-py-test"
           "$HOME/factorio/bin/x64/factorio" --mod-directory "$test_dir/mods" -c "$test_dir/config.ini" --dump-data
-          python scripts/check_recipe_unlocks.py "$test_dir/script-output/data-raw-dump.json" py
+          python scripts/check_recipe_unlocks.py "$test_dir/script-output/data-raw-dump.json" ${{ matrix.mode }}
           python scripts/check_light_prototypes.py "$test_dir/script-output/data-raw-dump.json"
       - name: Run fresh-map floodlight lifecycle tests with Pyanodon sources
         run: |
@@ -49,7 +53,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pylights-py-source-test
+          name: pylights-${{ matrix.mode }}-source-test
           path: |
             ${{ runner.temp }}/pylights-py-test/factorio-current.log
             ${{ runner.temp }}/pylights-py-test/factorio-previous.log

@@ -91,7 +91,7 @@ local tiers = {
       {type = "item", name = "refined-concrete", amount = 10},
       {type = "item", name = "stainless-steel", amount = 8},
       {type = "item", name = "nexelit-plate", amount = 5},
-      {type = "item", name = "advanced-circuit", amount = 5}
+      {type = "item", name = "electronic-circuit", amount = 15}
     } or {
       {type = "item", name = "steel-plate", amount = 32},
       {type = "item", name = "iron-gear-wheel", amount = 20},
@@ -121,7 +121,7 @@ local tiers = {
     } or {
       {type = "item", name = "steel-plate", amount = 64},
       {type = "item", name = "iron-gear-wheel", amount = 40},
-      {type = "item", name = "processing-unit", amount = 20},
+      {type = "item", name = "advanced-circuit", amount = 20},
       {type = "item", name = "copper-cable", amount = 80}
     }
   }

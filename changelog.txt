@@ -1,4 +1,17 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.14
+Date: 2026-12-02
+
+  Balancing:
+    - Use 15 electronic circuits instead of 5 advanced circuits for Pyanodon Large floodlights, so the ingredients are available at Electric Energy Distribution 3 in both standard Py and Hard Mode.
+    - Use 20 advanced circuits instead of 20 processing units for standalone Huge floodlights, matching the existing Electric Energy Distribution 2 unlock.
+    - Keep all other ingredients, technologies, power demand and beam geometry unchanged.
+
+  Info:
+    - Add pinned Hard Mode public-source integration testing alongside standard Pyanodon.
+    - Verify direct ingredient-producer availability from each recipe's unlock technology and prerequisites.
+
+---------------------------------------------------------------------------------------------------
 Version: 0.1.13
 Date: 2026-12-02
 

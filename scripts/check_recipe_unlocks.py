@@ -1,7 +1,7 @@
 """Validate pyLights recipes/unlocks in a real Factorio data dump.
 
-Usage: python scripts/check_recipe_unlocks.py <data-raw-dump.json> [py]
-Use 'py' for the complete Pyanodon modpack; otherwise check base fallback.
+Usage: python scripts/check_recipe_unlocks.py <data-raw-dump.json> [py|pyhm]
+Use 'py' or 'pyhm' for Pyanodon or Hard Mode; otherwise check base fallback.
 """
 
 import json
@@ -13,12 +13,12 @@ BASE = {
     "small": ("electric-energy-distribution-1", {"steel-plate": 8, "iron-gear-wheel": 5, "electronic-circuit": 5, "copper-cable": 10}),
     "medium": ("electric-energy-distribution-2", {"steel-plate": 16, "iron-gear-wheel": 10, "electronic-circuit": 10, "copper-cable": 20}),
     "large": ("electric-energy-distribution-2", {"steel-plate": 32, "iron-gear-wheel": 20, "advanced-circuit": 10, "copper-cable": 40}),
-    "huge": ("electric-energy-distribution-2", {"steel-plate": 64, "iron-gear-wheel": 40, "processing-unit": 20, "copper-cable": 80}),
+    "huge": ("electric-energy-distribution-2", {"steel-plate": 64, "iron-gear-wheel": 40, "advanced-circuit": 20, "copper-cable": 80}),
 }
 PY = {
     "small": ("electric-energy-distribution-1", {"steel-plate": 8, "small-parts-01": 5, "electronic-circuit": 5, "copper-cable": 10}),
     "medium": ("electric-energy-distribution-2", {"steel-plate": 16, "small-parts-01": 10, "electronic-circuit": 10, "copper-cable": 20}),
-    "large": ("electric-energy-distribution-3", {"refined-concrete": 10, "stainless-steel": 8, "nexelit-plate": 5, "advanced-circuit": 5}),
+    "large": ("electric-energy-distribution-3", {"refined-concrete": 10, "stainless-steel": 8, "nexelit-plate": 5, "electronic-circuit": 15}),
     "huge": ("electric-energy-distribution-4", {"refined-concrete": 20, "stainless-steel": 20, "nexelit-plate": 15, "advanced-circuit": 10}),
 }
 
@@ -61,15 +61,14 @@ def check(data, expected):
         actual = {i["name"]: i["amount"] for i in recipe["ingredients"]}
         assert actual == ingredients, (name, actual, ingredients)
         assert all(i["type"] == "item" and i["name"] in data["item"] for i in recipe["ingredients"]), name
-        print(f"PASS: {name} unlocks at {technology}, uses {actual}")
         researched = prerequisites(technology)
         unavailable = [item for item in ingredients if not obtainable(item, researched)]
-        if unavailable:
-            print(f"REVIEW: {name}: no direct enabled/unlocked producer found for {unavailable}")
+        assert not unavailable, f"{name}: no direct enabled/unlocked producer found for {unavailable}"
+        print(f"PASS: {name} unlocks at {technology}, uses {actual}")
         packs = [i[0] for i in tech.get("unit", {}).get("ingredients", [])]
         print(f"  Science packs: {packs}; prerequisite count: {len(researched) - 1}")
 
 
 if __name__ == "__main__":
     data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-    check(data, PY if len(sys.argv) > 2 and sys.argv[2] == "py" else BASE)
+    check(data, PY if len(sys.argv) > 2 and sys.argv[2] in ("py", "pyhm") else BASE)

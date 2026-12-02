@@ -23,6 +23,13 @@ PINS = {
     "pypostprocessing": "ae6590133d0af49ac81aae59659a06511c9d56c5"
 }
 
+# Official source repository linked from the Factorio mod portal, pinned for
+# reproducible Hard Mode defaults.
+HARD_MODE_PINS = {
+    "pyhardmode": "7275fd11585513ac912f66fad34745358f5b28d6",
+    "enable-all-feature-flags": "33020f0bd007991d1121cc66f32b310960b00b58",
+}
+
 GRAPHICS = [
     "pycoalprocessinggraphics", "pyindustrygraphics", "pyfusionenergygraphics",
     "pyhightechgraphics", "pyraworesgraphics", "pypetroleumhandlinggraphics",
@@ -35,16 +42,26 @@ def main():
     directory = Path(sys.argv[1]).resolve()
     mods = directory / "mods"
     mods.mkdir(parents=True)
-    for name, ref in PINS.items():
+    hard_mode = len(sys.argv) > 2 and sys.argv[2] == "pyhm"
+    sources = {
+        name: f"https://github.com/pyanodon/{name}/archive/{ref}.tar.gz"
+        for name, ref in PINS.items()
+    }
+    if hard_mode:
+        sources.update({
+            name: f"https://git.gay/reowned-factorio-mods/{name}/archive/{ref}.tar.gz"
+            for name, ref in HARD_MODE_PINS.items()
+        })
+
+    for name, url in sources.items():
         path = mods / name
         path.mkdir()
         archive = directory / f"{name}.tar.gz"
-        url = f"https://github.com/pyanodon/{name}/archive/{ref}.tar.gz"
         subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", str(archive), url], check=True)
         subprocess.run(["tar", "-xzf", str(archive), "--strip-components=1", "-C", str(path)], check=True)
         archive.unlink()
         info = json.loads((path / "info.json").read_text(encoding="utf-8"))
-        print(f"{name} {info['version']} {ref}", flush=True)
+        print(f"{name} {info['version']} {url}", flush=True)
 
     for name in GRAPHICS:
         path = mods / name
@@ -57,7 +74,7 @@ def main():
     # Only named modules participate; no personal saves or settings.
     (mods / "pylights").symlink_to(Path(__file__).resolve().parents[1], target_is_directory=True)
     (mods / "mod-list.json").write_text(json.dumps({
-        "mods": [{"name": name, "enabled": True} for name in ["base", "pylights", *PINS, *GRAPHICS]]
+        "mods": [{"name": name, "enabled": True} for name in ["base", "pylights", *sources, *GRAPHICS]]
         + [{"name": name, "enabled": False} for name in ["space-age", "quality", "elevated-rails", "recycler"]]
     }), encoding="utf-8")
     (directory / "config.ini").write_text(

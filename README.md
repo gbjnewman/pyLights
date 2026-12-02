@@ -60,24 +60,32 @@ The helper uses Factorio's native `lamp` prototype:
 
 ## Technology and recipes
 
-When the Pyanodon electric-energy-distribution technologies are present, the tiers unlock at Electric Energy Distribution 1 through 4. The optional `pypostprocessing` dependency orders pyLights after installed Pyanodon modules; pyLights remains usable without Pyanodon. All ingredient quantities and tier balance are unchanged.
+When the Pyanodon electric-energy-distribution technologies are present, the tiers unlock at Electric Energy Distribution 1 through 4. The optional `pypostprocessing` dependency orders pyLights after installed Pyanodon modules; pyLights remains usable without Pyanodon. The v0.1.14 balance review aligns recipes with the materials available at their designated unlocks.
 
 In a base-game installation, tiers without a matching distribution technology fall back to the latest available distribution technology. Large and Huge use Pyanodon materials when those items are present; otherwise they use base-game ingredients.
 
-### Verified Pyanodon integration (v0.1.13)
+### Verified Pyanodon and Hard Mode integration
 
-The [Pyanodon public-source integration test](https://github.com/gbjnewman/pyLights/actions/runs/46809487631) loaded the official full modpack's nine public Lua components at the pinned commits in `scripts/prepare_py_source_test.py` using Factorio 2.1.25. Py's real post-processing technology cache was applied. The private graphics packages were represented by empty, test-only metadata mods because the headless engine does not render their assets. This validates data-stage and fresh-map lifecycle compatibility of those sources; it is not a full portal-package graphical client test. The user has confirmed that their in-game testing to date was performed with Pyanodon Hard Mode (pyHM). The headless test did not independently validate Hard Mode's recipe and progression changes.
+The [Pyanodon public-source integration test](https://github.com/gbjnewman/pyLights/actions/runs/46809487631) loaded the official full modpack's nine public Lua components at the pinned commits in `scripts/prepare_py_source_test.py` using Factorio 2.1.25. Py's real post-processing technology cache was applied. The private graphics packages were represented by empty, test-only metadata mods because the headless engine does not render their assets. This validates data-stage and fresh-map lifecycle compatibility of those sources; it is not a full portal-package graphical client test. The user has confirmed that their in-game testing to date was performed with Pyanodon Hard Mode (pyHM). For v0.1.14, separate headless tests loaded the same pinned Py sources with pyhardmode 1.3.39 and enable-all-feature-flags 1.1.0, applying Hard Mode's own technology cache with default settings. Optional non-required mods such as AAI Loaders and PyBlock were not included. All four floodlight recipes use the same ingredients and research unlocks in standard Py and Hard Mode.
 
 | Tier | Final technology | Highest required science pack | Final ingredients |
 | --- | --- | --- | --- |
 | Small | Electric Energy Distribution 1 | Py science pack 1 | 8 steel plates, 5 small parts 1, 5 electronic circuits, 10 copper cables |
 | Medium | Electric Energy Distribution 2 | Logistic | 16 steel plates, 10 small parts 1, 10 electronic circuits, 20 copper cables |
-| Large | Electric Energy Distribution 3 | Py science pack 2 | 10 refined concrete, 8 stainless steel, 5 nexelit plates, 5 advanced circuits |
+| Large | Electric Energy Distribution 3 | Py science pack 2 | 10 refined concrete, 8 stainless steel, 5 nexelit plates, 15 electronic circuits |
 | Huge | Electric Energy Distribution 4 | Chemical | 20 refined concrete, 20 stainless steel, 15 nexelit plates, 10 advanced circuits |
 
 All four recipe unlocks are unique, and the expected ingredients exist in the loaded prototypes. Pyanodon Petroleum Handling's global replacement of iron gears with small parts 1 is intentional. All 16 floodlight helper prototypes and fresh-map in-engine lifecycle tests passed with the Py sources. The [base-game regression suite](https://github.com/gbjnewman/pyLights/actions/runs/46809487662) also passed.
 
-Progression review: direct ingredient-producer checks found that the Large Pyanodon floodlight's advanced circuits are not produced by a recipe unlocked in Distribution 3's prerequisite chain. The base-game Huge recipe similarly needs processing-unit research beyond Distribution 2's prerequisite chain. These are balance review items, not invalid recipes; no Pyanodon technology prerequisites or ingredient amounts have been changed. Review whether the additional research requirement is appropriate before release.
+### Balance review (v0.1.14)
+
+The loaded standard Py and Hard Mode technology trees both showed that Distribution 3 does not require Basic Electronics, which unlocks advanced circuits. Large now uses 15 electronic circuits instead of 5 advanced circuits, matching the 5/10/15 electronic-circuit progression from Small through Large. Huge retains 10 advanced circuits at Distribution 4, where Basic Electronics is already a prerequisite. The metal and concrete quantities are unchanged. Standalone Huge uses 20 advanced circuits rather than 20 processing units, making it craftable at its existing Distribution 2 unlock and retaining the doubling of standalone Large's ingredient quantities.
+
+The final data dumps passed direct producer-availability checks for every recipe ingredient in standalone, standard Py and Hard Mode; the regression script now treats a missing direct producer in an unlock's prerequisite chain as a failure. This checks recipe and research availability, not total raw-material costs, every upstream production route or optional third-party mod combination.
+
+Power remains at 5/20/45/110 kW. The cone texture scales 2.5/5/7.5/10 imply relative nominal area ratios of 1/4/9/16. Small, Medium and Large therefore have constant power per nominal area; Huge consumes 37.5% more than the area-proportional 80 kW, a premium for its long reach and reduced number of installations. These are relative geometric estimates, not measurements of equally illuminated terrain. No beam geometry, intensity, rendering distance, collision boxes, graphics, or runtime behaviour changed.
+
+The existing Pyanodon source integration workflow now checks both standard Py and Hard Mode using pinned public sources. The same direct recipe and geometry checks and fresh-map lifecycle tests apply to both configurations.
 
 ## Automated validation
 
@@ -100,7 +108,7 @@ GitHub Actions runs Factorio 2.1.25 headless and checks:
 - Using Factorio's built-in Open GUI control on an anchor inside its normal selection box opens the settings GUI; clicks over GUIs or outside the selection box do not open it. The Always on checkbox updates the hidden lamp and survives helper replacement during rotation.
 - All four icon files and all 48 directional artwork files exist and have the expected PNG dimensions and RGBA format.
 
-Headless Factorio validates prototype loading and runtime Lua behaviour, not rendering. In-game beam alignment, direction, reach and width have been confirmed for all 16 tier/direction combinations. Day/night switching, Always on behaviour, electrical shutoff during daylight, and setting persistence through rotation and save/reload have also passed in-game checks. Huge floodlight coverage across the 128-tile ribbon was confirmed; the off-screen beam disappearing still needs a client retest after the renderer limit adjustment.
+Headless Factorio validates prototype loading and runtime Lua behaviour, not rendering. In-game beam alignment, direction, reach and width have been confirmed for all 16 tier/direction combinations. Day/night switching, Always on behaviour, electrical shutoff during daylight, and setting persistence through rotation and save/reload have also passed in-game checks. Huge floodlight coverage across the 128-tile ribbon was confirmed; the off-screen beam visibility was subsequently confirmed after the renderer limit adjustment.
 
 ## Performance
 

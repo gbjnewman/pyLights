@@ -149,8 +149,9 @@ The checks below are historical results for the previous single-entity implement
 
 ## Follow-up
 
-- [ ] Tune light intensity and power consumption from in-game results.
-- [ ] Review Pyanodon recipe balance after testing, including whether advanced circuits in the Large tier should require additional research beyond Distribution 3. Also review processing-unit availability for standalone Huge.
+- [x] Review intensity and power consumption against the verified coverage; retain the current 5/20/45/110 kW curve and intensity (Huge has a 37.5% power premium over nominal area scaling).
+- [x] Validate Pyanodon and pyHM recipe progression with their actual post-processed technology trees; fix Large's advanced-circuit requirement and standalone Huge's processing-unit requirement in v0.1.14. Retain all other recipes and unlocks.
+- [x] Add Hard Mode to pinned-source integration testing and require direct ingredient-producer availability.
 - [ ] Remove all proof-of-concept-only prototypes, scripts, and tests before release.
 - [x] Update README.md and changelog.txt to describe the anchor/helper implementation and measured headless performance.
 - [ ] Finalize documentation after client validation.
