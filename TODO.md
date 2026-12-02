@@ -6,7 +6,7 @@
 
 ## Next release
 
-- [ ] Publish the dedicated Floodlighting technology branch after standalone, Py and PyHM validation.
+- [ ] Publish prepared v0.1.15 (dedicated Floodlighting research and localisation fix); standalone, Py, PyHM and save-upgrade validation passed.
 
 ## Deferred / follow-up
 

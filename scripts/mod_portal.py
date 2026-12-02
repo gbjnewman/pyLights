@@ -131,7 +131,7 @@ def release_status(path, create):
     remote = listing(name)
     if remote is None:
         if not create:
-            raise PortalError("Mod listing not found; publish the first version manually or select create_on_portal")
+            raise PortalError("Mod listing not found; publish the first version separately before running the update workflow")
         key_for("create")
         return "create", info
     for release in remote["releases"]:
@@ -141,7 +141,7 @@ def release_status(path, create):
             print(f"{name} {version} already published with identical ZIP bytes")
             return "existing", info
     if create:
-        raise PortalError("Mod listing already exists; do not select create_on_portal for updates")
+        raise PortalError("Mod listing already exists; omit --create for updates")
     if any(version_tuple(r["version"]) >= version_tuple(version) for r in remote["releases"]):
         raise PortalError("Release must be newer than published versions")
     key_for("upload")

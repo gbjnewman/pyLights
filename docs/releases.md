@@ -8,16 +8,15 @@ Create keys in your [Factorio profile](https://factorio.com/profile) and store t
 | --- | --- |
 | `FACTORIO_MOD_API_KEY` | ModPortal: Upload Mods |
 | `FACTORIO_MOD_EDIT_API_KEY` | ModPortal: Edit Mods |
-| `FACTORIO_MOD_PUBLISH_API_KEY` | ModPortal: Publish Mods (first publication only) |
 
 ## Release a version
 
 Open [Release pyLights](https://github.com/gbjnewman/pyLights/actions/workflows/release.yml) and run it on `main`.
 
-- Choose `current` for initial publication or a retry; `patch`, `minor` or `major` for a new version.
+- When the next version and changelog are already prepared on `main`, leave version set to `current` (also used for retries). Otherwise choose `patch`, `minor` or `major` to increment them automatically.
 - For a new version, changelog notes default to commit subjects since the previous version tag (or the last change to `info.json` if there is no tag). Enter explicit notes, one per line, to override.
 - Leave `publish` unchecked for a build/test preview. Enable it to publish.
-- Enable `create_on_portal` only for a new listing; enable `update_information` to sync the listing after publishing.
+- Leave `update_information` checked to sync the existing listing after publishing. pyLights already has a Mod Portal listing.
 
 Standalone, Py and PyHM must pass using the same candidate ZIP before publication. An unavailable pinned source blocks release. The workflow records the version and changelog, tags the commit, uploads and verifies the archive on Factorio, then creates the GitHub release.
 
