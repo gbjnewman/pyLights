@@ -1,4 +1,17 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.11
+Date: 2026-12-02
+
+  Fixes:
+    - Increase the global light renderer search distance to at least 128 tiles so off-screen Huge lamps are not culled while their beam can still reach the viewport.
+    - Preserve the existing beam geometry, power handling, click area and runtime architecture.
+
+  Info:
+    - Huge ribbon-world coverage confirmed.
+    - Off-screen illumination and client rendering performance require verification; the larger search distance affects all lights.
+    - Actual space-platform compatibility testing deferred.
+
+---------------------------------------------------------------------------------------------------
 Version: 0.1.10
 Date: 2026-12-02
 

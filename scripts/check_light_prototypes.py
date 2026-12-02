@@ -186,6 +186,10 @@ def check():
     dump_path = Path(sys.argv[1])
     repository_root = Path(__file__).resolve().parents[1]
     data = json.loads(dump_path.read_text(encoding="utf-8"))
+    light_search_distance = data["utility-constants"]["default"][
+        "light_renderer_search_distance_limit"
+    ]
+    assert light_search_distance >= 128, "Light renderer search distance is too short for Huge floodlights"
     anchors = data["simple-entity-with-owner"]
     lamps = data["lamp"]
     items = data["item"]
@@ -289,6 +293,7 @@ def check():
     print("PASS: all 16 internal lamp helpers use the matching lit artwork.")
     print("PASS: all 16 helpers retain tier power, darkness thresholds, cone scales, and cardinal orientations.")
     print("PASS: all 16 cone centres include forward displacement and lamp-head offsets.")
+    print("PASS: the global light renderer search distance covers the Huge cone.")
     print("PASS: all 48 directional sprites and four icons exist as 256px RGBA PNGs.")
     print("PASS: helper entities are non-selectable, non-minable, non-blueprintable, and non-colliding.")
     print("PASS: native rotation, flip, clone, and destruction events are registered.")
