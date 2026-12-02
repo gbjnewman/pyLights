@@ -208,7 +208,61 @@ local function test_prototypes()
   end
 end
 
-function tests.run(player)
+local function test_research(migrate_floodlight_research)
+  local force = game.forces["pylights-research-test"]
+    or game.create_force("pylights-research-test")
+  local function assert_unlocked(highest)
+    for index, tier in ipairs(tiers) do
+      local unlocked = index <= highest
+      assert(force.technologies["pylights-floodlighting-" .. index].researched == unlocked,
+        "Unexpected floodlighting research state for " .. tier)
+      assert(force.recipes["pylights-" .. tier].enabled == unlocked,
+        "Unexpected floodlight recipe state for " .. tier)
+    end
+  end
+
+  assert_unlocked(0)
+  force.technologies["electric-energy-distribution-1"].researched = true
+  assert_unlocked(0)
+
+  -- Installing pyLights for the first time must not grant lighting research.
+  migrate_floodlight_research({mod_changes = {pylights = {new_version = "0.1.15"}}}, {force})
+  assert_unlocked(0)
+
+  local upgrade = {mod_changes = {pylights = {old_version = "0.1.14", new_version = "0.1.15"}}}
+  migrate_floodlight_research(upgrade, {force})
+  assert_unlocked(1)
+
+  -- Standalone used distribution 2 for the three larger lights; full Py
+  -- used a separate distribution technology for each tier.
+  force.technologies["electric-energy-distribution-2"].researched = true
+  migrate_floodlight_research(upgrade, {force})
+  local full_py = force.technologies["electric-energy-distribution-3"] ~= nil
+  assert_unlocked(full_py and 2 or 4)
+
+  if full_py then
+    force.technologies["electric-energy-distribution-4"].researched = true
+    migrate_floodlight_research(upgrade, {force})
+    assert_unlocked(4)
+  end
+
+  -- Idempotent, and later version changes must not grant new research.
+  migrate_floodlight_research(upgrade, {force})
+  assert_unlocked(4)
+  for index = #tiers, 1, -1 do
+    force.technologies["pylights-floodlighting-" .. index].researched = false
+  end
+  migrate_floodlight_research({mod_changes = {pylights = {old_version = "0.1.15", new_version = "0.1.16"}}}, {force})
+  assert_unlocked(0)
+
+  -- The new technologies unlock exactly their own recipes.
+  for index = 1, #tiers do
+    force.technologies["pylights-floodlighting-" .. index].researched = true
+    assert_unlocked(index)
+  end
+end
+
+function tests.run(player, migrate_floodlight_research)
   if player.controller_type ~= defines.controllers.god then
     player.set_controller({type = defines.controllers.god})
   end
@@ -218,6 +272,7 @@ function tests.run(player)
 
   test_prototypes()
   test_event_filters()
+  test_research(migrate_floodlight_research)
 
   local surface = game.surfaces["pylights-test"]
 

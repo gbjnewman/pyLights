@@ -43,8 +43,6 @@ local tiers = {
     lamp_head_pixels = {north = {0, -44}, east = {13, -33}, south = {0, -21}, west = {-13, -32}},
     recipe_time = 5,
     stack_size = 50,
-    technology = "electric-energy-distribution-1",
-    fallback_technology = "lamp",
     ingredients = {
       {type = "item", name = "steel-plate", amount = 8},
       {type = "item", name = "iron-gear-wheel", amount = 5},
@@ -64,8 +62,6 @@ local tiers = {
     north_beam_shift_x = -0.25,
     recipe_time = 10,
     stack_size = 20,
-    technology = "electric-energy-distribution-2",
-    fallback_technology = "electric-energy-distribution-1",
     ingredients = {
       {type = "item", name = "steel-plate", amount = 16},
       {type = "item", name = "iron-gear-wheel", amount = 10},
@@ -85,8 +81,6 @@ local tiers = {
     north_beam_shift_x = -0.375,
     recipe_time = 15,
     stack_size = 10,
-    technology = "electric-energy-distribution-3",
-    fallback_technology = "electric-energy-distribution-2",
     ingredients = pyanodons_materials_available and {
       {type = "item", name = "refined-concrete", amount = 10},
       {type = "item", name = "stainless-steel", amount = 8},
@@ -111,8 +105,6 @@ local tiers = {
     north_beam_shift_x = -0.5,
     recipe_time = 20,
     stack_size = 5,
-    technology = "electric-energy-distribution-4",
-    fallback_technology = "electric-energy-distribution-2",
     ingredients = pyanodons_materials_available and {
       {type = "item", name = "refined-concrete", amount = 20},
       {type = "item", name = "stainless-steel", amount = 20},
@@ -281,24 +273,6 @@ local function make_anchor_prototype(tier, item_name, icon)
   }
 end
 
-local function unlock_recipe(recipe, technology_name, fallback_technology_name)
-  local technology = data.raw.technology[technology_name]
-
-  if not technology then
-    technology = data.raw.technology[fallback_technology_name]
-  end
-
-  if technology then
-    technology.effects = technology.effects or {}
-    table.insert(technology.effects, {
-      type = "unlock-recipe",
-      recipe = recipe.name
-    })
-  else
-    recipe.enabled = true
-  end
-end
-
 local prototypes = {}
 
 for _, tier in ipairs(tiers) do
@@ -336,7 +310,6 @@ for _, tier in ipairs(tiers) do
     }
   }
 
-  unlock_recipe(recipe, tier.technology, tier.fallback_technology)
   table.insert(prototypes, recipe)
 end
 

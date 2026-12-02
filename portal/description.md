@@ -9,6 +9,7 @@ Four directional electric floodlights for Factorio 2.1, designed for large facto
 | Large | 3x3 | 45 kW |
 | Huge | 4x4 | 110 kW |
 
+- Research the four Floodlighting technologies to unlock each size independently of electric energy distribution.
 - Rotate floodlights before or after placement using Factorio's normal Rotate control.
 - Lamps illuminate automatically in darkness when powered. Enable **Always on** in the floodlight's settings to keep it illuminated during daylight.
 - The extended light rendering distance keeps long beams visible when their source is off-screen. Disable it in startup mod settings if it affects FPS, then restart Factorio.

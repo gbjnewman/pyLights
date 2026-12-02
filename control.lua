@@ -356,6 +356,48 @@ local function initialize_storage()
   get_state()
 end
 
+-- Existing players earned floodlights through distribution research rather
+-- than lighting research. Transfer those unlocks once when upgrading.
+local function migrate_floodlight_research(event, forces)
+  local change = event.mod_changes["pylights"]
+  local old_version = change and change.old_version
+  local patch = old_version and old_version:match("^0%.1%.(%d+)$")
+
+  if not patch or tonumber(patch) > 14 then
+    return
+  end
+
+  local fallback_technologies = {
+    "lamp",
+    "electric-energy-distribution-1",
+    "electric-energy-distribution-2",
+    "electric-energy-distribution-2"
+  }
+
+  for _, force in pairs(forces) do
+    local highest_tier = 0
+
+    for index = 1, #tiers do
+      local old_technology = force.technologies["electric-energy-distribution-" .. index]
+        or force.technologies[fallback_technologies[index]]
+
+      if old_technology and old_technology.researched then
+        highest_tier = index
+      end
+    end
+
+    -- The new technologies form a chain. Retain the highest previously
+    -- available floodlight and its earlier lighting tiers, not other research.
+    for index = 1, highest_tier do
+      force.technologies["pylights-floodlighting-" .. index].researched = true
+    end
+  end
+end
+
+script.on_configuration_changed(function(event)
+  migrate_floodlight_research(event, game.forces)
+end)
+
 local lighting_tests
 
 if script.test_arg == "pylights" then
@@ -371,7 +413,7 @@ local function run_tests()
   end
 
   local success, message = pcall(function()
-    lighting_tests.run(player)
+    lighting_tests.run(player, migrate_floodlight_research)
   end)
 
   if not success then
