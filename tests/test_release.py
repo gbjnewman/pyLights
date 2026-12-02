@@ -14,7 +14,9 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import github_release
 import mod_portal
+import package_mod
 import prepare_release
 
 
@@ -62,11 +64,28 @@ class ReleaseTests(unittest.TestCase):
         self.git("add", ".")
         self.git("commit", "-m", "First release")
         self.git("tag", "v0.1.14")
-        (self.root / "example").write_text("change")
-        self.git("add", "example")
+        (self.root / "README.md").write_text("Documentation only")
+        self.git("add", "README.md")
+        self.git("commit", "-m", "Internal documentation update")
+        (self.root / "control.lua").write_text("change")
+        self.git("add", "control.lua")
         self.git("commit", "-m", "Add a new feature")
         self.assertEqual(prepare_release.prepare(self.root, "minor", "", "2026-12-02"), "0.2.0")
         self.assertIn("    - Add a new feature\n", self.log.read_text())
+        self.assertNotIn("Internal documentation update", self.log.read_text())
+
+    def test_prepared_notes_used_without_manual_input(self):
+        notes = self.root / "release-notes.txt"
+        notes.write_text("A player-facing change\n")
+        prepare_release.prepare(self.root, "patch", "", "2026-12-02")
+        self.assertIn("    - A player-facing change\n", self.log.read_text())
+        self.assertEqual(notes.read_text(), "A player-facing change\n")
+
+    def test_explicit_notes_override_pending_notes(self):
+        (self.root / "release-notes.txt").write_text("Pending notes\n")
+        prepare_release.prepare(self.root, "patch", "Explicit notes", "2026-12-02")
+        self.assertIn("Explicit notes", self.log.read_text())
+        self.assertNotIn("Pending notes", self.log.read_text())
 
 
 class PortalTests(unittest.TestCase):
@@ -105,6 +124,25 @@ class PortalTests(unittest.TestCase):
             with self.assertRaisesRegex(mod_portal.PortalError, "different ZIP bytes"):
                 mod_portal.release_status(self.archive, False)
 
+    def test_public_preflight_without_key(self):
+        with patch.object(mod_portal, "listing", return_value={"releases": [{"version": "0.1.13"}]}), patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(mod_portal.release_status(self.archive, False, require_key=False)[0], "upload")
+            with self.assertRaisesRegex(mod_portal.PortalError, "API_KEY"):
+                mod_portal.release_status(self.archive, False)
+
+    def test_stale_release_is_rejected_even_if_identical(self):
+        with patch.object(mod_portal, "listing", return_value={"releases": [
+            {"version": "0.1.14", "sha1": self.sha}, {"version": "0.1.15", "sha1": "newer"},
+        ]}):
+            with self.assertRaisesRegex(mod_portal.PortalError, "newer release"):
+                mod_portal.release_status(self.archive, False, require_key=False)
+
+    def test_pending_version_blocks_increment(self):
+        with patch.object(mod_portal, "listing", return_value={"releases": [{"version": "0.1.14"}]}):
+            self.assertEqual(mod_portal.check_base("0.1.14"), "0.1.14")
+            with self.assertRaisesRegex(mod_portal.PortalError, "unfinished release"):
+                mod_portal.check_base("0.1.15")
+
     def test_publish_existing_mod(self):
         remote_before = {"releases": [{"version": "0.1.13", "sha1": "old"}]}
         remote_after = {"releases": [{"version": "0.1.14", "sha1": self.sha}]}
@@ -139,6 +177,82 @@ class PortalTests(unittest.TestCase):
             mod_portal.upload_url({"upload_url": "http://example.invalid/upload"})
         with self.assertRaises(mod_portal.PortalError):
             mod_portal.request_json("https://example.invalid/other", key="fake-secret")
+
+
+class PackageTests(unittest.TestCase):
+    def test_complete_archive_and_missing_or_modified_asset(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            files = [
+                "thumbnail.png", "LICENSE", "control.lua", "data.lua", "data-final-fixes.lua",
+                "settings.lua", "tests/lighting.lua", "prototypes/light.lua", "locale/en/locale.cfg",
+                "graphics/light.png", "migrations/0.1.15.lua",
+            ]
+            for name in files:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(name.encode())
+            (root / "info.json").write_text('{"name":"pylights","version":"0.1.15"}')
+            (root / "changelog.txt").write_text("-" * 99 + "\nVersion: 0.1.15\n")
+            (root / "release-notes.txt").write_text("Pending notes")
+            with contextlib.redirect_stdout(io.StringIO()):
+                archive = package_mod.build(root)
+            with ZipFile(archive) as z:
+                entries = {name: z.read(name) for name in z.namelist()}
+            self.assertIn("pylights_0.1.15/migrations/0.1.15.lua", entries)
+            self.assertNotIn("pylights_0.1.15/release-notes.txt", entries)
+            (root / "README.md").write_text("Unrelated documentation")
+            with contextlib.redirect_stdout(io.StringIO()):
+                package_mod.verify(root, archive)
+            graphic = "pylights_0.1.15/graphics/light.png"
+            for missing in (True, False):
+                modified = entries.copy()
+                if missing:
+                    del modified[graphic]
+                else:
+                    modified[graphic] = b"wrong image"
+                with ZipFile(archive, "w") as z:
+                    for name, content in modified.items():
+                        z.writestr(name, content)
+                with self.assertRaises(AssertionError):
+                    package_mod.verify(root, archive)
+
+
+class GitHubReleaseTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.archive = Path(temporary.name) / "pylights_0.1.15.zip"
+        self.archive.write_bytes(b"exact tested archive")
+        self.release = {"assets": [{
+            "name": self.archive.name,
+            "digest": "sha256:" + hashlib.sha256(self.archive.read_bytes()).hexdigest(),
+        }]}
+
+    def test_verify_digest_not_filename(self):
+        self.assertEqual(github_release.asset_status(self.archive, None), "missing")
+        self.assertEqual(github_release.asset_status(self.archive, {"assets": []}), "missing")
+        self.assertEqual(github_release.asset_status(self.archive, self.release), "existing")
+        self.release["assets"][0]["digest"] = "sha256:wrong"
+        with self.assertRaisesRegex(ValueError, "different or unverifiable"):
+            github_release.asset_status(self.archive, self.release)
+
+    def test_existing_verified_release_is_not_republished(self):
+        with patch.object(github_release, "read_release", return_value=self.release), patch.object(github_release.subprocess, "run") as command, contextlib.redirect_stdout(io.StringIO()):
+            github_release.publish("owner/repo", "v0.1.15", self.archive)
+            command.assert_not_called()
+
+    def test_missing_asset_can_be_resumed(self):
+        with patch.object(github_release, "read_release", side_effect=[{"assets": []}, self.release]), patch.object(github_release.subprocess, "run") as command, contextlib.redirect_stdout(io.StringIO()):
+            github_release.publish("owner/repo", "v0.1.15", self.archive)
+            self.assertEqual(command.call_args.args[0][:4], ["gh", "release", "upload", "v0.1.15"])
+
+    def test_api_failure_is_not_treated_as_missing(self):
+        with patch.object(github_release.subprocess, "run", return_value=subprocess.CompletedProcess([], 1, "", "gh: Not Found (HTTP 404)")):
+            self.assertIsNone(github_release.read_release("owner/repo", "v0.1.15"))
+        with patch.object(github_release.subprocess, "run", return_value=subprocess.CompletedProcess([], 1, "", "gh: Bad Gateway (HTTP 502)")):
+            with self.assertRaises(RuntimeError):
+                github_release.read_release("owner/repo", "v0.1.15")
 
 
 if __name__ == "__main__":

@@ -9,6 +9,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SEPARATOR = "-" * 99
+RELEASE_PATHS = ("control.lua", "data.lua", "data-final-fixes.lua", "settings.lua",
+                 "info.json", "prototypes/", "locale/", "graphics/", "migrations/", "thumbnail.png", "LICENSE")
 
 
 def version_tuple(version):
@@ -45,7 +47,7 @@ def release_notes(root, version):
     except (subprocess.CalledProcessError, ValueError):
         # The first release may have been made manually without a Git tag.
         base = git(root, "log", "-1", "--format=%H", "--", "info.json")
-    return git(root, "log", "--no-merges", "--format=%s", f"{base}..HEAD")
+    return git(root, "log", "--no-merges", "--format=%s", f"{base}..HEAD", "--", *RELEASE_PATHS)
 
 
 def entries(notes):
@@ -72,7 +74,9 @@ def prepare(root, kind, notes, date):
         if notes.strip():
             raise ValueError("Current/retry mode must not change release notes")
         return version
-    subjects = entries(notes or release_notes(root, current))
+    pending = root / "release-notes.txt"
+    queued_notes = pending.read_text(encoding="utf-8").strip() if pending.is_file() else ""
+    subjects = entries(notes or queued_notes or release_notes(root, current))
     section = f"{SEPARATOR}\nVersion: {version}\nDate: {date}\n\n  Changes:\n"
     section += "".join(f"    - {subject}\n" for subject in subjects)
     info["version"] = version

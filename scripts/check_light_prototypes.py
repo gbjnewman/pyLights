@@ -184,7 +184,7 @@ def check_graphics(repository_root):
 
 def check():
     dump_path = Path(sys.argv[1])
-    repository_root = Path(__file__).resolve().parents[1]
+    repository_root = Path(sys.argv[3]) if len(sys.argv) > 3 else Path(__file__).resolve().parents[1]
     data = json.loads(dump_path.read_text(encoding="utf-8"))
     light_search_distance = data["utility-constants"]["default"][
         "light_renderer_search_distance_limit"
