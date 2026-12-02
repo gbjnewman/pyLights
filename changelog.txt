@@ -7,7 +7,7 @@ Date: 2026-12-02
     - Leave the confirmed Small floodlight and all other directions unchanged.
 
   Info:
-    - The three corrected north-facing variants require final in-game verification.
+    - All 16 tier/direction beam alignments have been confirmed in-game.
 
 ---------------------------------------------------------------------------------------------------
 Version: 0.1.8

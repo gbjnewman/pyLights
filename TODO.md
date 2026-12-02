@@ -16,7 +16,7 @@ The current lamp-head layouts are Small 1x1, Medium 2x1, Large 3x1, and Huge 4x1
 - [x] Reduce the forward displacement by 0.5 tiles per unit of cone scale to close the dark gap observed in the east-facing screenshots.
 - [x] Verify cone-tip alignment for Small in every direction and Medium, Large and Huge facing east, south or west.
 - [x] Apply north-only horizontal corrections for Medium, Large and Huge based on the in-game screenshots.
-- [ ] Verify the three corrected north-facing beams in-game.
+- [x] Verify the three corrected north-facing beams in-game.
 - [ ] Check sprite scale, shift, overhang, clipping, and shadow placement at normal gameplay zoom.
 - [ ] Confirm the off and on artwork changes correctly in-game.
 
@@ -41,7 +41,8 @@ This is a pre-release implementation change. The mod has not been published, so 
 - [x] Ensure visible sprite overhang outside the selection box is not clickable.
 - [x] Ignore settings-input clicks made over GUIs.
 - [x] Preserve the Always on setting when the helper is replaced during rotation.
-- [ ] Verify the settings GUI opens on an in-game left-click and the checkbox changes actual lamp behaviour.
+- [x] Verify the settings GUI opens only within the intended click area in-game.
+- [ ] Verify the Always on checkbox changes actual lamp behaviour.
 - [x] Confirm the helper is created in the correct position and direction for all four footprints, including the Large and Huge tiers.
 
 ### Runtime and entity lifecycle
@@ -79,7 +80,7 @@ This is a pre-release implementation change. The mod has not been published, so 
 - [x] Verify undo and redo of placement and rotation leave the anchor and helper in the correct state (manually verified in-game).
 - [x] Verify player-mining cleanup with an empty undo stack; helper removal must not create an independent undo action.
 - [ ] Verify helper interaction restrictions in the client (prototype validation passed).
-- [x] Verify loaded prototype power demand, darkness thresholds, light cone, cardinal orientation, and calculated cone-centre displacement (actual visual alignment and day/night behaviour still require gameplay tests).
+- [x] Verify loaded prototype power demand, darkness thresholds, light cone, cardinal orientation, and calculated cone-centre displacement (visual alignment confirmed; day/night behaviour still requires gameplay tests).
 - [x] Verify the expected cone-centre displacement and lamp-head offsets are applied to all 16 helper prototypes.
 - [x] Verify event filters exclude unrelated entities and no tick handler, periodic world scan, or runtime entity search is registered.
 - [x] Verify the settings GUI opens only inside the anchor's normal selection box and ignores clicks over GUIs or on visible sprite overhang.
@@ -124,9 +125,10 @@ The checks below are historical results for the previous single-entity implement
 - [x] Reconfirm the beam and physical lamp face the same cardinal direction for every tier after the cone-centre correction.
 - [x] Confirm shadows look correct in-game.
 - [ ] Check sprite scale, base-to-hitbox alignment, overhang, clipping, and on/off overlay at normal gameplay zoom.
-- [ ] Confirm the beam source is visually aligned with the physical lamp head.
+- [x] Confirm the beam source is visually aligned with the physical lamp head for all 16 tier/direction combinations.
 - [ ] Confirm the lamp switches off during daylight when Always on is disabled.
 - [ ] Confirm Always on keeps the lamp lit at daylight while still requiring electrical power.
+- [ ] Confirm Always on persists through rotation and save/reload in-game.
 - [ ] Confirm daylight shutdown stops electricity consumption.
 - [x] Confirm power loss extinguishes the floodlight (verified in-game).
 - [x] Reconfirm useful light reach after correcting the cone position for all four tiers; the cone scale and width are unchanged.
