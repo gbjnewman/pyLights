@@ -1,0 +1,104 @@
+   0.000 2026-12-02 15:09:33; Factorio 2.1.25 (build 88022, win64, full, space-age)
+   0.001 Operating system: Windows 11 (build 26300) 
+   0.001 Program arguments: "C:\Users\bjame\factorio-dev\bin\x64\factorio.exe" "-c" "C:\Users\bjame\repos\github\pyLights\graphics-benchmark-results-2\off\config.ini" "--mod-directory" "C:\Users\bjame\repos\github\pyLights\graphics-benchmark-results-2\off\mods" "--benchmark-graphics" "C:\Users\bjame\repos\github\pyLights\graphics-benchmark-results-2\off\saves\pylights-fps.zip" "--benchmark-ticks" "1800" "--output-perf-stats" "C:\Users\bjame\repos\github\pyLights\graphics-benchmark-results-2\off\render-stats.txt" "--window-size" "1920x1080" "--fullscreen=false" "--force-graphics-preset" "high" "--disable-audio" 
+   0.001 Config path: C:/Users/bjame/repos/github/pyLights/graphics-benchmark-results-2/off/config.ini
+   0.001 Read data path: C:/Users/bjame/factorio-dev/data
+   0.001 Write data path: C:/Users/bjame/repos/github/pyLights/graphics-benchmark-results-2/off [268959/649106MB]
+   0.001 Binaries path: C:/Users/bjame/factorio-dev/bin
+   0.007 System info: [CPU: AMD Ryzen 5 7600X 6-Core Processor, 12 cores, RAM: 15008/31849 MB, page: 23638/45673 MB, virtual: 4283/134217727 MB, extended virtual: 0 MB]
+   0.017 Memory info:
+   0.017  [0]: Unknown F5-6000J3038F16G 16384 MB 6000 MHz 1.1 v 64|64
+   0.017  [1]: Unknown F5-6000J3038F16G 16384 MB 6000 MHz 1.1 v 64|64
+   0.025 Display options: [FullScreen: false] [VSync: true] [UIScale: automatic (100.0%)] [Native DPI: true] [Screen: 4294967295] [Special: lmw] [Lang: en]
+   0.245 Video driver: windows
+   0.245 Available displays: 3
+   0.245  [0]: \\.\DISPLAY1 - AMD Radeon RX 9070 XT {0x05, [0,0], 2560x1440, 32bit, 180Hz}
+   0.245  [1]: \\.\DISPLAY2 - AMD Radeon RX 9070 XT {0x01, [2560,796], 1920x1080, 32bit, 59Hz}
+   0.245  [2]: \\.\DISPLAY3 - AMD Radeon RX 9070 XT {0x01, [2560,-284], 1920x1080, 32bit, 59Hz}
+   0.272 [Direct3D11] Display: 4294967295, Output: 0, DisplayAdapter: 0, RenderingAdapter: -1; d3dcompiler_47.dll
+   0.440 Initialised Direct3D[0]: AMD Radeon RX 9070 XT; id: 1002-7550; driver: atidx9loader64.dll 32.0.31044.16
+   0.440   D3D Feature Level: 11.1, DXGI 1.5+, SwapChain: 3,flip-discard,-,-,-,none
+   0.440   [Local Video Memory] Budget: 15416MB, CurrentUsage: 11MB, Reservation: 0/7836MB
+   0.440   [Non-Local Vid.Mem.] Budget: 15156MB, CurrentUsage: 1MB, Reservation: 0/7706MB
+   0.440   Tiled resources: Tier 2
+   0.440   Unified Memory Architecture: No
+   0.440   BGR 565 Supported: Yes
+   0.440   MaximumFrameLatency: 3, GPUThreadPriority: 0
+   0.440 Forced graphics settings preset: high
+   0.465 Desktop composition is active.
+   0.465 Graphics options: [Graphics quality: high] [Video memory usage: high] [DXT: high-quality]
+   0.465                   [Max threads (load/render): 32/8] [Max texture size: 0] [Tex.Stream.: true] [Rotation quality: low] [Other: STDCWTl] [B:0,C:0,S:100]
+   0.465 Audio is disabled
+   0.527 Info ModManager.cpp:455: FeatureFlag: 
+   0.529 Loading mod settings pylights 0.1.12 (settings.lua)
+   0.531 Loading mod core 0.0.0 (data.lua)
+   0.552 Loading mod base 2.1.25 (data.lua)
+   0.780 Loading mod pylights 0.1.12 (data.lua)
+   0.792 Loading mod base 2.1.25 (data-updates.lua)
+   0.803 Loading mod pylights 0.1.12 (data-final-fixes.lua)
+   0.862 Checksum for core: 3872468720
+   0.862 Checksum of base: 139038227
+   0.862 Checksum of pylights: 4269669735
+   1.038 Prototype list checksum: 3442232074
+   1.072 Info PlayerData.cpp:580: Local player-data.json available
+   1.074 Post-data load graphics options: [Light occlusion: no]
+   1.156 Crop bitmaps.
+   1.157 Parallel sprite loader initialized (threads: 12, bitmaps: 4799)
+   3.805 Initial atlas bitmap size is 16384
+   3.811 Created an atlas bitmap (size 16384x16384) [none]
+   3.812 Created an atlas bitmap (size 8192x4564) [none]
+   3.812 Created an atlas bitmap (size 16384x6752) [low-object]
+   3.812 Created an atlas bitmap (size 16384x12092) [corpse-decay]
+   3.812 Created an atlas bitmap (size 8192x4352) [decal]
+   3.812 Created an atlas bitmap (size 4096x1284) [none]
+   3.813 Created an atlas bitmap (size 8192x5632) [mipmap, linear-minification, linear-magnification, linear-mip-level]
+   3.813 Created an atlas bitmap (size 4096x1632) [smoke, mipmap, linear-minification, linear-magnification]
+   3.813 Created an atlas bitmap (size 16384x7968) [terrain, mipmap, linear-minification, linear-mip-level]
+   3.813 Created an atlas bitmap (size 4096x2800) [terrain-effect-map, mipmap, linear-minification, linear-mip-level]
+   3.813 Created an atlas bitmap (size 4096x3088) [mipmap]
+   3.813 Created an atlas bitmap (size 8192x2608) [icon, not-compressed, mipmap, linear-minification, linear-magnification, linear-mip-level, ]
+   3.814 Created an atlas bitmap (size 16384x4080) [alpha-mask]
+   3.814 Created an atlas bitmap (size 16384x14596) [shadow, linear-magnification, alpha-mask]
+   3.815 Created an atlas bitmap (size 8192x2352) [shadow, mipmap, linear-magnification, alpha-mask]
+   3.815 Created an atlas bitmap (size 4096x176) [icon-background, not-compressed, mipmap, linear-minification, linear-magnification, linear-mip-level, ]
+   3.818 Created a virtual atlas bitmap (size 4096x4096) [linear-minification, linear-magnification]
+   3.821 Created a virtual atlas bitmap (size 4096x4096) [none]
+   3.823 Created a virtual atlas bitmap (size 4096x4096) [none]
+   3.825 Created a virtual atlas bitmap (size 4096x4096) [none]
+   3.826 Created a virtual atlas bitmap (size 4096x4096) [linear-magnification]
+   3.829 Created a virtual atlas bitmap (size 4096x4096) [linear-magnification]
+   3.831 Created a virtual atlas bitmap (size 4096x4096) [none]
+   3.832 Created a virtual atlas bitmap (size 4096x1536) [none]
+   3.832 Created virtual atlas pages 4096x4096x8
+   3.832 Created virtual atlas of size 8192x16384 with physical texture size 8192x8192
+   3.832 Loading 3D bitmaps: 5
+   3.836 Texture processor created (4096). GPU accelerated compression Supported: yes, Enabled: yes/yes. Test passed. YCoCgDXT PSNR: 35.83, BC3 PSNR: 33.82
+   3.862 Parallel sprite loader initialized (threads: 11, bitmaps: 4799)
+   8.020 Sprites loaded
+   8.040 Generated mipmaps (4) for atlas [2] of size 16384x6752   
+   8.051 Generated mipmaps (3) for atlas [6] of size 8192x5632   
+   8.062 Generated mipmaps (3) for atlas [7] of size 4096x1632   
+   8.073 Generated mipmaps (3) for atlas [8] of size 16384x7968   
+   8.084 Generated mipmaps (3) for atlas [9] of size 4096x2800   
+   8.114 Generated mipmaps (3) for atlas [10] of size 4096x3088   
+   8.125 Generated mipmaps (5) for atlas [11] of size 8192x2608   
+   8.136 Generated mipmaps (3) for atlas [14] of size 8192x2352   
+   8.138 Custom mipmaps uploaded (2371)
+   8.213 Generated mipmaps for virtual atlas of size 8192x16384
+   8.226 Estimated VRAM usage for textures: 1350.52 MB (Atlases: 1345.04 MB, Textures: 5.48 MB)
+   8.226 Real VRAM usage for the whole program: 1569.06 MB
+   8.228 Info GlobalContext.cpp:1347: Resetting config.
+   8.228 Custom inputs active: 1
+   8.328 Factorio initialised
+   8.338 Loading map C:\Users\bjame\repos\github\pyLights\graphics-benchmark-results-2\off\saves\pylights-fps.zip: 741622 bytes.
+   8.345 Loading level.dat: 3973795 bytes.
+   8.345 Info Scenario.cpp:153: Map version 2.1.25-10
+   8.358 Blueprint storage "blueprint-storage-2.dat" was not found, trying to load previous version storage "blueprint-storage.dat"
+   8.358 Loading script.dat: 11375 bytes.
+   8.359 Checksum for script __level__/control.lua: 1872328323
+   8.366 Checksum for script __pylights__/control.lua: 4061445759
+   8.375 Script @__level__/control.lua:80: pyLights FPS scene: camera positioned
+  45.434 Quitting: automatic-quit.
+  45.434 Info GlobalContext.cpp:763: Deleting active scenario.
+  45.475 Info SDLWindow.cpp:456: Leaking D3D GraphicsInterface to prevent AMD graphics driver crash.
+  45.493 Goodbye
