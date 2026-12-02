@@ -122,7 +122,9 @@ def details(root=ROOT):
 
 
 def listing(name):
-    return request_json(f"{PORTAL}/api/mods/{name}", allow_missing=True)
+    # The public listing is CDN-cached for up to 900 seconds. Use a
+    # fresh URL for release eligibility and post-upload verification.
+    return request_json(f"{PORTAL}/api/mods/{name}?_pylights_release_check={time.time_ns()}", allow_missing=True)
 
 
 def release_status(path, create, require_key=True):
@@ -182,15 +184,21 @@ def publish(path, create):
     if result.get("success") is not True:
         raise PortalError("Portal did not confirm the upload")
     print(f"Portal accepted {name} {version}")
-    for attempt in range(5):
+    expected_sha1 = hashlib.sha1(path.read_bytes()).hexdigest()
+    for attempt in range(7):
         try:
             remote = listing(name)
-            if remote and any(r["version"] == version and r.get("sha1") == hashlib.sha1(path.read_bytes()).hexdigest() for r in remote["releases"]):
-                print(f"Verified {name} {version} on the portal")
-                return
         except PortalError:
-            pass
-        time.sleep(2 ** attempt)
+            remote = None
+        for release in remote["releases"] if remote else []:
+            if release["version"] != version:
+                continue
+            if release.get("sha1") != expected_sha1:
+                raise PortalError("Published version has different ZIP bytes")
+            print(f"Verified {name} {version} on the portal")
+            return
+        if attempt < 6:
+            time.sleep(2 ** attempt)
     raise PortalError("Upload was accepted but listing verification is pending; retry current without bumping")
 
 
