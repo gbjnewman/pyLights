@@ -94,6 +94,7 @@ for index, tier in ipairs(tiers) do
     {
       type = "technology",
       name = "pylights-floodlighting-" .. index,
+      localised_description = {"technology-description.pylights-floodlighting-" .. index},
       icon = "__pylights__/graphics/icons/floodlight-" .. tier.name .. ".png",
       icon_size = 256,
       prerequisites = tier.prerequisites,

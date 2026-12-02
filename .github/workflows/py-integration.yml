@@ -22,6 +22,7 @@ on:
       - "scripts/package_mod.py"
       - "prototypes/**"
       - "scripts/check_recipe_unlocks.py"
+      - "scripts/check_technology_locale.py"
       - "scripts/prepare_py_source_test.py"
       - ".github/workflows/py-integration.yml"
 
@@ -71,6 +72,8 @@ jobs:
           "$HOME/factorio/bin/x64/factorio" --mod-directory "$test_dir/mods" -c "$test_dir/config.ini" --dump-data
           python scripts/check_recipe_unlocks.py "$test_dir/script-output/data-raw-dump.json" ${{ matrix.mode }}
           python scripts/check_light_prototypes.py "$test_dir/script-output/data-raw-dump.json"
+          "$HOME/factorio/bin/x64/factorio" --mod-directory "$test_dir/mods" -c "$test_dir/config.ini" --dump-prototype-locale
+          python scripts/check_technology_locale.py "$test_dir/script-output/technology-locale.json"
       - name: Run fresh-map floodlight lifecycle tests with Pyanodon sources
         run: |
           test_dir="$RUNNER_TEMP/pylights-py-test"

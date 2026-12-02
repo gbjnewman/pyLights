@@ -102,6 +102,8 @@ jobs:
           factorio --mod-directory "$test_dir/mods" -c "$test_dir/config.ini" --dump-data
           python scripts/check_light_prototypes.py "$test_dir/script-output/data-raw-dump.json"
           python scripts/check_recipe_unlocks.py "$test_dir/script-output/data-raw-dump.json"
+          factorio --mod-directory "$test_dir/mods" -c "$test_dir/config.ini" --dump-prototype-locale
+          python scripts/check_technology_locale.py "$test_dir/script-output/technology-locale.json"
 
       - name: Upload tested release ZIP
         uses: actions/upload-artifact@v4
