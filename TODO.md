@@ -111,6 +111,8 @@ The checks below are historical results for the previous single-entity implement
 - [x] Confirm actual daylight, power-loss and nighttime behaviour in the client.
 - [x] Record simulation benchmarks in README.md (raw logs validated; simulation overhead appears acceptable).
 - [ ] Evaluate sprite-layer/render overhead before merging.
+- [x] Add an enabled-by-default startup setting so players can leave the global renderer search distance unchanged.
+- [x] Prepare an isolated graphics benchmark comparing enabled and disabled startup settings.
 - [ ] Measure the client FPS/render preparation impact of raising the global light renderer search distance from 20 to 128 tiles.
 - [x] Check that event filtering and direct helper references avoid unnecessary Lua work; confirm there are no periodic scans or per-tick updates.
 
@@ -132,7 +134,7 @@ The checks below are historical results for the previous single-entity implement
 - [x] Confirm power loss extinguishes the floodlight (verified in-game).
 - [x] Reconfirm useful light reach after correcting the cone position for all four tiers; the cone scale and width are unchanged.
 - [x] Test two Huge floodlights at opposite edges of the 128-tile ribbon; coverage confirmed.
-- [ ] Confirm the Huge cone continues to render when its source is outside the viewport, including at different zoom levels.
+- [x] Confirm the Huge cone continues to render when its source is outside the viewport (user confirmed).
 - [ ] Confirm the 1x1, 2x2, 3x3, and 4x4 placement footprints.
 - [x] Confirm blueprints, rotated blueprints, and construction robots place the anchor and create exactly one matching helper (verified in-game).
 - [x] Confirm player mining and construction-robot deconstruction remove the helper without leaving an invisible or unselectable entity behind.

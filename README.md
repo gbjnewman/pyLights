@@ -89,7 +89,7 @@ Headless Factorio validates prototype loading and runtime Lua behaviour, not ren
 
 ## Performance
 
-Factorio's vanilla global light renderer search distance is 20 tiles. The Huge cone can extend approximately 122 tiles from its source, so pyLights raises `light_renderer_search_distance_limit` to at least 128 in `data-final-fixes.lua`, without lowering a larger value set by another mod. This prevents the renderer from excluding distant light sources that may still illuminate the viewport. It is a global rendering setting, not a per-lamp setting; larger search regions may increase render preparation time and FPS cost. No extra runtime entities, recurring Lua work or beam geometry changes are introduced. Headless benchmarks do not measure this rendering cost, and the client behaviour must be verified.
+Factorio's vanilla global light renderer search distance is 20 tiles. The Huge cone can extend approximately 122 tiles from its source, so pyLights defaults to raising `light_renderer_search_distance_limit` to at least 128 in `data-final-fixes.lua`, without lowering a larger value set by another mod. **Settings → Mod settings → Startup → Extended light rendering distance** can be unchecked if this affects FPS. Restart Factorio to apply the change. When disabled, pyLights leaves the engine's existing value unchanged (20 tiles in the base game); long beams can again disappear when their source is off-screen. This prevents the renderer from excluding distant light sources that may still illuminate the viewport. It is a global rendering setting, not a per-lamp setting; larger search regions may increase render preparation time and FPS cost. No extra runtime entities, recurring Lua work or beam geometry changes are introduced. Headless benchmarks do not measure this rendering cost, and off-screen Huge illumination has been confirmed in-game. Actual FPS measurement requires the graphical client.
 
 The new architecture uses one additional simple entity per placed floodlight. The native lamp remains the only light source and power consumer. The additional entity adds entity-manager and memory/save-state overhead; the Lua runtime adds no per-tick work.
 
@@ -106,3 +106,13 @@ Factorio 2.1.25, [benchmark run 46647517102](https://github.com/gbjnewman/pyLigh
 | 1000 | 0.120480 | 0.123892 | 0.005463 | 0.005651 | 0.000102 | 0.000120 | 814,064 | 837,976 |
 
 At 1,000 lamps, the measured total update difference is about +0.0034 ms/tick and the compressed save is 23,912 bytes larger. Script timing includes all active scripts, not just pyLights. The measured simulation cost is small relative to the 16.67 ms/tick budget for 60 UPS, but these are single-runner, isolated-map results with timing variability, not a guarantee for a large Pyanodon factory. Rendering/GPU overhead still requires client measurement. See TODO.md for the remaining lifecycle checks.
+
+### Client graphics benchmark
+
+The isolated benchmark compares the extended-distance startup setting off and on using Factorio's `--benchmark-graphics` and `--output-perf-stats` options. It creates fresh fixed-seed nighttime saves with 128 Huge floodlights, 896 vanilla lamps and a fixed camera; each case runs for 1,800 ticks at 1920×1080 with the same graphics preset. No personal saves, mods or player configuration are touched. Run from the repository with the full Factorio 2.1.25 client:
+
+```powershell
+python scripts/benchmark_graphics.py "C:\path\to\Factorio\bin\x64\factorio.exe"
+```
+
+The output directory must not already exist. Compare the `off` and `on` graphics logs and `render-stats.txt` files (FPS, frame timing, render preparation and render cost where reported). This is a synthetic stress scene, not a Pyanodon megabase; results depend on GPU, CPU, display and settings. CI validates the scene and both startup setting values headlessly, but cannot measure graphical performance.

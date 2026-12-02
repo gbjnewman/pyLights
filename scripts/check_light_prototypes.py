@@ -189,7 +189,9 @@ def check():
     light_search_distance = data["utility-constants"]["default"][
         "light_renderer_search_distance_limit"
     ]
-    assert light_search_distance >= 128, "Light renderer search distance is too short for Huge floodlights"
+    extended = len(sys.argv) < 3 or sys.argv[2] == "on"
+    expected = 128 if extended else 20
+    assert light_search_distance == expected, (light_search_distance, expected)
     anchors = data["simple-entity-with-owner"]
     lamps = data["lamp"]
     items = data["item"]
@@ -293,7 +295,7 @@ def check():
     print("PASS: all 16 internal lamp helpers use the matching lit artwork.")
     print("PASS: all 16 helpers retain tier power, darkness thresholds, cone scales, and cardinal orientations.")
     print("PASS: all 16 cone centres include forward displacement and lamp-head offsets.")
-    print("PASS: the global light renderer search distance covers the Huge cone.")
+    print(f"PASS: the global light renderer search distance is {expected} tiles.")
     print("PASS: all 48 directional sprites and four icons exist as 256px RGBA PNGs.")
     print("PASS: helper entities are non-selectable, non-minable, non-blueprintable, and non-colliding.")
     print("PASS: native rotation, flip, clone, and destruction events are registered.")

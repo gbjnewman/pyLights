@@ -63,6 +63,17 @@ jobs:
           factorio --executable-path "$HOME/factorio/bin/x64/" --mod-directory "$PWD/factorio-test-data-dir/mods" -c "$PWD/factorio-test-data-dir/config.ini" --dump-data
           python scripts/check_light_prototypes.py "$PWD/factorio-test-data-dir/script-output/data-raw-dump.json"
 
+      - name: Validate disabled extended search setting
+        run: |
+          rm -f factorio-test-data-dir/mods/mod-settings.dat
+          python scripts/write_test_mod_settings.py factorio-test-data-dir/mods/mod-settings.dat off
+          factorio --executable-path "$HOME/factorio/bin/x64/" --mod-directory "$PWD/factorio-test-data-dir/mods" -c "$PWD/factorio-test-data-dir/config.ini" --test-scenario base/freeplay --test-arg pylights --test-ticks 600
+          factorio --executable-path "$HOME/factorio/bin/x64/" --mod-directory "$PWD/factorio-test-data-dir/mods" -c "$PWD/factorio-test-data-dir/config.ini" --dump-data
+          python scripts/check_light_prototypes.py "$PWD/factorio-test-data-dir/script-output/data-raw-dump.json" off
+
+      - name: Validate graphics benchmark fixtures (headless only)
+        run: python scripts/benchmark_graphics.py "$HOME/factorio/bin/x64/factorio" --prepare-only --output "$PWD/factorio-test-data-dir/graphics-benchmark"
+
       - name: Upload Factorio logs and test results
         if: always()
         uses: actions/upload-artifact@v4
