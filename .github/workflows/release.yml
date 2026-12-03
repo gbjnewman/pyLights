@@ -1,4 +1,4 @@
-name: Release pyLights
+name: Publish Mod Portal Release
 
 on:
   workflow_dispatch:
@@ -17,9 +17,9 @@ on:
         type: string
         default: ""
       publish:
-        description: Publish after all checks pass (unchecked = test and build only)
+        description: Publish after all checks pass (uncheck for a test-only preview)
         type: boolean
-        default: false
+        default: true
       update_information:
         description: Sync listing information after publication (requires Edit Mods key)
         type: boolean
@@ -152,8 +152,8 @@ jobs:
           path: dist
       - name: Check portal state, GitHub asset and required credentials
         env:
-          FACTORIO_MOD_API_KEY: ${{ secrets.FACTORIO_MOD_API_KEY }}
-          FACTORIO_MOD_EDIT_API_KEY: ${{ secrets.FACTORIO_MOD_EDIT_API_KEY }}
+          FACTORIO_MOD_API_KEY: ${{ secrets.FACTORIO_MOD_PORTAL_UPLOAD_API_KEY || secrets.FACTORIO_MOD_API_KEY }}
+          FACTORIO_MOD_EDIT_API_KEY: ${{ secrets.FACTORIO_MOD_PORTAL_EDIT_API_KEY || secrets.FACTORIO_MOD_EDIT_API_KEY }}
           UPDATE_INFORMATION: ${{ inputs.update_information }}
         run: |
           if [ "$UPDATE_INFORMATION" = true ] && [ -z "$FACTORIO_MOD_EDIT_API_KEY" ]; then
@@ -196,14 +196,14 @@ jobs:
           fi
       - name: Publish tested ZIP to Factorio
         env:
-          FACTORIO_MOD_API_KEY: ${{ secrets.FACTORIO_MOD_API_KEY }}
+          FACTORIO_MOD_API_KEY: ${{ secrets.FACTORIO_MOD_PORTAL_UPLOAD_API_KEY || secrets.FACTORIO_MOD_API_KEY }}
         run: python scripts/mod_portal.py publish "dist/pylights_$VERSION.zip"
       - name: Create and verify corresponding GitHub release
         run: python scripts/github_release.py publish "$GITHUB_REPOSITORY" "v$VERSION" "dist/pylights_$VERSION.zip"
       - name: Update portal information
         if: inputs.update_information
         env:
-          FACTORIO_MOD_EDIT_API_KEY: ${{ secrets.FACTORIO_MOD_EDIT_API_KEY }}
+          FACTORIO_MOD_EDIT_API_KEY: ${{ secrets.FACTORIO_MOD_PORTAL_EDIT_API_KEY || secrets.FACTORIO_MOD_EDIT_API_KEY }}
         run: |
           git checkout --detach "v$VERSION"
           python scripts/mod_portal.py information --apply
