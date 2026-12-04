@@ -310,7 +310,7 @@ local function test_prototypes()
         assert(native_lamp.type == "lamp")
         assert(not native_lamp.supports_direction,
           "Native Small lamp unexpectedly supports engine rotation")
-        assert(native_lamp.get_max_energy_usage() == 5000)
+        assert(math.abs(native_lamp.get_max_energy_usage() - 5000 / 60) < 0.01)
         assert(native_lamp.darkness_for_all_lamps_on == 0.5)
         assert(native_lamp.darkness_for_all_lamps_off == 0.3)
         assert(native_lamp.fast_replaceable_group == "pylights-small-native-floodlight")
@@ -502,7 +502,7 @@ function tests.run(player, migrate_floodlight_research)
     defines.direction.north,
     native_lamp_position
   )
-  assert(native_lamp.prototype.get_max_energy_usage() == 5000,
+  assert(math.abs(native_lamp.prototype.get_max_energy_usage() - 5000 / 60) < 0.01,
     "The native Small lamp does not report its full 5kW demand")
 
   native_lamp.health = 42
