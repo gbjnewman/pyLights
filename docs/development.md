@@ -2,13 +2,13 @@
 
 ## Implementation
 
-Each rotatable floodlight anchor uses an internal native lamp helper. Each helper provides a soft point glow at the lamp head, scaled with the rendered lamp artwork (Small 12, Medium 18, Large 24, Huge 30; intensity 0.4), and the directional beam, alongside electricity and darkness thresholds. The hidden lamp shares the visible anchor's collision footprint, with an empty collision mask, so a pole can power the floodlight when any part of its footprint overlaps the pole's supply area. Helper management is event-driven; there is no tick polling or periodic entity scan. The extra anchor adds entity and save-state overhead.
+Each rotatable floodlight anchor uses an internal native lamp helper. Each helper provides a soft point glow at the lamp head, scaled with the rendered lamp artwork (Small 12, Medium 18, Large 24, Huge 30; intensity 0.4), and the directional beam, alongside electricity and darkness thresholds. Helper management is event-driven; there is no tick polling or periodic entity scan. The extra anchor adds entity and save-state overhead.
 
 Editable artwork: [Blender models](../blender/README.md). Rendered sprites and icons are in `graphics/`.
 
 ## Tests
 
-- [Factorio regression suite](https://github.com/gbjnewman/pyLights/actions/workflows/test.yml): prototypes, recipes, artwork, placement, rotation, cloning, cleanup, settings, partial electric-pole coverage for all four floodlight sizes, and packaged ZIP (including graphics extracted from the archive).
+- [Factorio regression suite](https://github.com/gbjnewman/pyLights/actions/workflows/test.yml): prototypes, recipes, artwork, placement, rotation, cloning, cleanup, settings and packaged ZIP (including graphics extracted from the archive).
 - [Pyanodon integration](https://github.com/gbjnewman/pyLights/actions/workflows/py-integration.yml): standard Py and PyHM with pinned public Lua sources. The private graphics packages are replaced with test-only placeholders for the headless engine. This does not validate graphical rendering. Release candidates also run an actual save upgrade from the published v0.1.14 in all three configurations.
 - [Performance benchmark](https://github.com/gbjnewman/pyLights/actions/workflows/performance.yml): simulation overhead on isolated maps.
 - In-game PyHM testing confirmed beam alignment in all 16 tier/direction combinations, power loss, Always on, robot placement and removal, undo/redo, save/reload, and Huge off-screen coverage. Space-platform placement and removal are deferred.
