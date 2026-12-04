@@ -1,6 +1,7 @@
 local tests = {}
 
 local tiers = {"small", "medium", "large", "huge"}
+local footprints = {small = 1, medium = 2, large = 3, huge = 4}
 local directions = {
   {name = "north", value = defines.direction.north},
   {name = "east", value = defines.direction.east},
@@ -241,7 +242,7 @@ local function create_partial_power_coverage_cases(surface, force)
       force = force
     }), "Could not create the test solar panel for " .. tier)
 
-    local collision_half_size = index / 2 - 0.1
+    local collision_half_size = footprints[tier] / 2 - 0.1
     local anchor_position = {
       x = pole_position.x + supply_area_distance + collision_half_size - 0.2,
       y = pole_position.y
