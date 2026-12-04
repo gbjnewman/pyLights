@@ -187,7 +187,23 @@ local function make_helper_light(tier, direction)
   local centre_offset =
     (cone_picture_size / pixels_per_tile - cone_tip_fade_overlap) * tier.beam_scale
 
-  return {
+  local head_shift = {
+    head[1] * sprite_to_tiles,
+    head[2] * sprite_to_tiles
+  }
+
+  -- Match the player's soft local light, but keep the radius deliberately
+  -- small so floodlights add a subtle pool rather than broad ambient lighting.
+  -- Leave minimum_darkness unset so Always on also keeps this glow active by day.
+  local local_glow = {
+    type = "basic",
+    shift = head_shift,
+    size = 4,
+    intensity = 0.4,
+    color = {r = 1, g = 1, b = 1}
+  }
+
+  local directional_beam = {
     type = "oriented",
     picture = make_light_cone(tier.beam_scale),
     rotation_shift = direction.rotation_shift,
@@ -199,6 +215,8 @@ local function make_helper_light(tier, direction)
     intensity = 1.0,
     color = {r = 1, g = 0.97, b = 0.9}
   }
+
+  return {local_glow, directional_beam}
 end
 
 local function make_helper_prototype(tier, direction, icon)
