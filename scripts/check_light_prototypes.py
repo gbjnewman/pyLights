@@ -252,7 +252,12 @@ def check():
 
             assert glow.get("type", "basic") == "basic"
             assert close(glow.get("minimum_darkness", 0), 0)
-            assert close(glow["size"], 6)
+            expected_glow_size = 12 * spec["sprite_scale"]
+            assert close(glow["size"], expected_glow_size), (
+                helper_name,
+                glow["size"],
+                expected_glow_size,
+            )
             assert close(glow["intensity"], 0.4)
             assert glow["color"] == {"r": 1, "g": 1, "b": 1}
 
@@ -324,7 +329,7 @@ def check():
     print("PASS: four anchor prototypes use the correct cardinal off and shadow artwork.")
     print("PASS: all 16 internal lamp helpers use the matching lit artwork.")
     print("PASS: all 16 helpers retain tier power, darkness thresholds, cone scales, and cardinal orientations.")
-    print("PASS: all 16 helpers provide a small white point glow centred on the lamp head.")
+    print("PASS: all 16 helpers provide a white point glow centred on the lamp head and proportional to sprite scale.")
     print("PASS: all 16 cone centres include forward displacement, lamp-head offsets, and mirrored north/south corrections.")
     print(f"PASS: the global light renderer search distance is {expected} tiles.")
     print("PASS: all 48 directional sprites and four icons exist as 256px RGBA PNGs.")
