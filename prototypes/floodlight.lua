@@ -447,4 +447,25 @@ table.insert(prototypes, {
   consuming = "none"
 })
 
+-- Lamps cannot be rotated by Factorio itself. Intercept the normal controls
+-- only when a placed native Small floodlight is selected. Cursor placement
+-- remains the rotatable electric interface proxy.
+table.insert(prototypes, {
+  type = "custom-input",
+  name = "pylights-rotate-native-lamp",
+  key_sequence = "",
+  linked_game_control = "rotate",
+  action = "lua",
+  consuming = "none"
+})
+
+table.insert(prototypes, {
+  type = "custom-input",
+  name = "pylights-reverse-rotate-native-lamp",
+  key_sequence = "",
+  linked_game_control = "reverse-rotate",
+  action = "lua",
+  consuming = "none"
+})
+
 data:extend(prototypes)
