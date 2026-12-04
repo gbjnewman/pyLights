@@ -92,6 +92,59 @@ local function assert_helper(anchor, tier)
   return helper
 end
 
+local function find_native_small_lamp(surface, position)
+  local names = {}
+
+  for _, direction in ipairs(directions) do
+    table.insert(names, "pylights-small-native-" .. direction.name)
+  end
+
+  local found = surface.find_entities_filtered({
+    area = {
+      {position[1] - 4, position[2] - 4},
+      {position[1] + 4, position[2] + 4}
+    },
+    name = names
+  })
+
+  return found[1]
+end
+
+local function build_native_small_lamp(player, surface, direction, position)
+  local item_name = "pylights-small"
+  local recipe = player.force.recipes[item_name]
+
+  if recipe then
+    recipe.enabled = true
+  end
+
+  create_chunks(surface, position)
+  player.cursor_stack.clear()
+  assert(player.cursor_stack.set_stack({name = item_name, count = 1}),
+    "Could not put " .. item_name .. " in the cursor")
+  assert(player.can_build_from_cursor({
+    position = position,
+    direction = direction
+  }), "Could not place the native Small floodlight")
+
+  player.build_from_cursor({
+    position = position,
+    direction = direction
+  })
+
+  local lamp = assert(find_native_small_lamp(surface, position),
+    "The placement proxy was not replaced by a native Small lamp")
+  assert(lamp.type == "lamp", "The placed Small floodlight is not a native lamp")
+  assert(not lamp.supports_direction,
+    "Factorio unexpectedly reports native lamps as direction-supporting")
+  assert(not find_anchor(surface, position, "small"),
+    "The temporary placement anchor remained after native lamp placement")
+  assert(count_helpers(surface, position, "small") == 0,
+    "Native Small placement created a hidden lamp helper")
+
+  return lamp
+end
+
 local function build_anchor(player, surface, tier, direction, position)
   local item_name = "pylights-" .. tier
   local recipe = player.force.recipes[item_name]
@@ -101,6 +154,20 @@ local function build_anchor(player, surface, tier, direction, position)
   end
 
   create_chunks(surface, position)
+
+  -- Keep the existing two-entity lifecycle tests on the legacy prototype.
+  -- The new item placement path is exercised separately by the native-lamp test.
+  if tier == "small" then
+    local legacy_anchor = assert(surface.create_entity({
+      name = "pylights-small-anchor-electric",
+      position = position,
+      direction = direction,
+      force = player.force
+    }), "Could not create the legacy Small anchor")
+    script.raise_script_built({entity = legacy_anchor})
+    return legacy_anchor
+  end
+
   player.cursor_stack.clear()
   assert(player.cursor_stack.set_stack({name = item_name, count = 1}),
     "Could not put " .. item_name .. " in the cursor")
@@ -162,10 +229,15 @@ local function test_event_filters()
 
     for _, tier in ipairs(tiers) do
       local item_name = "pylights-" .. tier
-      for _, anchor_name in ipairs({
+      local expected_names = {
         item_name .. "-anchor",
         item_name .. "-anchor-electric"
-      }) do
+      }
+      if tier == "small" then
+        table.insert(expected_names, item_name .. "-native-placement-anchor")
+      end
+
+      for _, anchor_name in ipairs(expected_names) do
         assert(names[anchor_name],
           "Event filter is missing " .. anchor_name)
       end
@@ -186,6 +258,20 @@ local function test_prototypes()
   assert(settings_input.consuming == "none",
     "Floodlight settings input blocks the normal Open GUI action")
 
+  for name, linked_control in pairs({
+    ["pylights-rotate-native-lamp"] = "rotate",
+    ["pylights-reverse-rotate-native-lamp"] = "reverse-rotate"
+  }) do
+    local input = assert(prototypes.custom_input[name],
+      "Missing native lamp rotation input " .. name)
+    assert(input.key_sequence == "",
+      "Native lamp rotation defines a separate key binding")
+    assert(input.linked_game_control == linked_control,
+      "Native lamp rotation is not linked to Factorio's normal control")
+    assert(input.consuming == "none",
+      "Native lamp rotation blocks the normal game control")
+  end
+
   for _, tier in ipairs(tiers) do
     local item_name = "pylights-" .. tier
     local legacy_anchor_name = item_name .. "-anchor"
@@ -196,14 +282,40 @@ local function test_prototypes()
     local anchor = assert(prototypes.entity[anchor_name],
       "Missing electrical anchor prototype " .. anchor_name)
 
-    assert(item.place_result.name == anchor_name,
-      "The item does not place the electrical anchor")
+    local expected_place_result = tier == "small"
+      and item_name .. "-native-placement-anchor"
+      or anchor_name
+    assert(item.place_result.name == expected_place_result,
+      "The item has the wrong placement prototype")
     assert(legacy_anchor.type == "simple-entity-with-owner",
       "The legacy anchor prototype changed type")
     assert(anchor.type == "electric-energy-interface",
       "The visible placement anchor is not an electric energy interface")
     assert(anchor.get_max_energy_usage() > 0,
       "The visible placement anchor does not register an electrical demand")
+
+    if tier == "small" then
+      local placement_anchor = assert(
+        prototypes.entity["pylights-small-native-placement-anchor"],
+        "Missing native Small placement proxy"
+      )
+      assert(placement_anchor.type == "electric-energy-interface")
+      assert(placement_anchor.get_max_energy_usage() > 0)
+      assert(placement_anchor.fast_replaceable_group == "pylights-small-native-floodlight")
+
+      for _, direction in ipairs(directions) do
+        local native_name = "pylights-small-native-" .. direction.name
+        local native_lamp = assert(prototypes.entity[native_name],
+          "Missing native Small lamp variant " .. native_name)
+        assert(native_lamp.type == "lamp")
+        assert(not native_lamp.supports_direction,
+          "Native Small lamp unexpectedly supports engine rotation")
+        assert(native_lamp.energy_usage_per_tick == "5kW")
+        assert(native_lamp.darkness_for_all_lamps_on == 0.5)
+        assert(native_lamp.darkness_for_all_lamps_off == 0.3)
+        assert(native_lamp.fast_replaceable_group == "pylights-small-native-floodlight")
+      end
+    end
 
     for _, direction in ipairs(directions) do
       local helper_name = item_name .. "-lamp-" .. direction.name
@@ -380,6 +492,48 @@ function tests.run(player, migrate_floodlight_research)
 
   local power_coverage_cases =
     create_partial_power_coverage_cases(surface, player.force)
+
+  -- One tier exercises the single-entity design before it is considered for
+  -- the remaining sizes. The placement proxy must disappear after building.
+  local native_lamp_position = {112, 96}
+  local native_lamp = build_native_small_lamp(
+    player,
+    surface,
+    defines.direction.north,
+    native_lamp_position
+  )
+  assert(native_lamp.prototype.energy_usage_per_tick == "5kW",
+    "The native Small lamp does not report its full 5kW demand")
+
+  native_lamp.health = 42
+  native_lamp.always_on = true
+  invoke_handler("pylights-rotate-native-lamp", {
+    player_index = player.index,
+    cursor_position = native_lamp_position
+  })
+  local native_lamp_east = assert(find_native_small_lamp(surface, native_lamp_position),
+    "Rotating the native Small lamp did not leave a lamp")
+  assert(native_lamp_east.name == "pylights-small-native-east",
+    "The normal Rotate control did not change the native lamp direction")
+  assert(native_lamp_east.health == 42,
+    "Native lamp rotation did not preserve health")
+  assert(native_lamp_east.always_on,
+    "Native lamp rotation did not preserve Always on")
+  assert(not native_lamp.valid,
+    "Native lamp rotation left the previous directional variant")
+
+  invoke_handler("pylights-reverse-rotate-native-lamp", {
+    player_index = player.index,
+    cursor_position = native_lamp_position
+  })
+  local native_lamp_north = assert(find_native_small_lamp(surface, native_lamp_position),
+    "Reverse rotation did not leave a native Small lamp")
+  assert(native_lamp_north.name == "pylights-small-native-north",
+    "Reverse Rotate did not restore the previous native lamp direction")
+  assert(native_lamp_north.always_on,
+    "Reverse rotation did not preserve Always on")
+  assert(count_helpers(surface, native_lamp_position, "small") == 0,
+    "Native lamp rotation created a hidden helper")
 
   local build_handler = assert(script.get_event_handler(defines.events.on_built_entity),
     "The player build event handler is not registered")
