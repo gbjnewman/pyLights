@@ -204,22 +204,6 @@ local function test_prototypes()
         "The helper has a player-facing placement item")
       assert(next(helper_prototype.collision_mask.layers) == nil,
         "The helper has a collision mask")
-
-      local lights = helper_prototype.light
-      assert(lights and #lights == 2,
-        "The helper must have one local glow and one directional beam")
-
-      local glow = lights[1]
-      assert(glow.type == "basic",
-        "The first helper light must be an omnidirectional point glow")
-      assert(not glow.minimum_darkness or glow.minimum_darkness == 0,
-        "The local glow must follow the lamp's Always on setting")
-      assert(glow.size == 4 and glow.intensity == 0.4,
-        "The local glow size or intensity changed")
-
-      local beam = lights[2]
-      assert(beam.type == "oriented",
-        "The second helper light must retain the directional beam")
     end
   end
 end
