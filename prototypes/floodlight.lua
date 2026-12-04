@@ -60,6 +60,7 @@ local tiers = {
     lamp_picture_scale = 0.75,
     lamp_head_pixels = {north = {0, -55}, east = {12, -45}, south = {0, -35}, west = {-12, -45}},
     north_beam_shift_x = -0.25,
+    south_beam_shift_x = 0.25,
     recipe_time = 10,
     stack_size = 20,
     ingredients = {
@@ -79,6 +80,7 @@ local tiers = {
     lamp_picture_scale = 1,
     lamp_head_pixels = {north = {0, -47}, east = {10, -37}, south = {0, -29}, west = {-10, -38}},
     north_beam_shift_x = -0.375,
+    south_beam_shift_x = 0.375,
     recipe_time = 15,
     stack_size = 10,
     ingredients = pyanodons_materials_available and {
@@ -103,6 +105,7 @@ local tiers = {
     lamp_picture_scale = 1.25,
     lamp_head_pixels = {north = {0, -47}, east = {10, -38}, south = {0, -31}, west = {-11, -40}},
     north_beam_shift_x = -0.5,
+    south_beam_shift_x = 0.5,
     recipe_time = 20,
     stack_size = 5,
     ingredients = pyanodons_materials_available and {
@@ -168,9 +171,14 @@ end
 local function make_helper_light(tier, direction)
   local head = tier.lamp_head_pixels[direction.name]
   local sprite_to_tiles = tier.lamp_picture_scale / pixels_per_tile
-  -- In-game north-facing medium, large and huge cones drift to the right.
-  -- This calibration leaves the confirmed small and other facings unchanged.
-  local north_shift_x = direction.name == "north" and (tier.north_beam_shift_x or 0) or 0
+  -- The cone texture's small horizontal asymmetry reverses when rotated 180°.
+  -- Apply mirrored corrections to the north and south facings only.
+  local directional_shift_x = 0
+  if direction.name == "north" then
+    directional_shift_x = tier.north_beam_shift_x or 0
+  elseif direction.name == "south" then
+    directional_shift_x = tier.south_beam_shift_x or 0
+  end
 
   -- Align the visible cone, not the nominal edge of its texture. The
   -- screenshots show the cone fades in over its first few tiles, with
@@ -184,7 +192,7 @@ local function make_helper_light(tier, direction)
     picture = make_light_cone(tier.beam_scale),
     rotation_shift = direction.rotation_shift,
     shift = {
-      direction.forward[1] * centre_offset + head[1] * sprite_to_tiles + north_shift_x,
+      direction.forward[1] * centre_offset + head[1] * sprite_to_tiles + directional_shift_x,
       direction.forward[2] * centre_offset + head[2] * sprite_to_tiles
     },
     size = directional_light_size,

@@ -15,6 +15,7 @@ TIERS = {
         "sprite_scale": 0.5,
         "head_pixels": {"north": (0, -44), "east": (13, -33), "south": (0, -21), "west": (-13, -32)},
         "north_shift_x": 0,
+        "south_shift_x": 0,
         "power": "5kW",
         "health": 100,
     },
@@ -24,6 +25,7 @@ TIERS = {
         "sprite_scale": 0.75,
         "head_pixels": {"north": (0, -55), "east": (12, -45), "south": (0, -35), "west": (-12, -45)},
         "north_shift_x": -0.25,
+        "south_shift_x": 0.25,
         "power": "20kW",
         "health": 150,
     },
@@ -33,6 +35,7 @@ TIERS = {
         "sprite_scale": 1.0,
         "head_pixels": {"north": (0, -47), "east": (10, -37), "south": (0, -29), "west": (-10, -38)},
         "north_shift_x": -0.375,
+        "south_shift_x": 0.375,
         "power": "45kW",
         "health": 200,
     },
@@ -42,6 +45,7 @@ TIERS = {
         "sprite_scale": 1.25,
         "head_pixels": {"north": (0, -47), "east": (10, -38), "south": (0, -31), "west": (-11, -40)},
         "north_shift_x": -0.5,
+        "south_shift_x": 0.5,
         "power": "110kW",
         "health": 300,
     },
@@ -259,6 +263,11 @@ def check():
                     expected_shift[0] + spec["north_shift_x"],
                     expected_shift[1],
                 )
+            elif direction == "south":
+                expected_shift = (
+                    expected_shift[0] + spec["south_shift_x"],
+                    expected_shift[1],
+                )
             assert all(
                 close(actual, expected)
                 for actual, expected in zip(actual_shift, expected_shift)
@@ -294,7 +303,7 @@ def check():
     print("PASS: four anchor prototypes use the correct cardinal off and shadow artwork.")
     print("PASS: all 16 internal lamp helpers use the matching lit artwork.")
     print("PASS: all 16 helpers retain tier power, darkness thresholds, cone scales, and cardinal orientations.")
-    print("PASS: all 16 cone centres include forward displacement and lamp-head offsets.")
+    print("PASS: all 16 cone centres include forward displacement, lamp-head offsets, and mirrored north/south corrections.")
     print(f"PASS: the global light renderer search distance is {expected} tiles.")
     print("PASS: all 48 directional sprites and four icons exist as 256px RGBA PNGs.")
     print("PASS: helper entities are non-selectable, non-minable, non-blueprintable, and non-colliding.")
