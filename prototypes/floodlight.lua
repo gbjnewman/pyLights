@@ -219,6 +219,15 @@ local function make_helper_light(tier, direction)
   return {local_glow, directional_beam}
 end
 
+local function make_collision_box(tier)
+  local half_size = tier.footprint / 2 - 0.1
+
+  return {
+    {-half_size, -half_size},
+    {half_size, half_size}
+  }
+end
+
 local function make_helper_prototype(tier, direction, icon)
   return {
     type = "lamp",
@@ -240,7 +249,7 @@ local function make_helper_prototype(tier, direction, icon)
     allow_copy_paste = false,
     is_military_target = false,
     max_health = 1,
-    collision_box = {{-0.01, -0.01}, {0.01, 0.01}},
+    collision_box = make_collision_box(tier),
     selection_box = {{0, 0}, {0, 0}},
     collision_mask = {layers = {}},
     energy_source = {
@@ -266,7 +275,6 @@ end
 
 local function make_anchor_prototype(tier, item_name, icon)
   local half_size = tier.footprint / 2
-  local collision_half_size = half_size - 0.1
 
   return {
     type = "simple-entity-with-owner",
@@ -276,10 +284,7 @@ local function make_anchor_prototype(tier, item_name, icon)
     flags = {"placeable-player", "player-creation"},
     is_military_target = false,
     max_health = tier.health,
-    collision_box = {
-      {-collision_half_size, -collision_half_size},
-      {collision_half_size, collision_half_size}
-    },
+    collision_box = make_collision_box(tier),
     selection_box = {
       {-half_size, -half_size},
       {half_size, half_size}
