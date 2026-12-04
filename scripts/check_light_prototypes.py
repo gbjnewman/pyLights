@@ -243,7 +243,29 @@ def check():
             assert helper.get("placeable_by") is None
             assert helper["collision_mask"]["layers"] == {}
 
-            light = helper["light"]
+            lights = helper["light"]
+            assert isinstance(lights, list) and len(lights) == 2, (
+                helper_name,
+                "Expected one local glow and one directional beam",
+            )
+            glow, light = lights
+
+            assert glow.get("type", "basic") == "basic"
+            assert close(glow["minimum_darkness"], 0.3)
+            assert close(glow["size"], 4)
+            assert close(glow["intensity"], 0.4)
+            assert glow["color"] == {"r": 1, "g": 1, "b": 1}
+
+            head = spec["head_pixels"][direction]
+            expected_glow_shift = tuple(
+                px * spec["sprite_scale"] / 32.0 for px in head
+            )
+            actual_glow_shift = vector(glow["shift"])
+            assert all(
+                close(actual, expected)
+                for actual, expected in zip(actual_glow_shift, expected_glow_shift)
+            ), (helper_name, actual_glow_shift, expected_glow_shift)
+
             assert light["type"] == "oriented"
             check_light_picture(light["picture"], spec["beam_scale"])
             assert close(light.get("rotation_shift", 0), direction_spec["rotation"])
@@ -253,7 +275,6 @@ def check():
             actual_shift = vector(light["shift"])
             # Nominal tip-to-centre distance minus the measured fade overlap.
             centre_offset = 5.75 * spec["beam_scale"]
-            head = spec["head_pixels"][direction]
             expected_shift = tuple(
                 forward * centre_offset + px * spec["sprite_scale"] / 32.0
                 for forward, px in zip(direction_spec["forward"], head)
@@ -303,6 +324,7 @@ def check():
     print("PASS: four anchor prototypes use the correct cardinal off and shadow artwork.")
     print("PASS: all 16 internal lamp helpers use the matching lit artwork.")
     print("PASS: all 16 helpers retain tier power, darkness thresholds, cone scales, and cardinal orientations.")
+    print("PASS: all 16 helpers provide a small white point glow centred on the lamp head.")
     print("PASS: all 16 cone centres include forward displacement, lamp-head offsets, and mirrored north/south corrections.")
     print(f"PASS: the global light renderer search distance is {expected} tiles.")
     print("PASS: all 48 directional sprites and four icons exist as 256px RGBA PNGs.")
