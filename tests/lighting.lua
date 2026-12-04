@@ -208,6 +208,72 @@ local function test_prototypes()
   end
 end
 
+local function create_partial_power_coverage_cases(surface, force)
+  local pole_prototype = assert(prototypes.entity["small-electric-pole"],
+    "The base small electric pole prototype is missing")
+  local supply_area_distance = pole_prototype.get_supply_area_distance()
+  assert(supply_area_distance and supply_area_distance > 0,
+    "Could not read the small electric pole supply area")
+
+  -- Keep solar panels producing while the headless network checks run.
+  surface.daytime = 0.5
+
+  local cases = {}
+
+  for index, tier in ipairs(tiers) do
+    local pole_position = {
+      x = 16 + (index - 1) * 32,
+      y = 224
+    }
+    create_chunks(surface, {pole_position.x, pole_position.y})
+
+    local pole = assert(surface.create_entity({
+      name = "small-electric-pole",
+      position = pole_position,
+      force = force
+    }), "Could not create the test electric pole for " .. tier)
+
+    -- This gives the pole's network a real power producer. The panel footprint
+    -- overlaps the pole supply area without colliding with the pole itself.
+    local solar_panel = assert(surface.create_entity({
+      name = "solar-panel",
+      position = {pole_position.x, pole_position.y + 2},
+      force = force
+    }), "Could not create the test solar panel for " .. tier)
+
+    local collision_half_size = index / 2 - 0.1
+    local anchor_position = {
+      x = pole_position.x + supply_area_distance + collision_half_size - 0.2,
+      y = pole_position.y
+    }
+    local anchor = assert(surface.create_entity({
+      name = "pylights-" .. tier .. "-anchor",
+      position = anchor_position,
+      force = force,
+      snap_to_grid = false
+    }), "Could not create the partial-coverage " .. tier .. " floodlight")
+
+    script.raise_script_built({entity = anchor})
+    local helper = get_helper(anchor)
+    local centre_distance = math.abs(helper.position.x - pole.position.x)
+
+    assert(centre_distance > supply_area_distance,
+      "The " .. tier .. " power test does not put the hidden lamp centre outside pole coverage")
+    assert(centre_distance - collision_half_size < supply_area_distance,
+      "The " .. tier .. " power test does not overlap the floodlight footprint with pole coverage")
+
+    table.insert(cases, {
+      tier = tier,
+      pole = pole,
+      solar_panel = solar_panel,
+      anchor = anchor,
+      helper = helper
+    })
+  end
+
+  return cases
+end
+
 local function test_research(migrate_floodlight_research)
   local force = game.forces["pylights-research-test"]
     or game.create_force("pylights-research-test")
@@ -289,6 +355,9 @@ function tests.run(player, migrate_floodlight_research)
   surface.force_generate_chunk_requests()
   assert(player.teleport({0, 0}, surface),
     "Could not move the test player to the empty test surface")
+
+  local power_coverage_cases =
+    create_partial_power_coverage_cases(surface, player.force)
 
   local build_handler = assert(script.get_event_handler(defines.events.on_built_entity),
     "The player build event handler is not registered")
@@ -730,9 +799,22 @@ function tests.run(player, migrate_floodlight_research)
           "Actual object destruction left a stale registration")
       end
 
+      for _, case in ipairs(power_coverage_cases) do
+        assert(case.solar_panel.is_connected_to_electric_network(),
+          "The test solar panel did not join the electric network for " .. case.tier)
+        assert(case.helper.is_connected_to_electric_network(),
+          "The " .. case.tier .. " hidden lamp did not connect when only its footprint overlaps pole coverage")
+      end
+
       for index, tier in ipairs(tiers) do
         assert(count_helpers(surface, {16 * index, 128}, tier) == 0,
           "Plain destruction left a private lamp")
+      end
+
+      for _, case in ipairs(power_coverage_cases) do
+        case.anchor.destroy({raise_destroy = true})
+        case.pole.destroy()
+        case.solar_panel.destroy()
       end
     end)
 
