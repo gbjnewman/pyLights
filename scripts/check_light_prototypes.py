@@ -252,7 +252,7 @@ def check():
 
             assert glow.get("type", "basic") == "basic"
             assert close(glow.get("minimum_darkness", 0), 0)
-            assert close(glow["size"], 4)
+            assert close(glow["size"], 6)
             assert close(glow["intensity"], 0.4)
             assert glow["color"] == {"r": 1, "g": 1, "b": 1}
 
