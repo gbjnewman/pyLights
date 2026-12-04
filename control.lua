@@ -8,6 +8,10 @@ local directions = {
 local tiers = {"small", "medium", "large", "huge"}
 local anchor_tiers = {}
 local electric_anchor_names = {}
+local placement_anchor_tiers = {}
+local native_lamp_indices = {}
+local native_lamp_names = {}
+local native_lamp_directions = {"north", "east", "south", "west"}
 local anchor_names = {}
 local clone_names = {}
 
@@ -16,7 +20,7 @@ for _, tier in ipairs(tiers) do
   local legacy_anchor_name = item_name .. "-anchor"
   local electric_anchor_name = item_name .. "-anchor-electric"
 
-  -- Keep the original anchor prototype for existing saves and blueprints.
+  -- Keep the original anchor prototypes for existing saves and blueprints.
   anchor_tiers[legacy_anchor_name] = tier
   anchor_tiers[electric_anchor_name] = tier
   electric_anchor_names[electric_anchor_name] = true
@@ -27,6 +31,25 @@ for _, tier in ipairs(tiers) do
 
   for _, direction in pairs(directions) do
     table.insert(clone_names, item_name .. "-lamp-" .. direction)
+  end
+end
+
+-- Each tier uses an electrical interface only for placement preview; successful
+-- builds are replaced by one native lamp with the matching tier and direction.
+for _, tier in ipairs(tiers) do
+  local item_name = "pylights-" .. tier
+  local placement_anchor = item_name .. "-native-placement-anchor"
+
+  placement_anchor_tiers[placement_anchor] = tier
+  anchor_tiers[placement_anchor] = tier
+  electric_anchor_names[placement_anchor] = true
+  table.insert(anchor_names, placement_anchor)
+  table.insert(clone_names, placement_anchor)
+
+  for index, direction in ipairs(native_lamp_directions) do
+    local name = item_name .. "-native-" .. direction
+    native_lamp_indices[name] = {tier = tier, index = index}
+    native_lamp_names[name] = true
   end
 end
 
@@ -93,8 +116,9 @@ local function sync_helper(anchor, player_index)
     return
   end
 
-  -- The interface only needs a demand while it is a placement ghost. The
-  -- hidden native lamp is the sole consumer after the anchor is built.
+  -- Legacy electrical anchors are zeroed after construction; their hidden
+  -- lamp helper is the sole consumer. Native placement proxies are replaced
+  -- before this path runs.
   if electric_anchor_names[anchor.name] then
     anchor.power_usage = 0
   end
@@ -165,7 +189,7 @@ local function sync_helper(anchor, player_index)
   record.helper = helper
 end
 
-local function open_settings_gui(player, anchor, record)
+local function open_settings_gui(player, entity, always_on)
   local screen = player.gui.screen
   local previous_frame = screen["pylights-settings-frame"]
 
@@ -189,8 +213,8 @@ local function open_settings_gui(player, anchor, record)
     type = "checkbox",
     name = "pylights-settings-always-on",
     caption = {"gui-pylights.always-on"},
-    state = record.always_on,
-    tags = {unit_number = anchor.unit_number}
+    state = always_on,
+    tags = {unit_number = entity.unit_number}
   })
   frame.add({
     type = "label",
@@ -217,13 +241,22 @@ local function on_open_settings(event)
 
   player.update_selected_entity(event.cursor_position)
 
-  local anchor = player.selected
+  local entity = player.selected
 
-  if not (anchor and anchor.valid and anchor_tiers[anchor.name]) then
+  if not (entity and entity.valid) then
     return
   end
 
-  local record = get_state().anchors[anchor.unit_number]
+  if native_lamp_names[entity.name] then
+    open_settings_gui(player, entity, entity.always_on)
+    return
+  end
+
+  if not anchor_tiers[entity.name] then
+    return
+  end
+
+  local record = get_state().anchors[entity.unit_number]
 
   if not (record and record.helper and record.helper.valid) then
     return
@@ -233,7 +266,7 @@ local function on_open_settings(event)
     record.always_on = record.helper.always_on
   end
 
-  open_settings_gui(player, anchor, record)
+  open_settings_gui(player, entity, record.always_on)
 end
 
 local function on_always_on_changed(event)
@@ -245,6 +278,13 @@ local function on_always_on_changed(event)
 
   local tags = checkbox.tags
   local unit_number = tags and tags.unit_number
+  local entity = unit_number and game.get_entity_by_unit_number(unit_number)
+
+  if entity and entity.valid and native_lamp_names[entity.name] then
+    entity.always_on = checkbox.state
+    return
+  end
+
   local record = unit_number and get_state().anchors[unit_number]
 
   if not (record and record.helper and record.helper.valid) then
@@ -275,8 +315,102 @@ local function on_gui_closed(event)
   end
 end
 
+local function replace_native_placement_anchor(anchor, player_index)
+  local tier = placement_anchor_tiers[anchor.name]
+  local direction = directions[anchor.direction]
+
+  if not (tier and direction) then
+    return false
+  end
+
+  local health = anchor.health
+  local lamp = anchor.surface.create_entity({
+    name = "pylights-" .. tier .. "-native-" .. direction,
+    position = anchor.position,
+    force = anchor.force,
+    quality = anchor.quality.name,
+    fast_replace = true,
+    player = player_index,
+    create_build_effect_smoke = false,
+    spawn_decorations = false
+  })
+
+  if not lamp then
+    log("pyLights: native lamp fast-replace failed; retaining the two-entity fallback.")
+    return false
+  end
+
+  if health then
+    lamp.health = health
+  end
+
+  return true
+end
+
 local function on_built(event)
+  if placement_anchor_tiers[event.entity.name]
+    and replace_native_placement_anchor(event.entity, event.player_index) then
+    return
+  end
+
   sync_helper(event.entity, event.player_index)
+end
+
+local function rotate_native_lamp(event, step)
+  local player = game.get_player(event.player_index)
+
+  if not player or not player.valid or player.opened
+    or not event.cursor_position or not player.is_cursor_empty()
+    or player.cursor_ghost then
+    return
+  end
+
+  player.update_selected_entity(event.cursor_position)
+  local lamp = player.selected
+  local lamp_variant = lamp and native_lamp_indices[lamp.name]
+
+  if not lamp_variant then
+    return
+  end
+
+  local next_index = (lamp_variant.index - 1 + step) % #native_lamp_directions + 1
+  local next_name = "pylights-" .. lamp_variant.tier
+    .. "-native-" .. native_lamp_directions[next_index]
+  local health = lamp.health
+  local always_on = lamp.always_on
+  local minable_flag = lamp.minable_flag
+  local destructible = lamp.destructible
+
+  local replacement = lamp.surface.create_entity({
+    name = next_name,
+    position = lamp.position,
+    force = lamp.force,
+    quality = lamp.quality.name,
+    fast_replace = true,
+    player = player.index,
+    create_build_effect_smoke = false,
+    spawn_decorations = false
+  })
+
+  if not replacement then
+    log("pyLights: native lamp rotation fast-replace failed.")
+    return
+  end
+
+  if health then
+    replacement.health = health
+  end
+  replacement.always_on = always_on
+  replacement.minable_flag = minable_flag
+  replacement.destructible = destructible
+end
+
+local function on_rotate_native_lamp(event)
+  rotate_native_lamp(event, 1)
+end
+
+local function on_reverse_rotate_native_lamp(event)
+  rotate_native_lamp(event, -1)
 end
 
 local function on_rotated(event)
@@ -295,6 +429,11 @@ local function on_cloned(event)
   local destination = event.destination
 
   if not (destination and destination.valid) then
+    return
+  end
+
+  if placement_anchor_tiers[destination.name] then
+    on_built({entity = destination})
     return
   end
 
@@ -318,6 +457,11 @@ local function on_cloned(event)
 end
 
 local function on_teleported(event)
+  if placement_anchor_tiers[event.entity.name] then
+    on_built({entity = event.entity})
+    return
+  end
+
   sync_helper(event.entity)
 end
 
@@ -363,6 +507,8 @@ script.on_event(defines.events.script_raised_destroy, on_removed, anchor_filters
 script.on_event(defines.events.on_object_destroyed, on_object_destroyed)
 
 script.on_event("pylights-open-settings", on_open_settings)
+script.on_event("pylights-rotate-native-lamp", on_rotate_native_lamp)
+script.on_event("pylights-reverse-rotate-native-lamp", on_reverse_rotate_native_lamp)
 script.on_event(defines.events.on_gui_checked_state_changed, on_always_on_changed)
 script.on_event(defines.events.on_gui_click, on_settings_close_clicked)
 script.on_event(defines.events.on_gui_closed, on_gui_closed)

@@ -2,7 +2,11 @@
 
 ## Implementation
 
-New placements use an electric-energy-interface anchor with a 1W placement-preview demand so Factorio can show electric-pole coverage while the item is in the cursor. The build handler sets the placed interface demand to zero; the hidden native lamp remains the sole power consumer. Original simple-entity anchors remain available for existing saves and blueprints. Each rotatable floodlight uses an internal native lamp helper. Each helper provides a soft point glow at the lamp head, scaled with the rendered lamp artwork (Small 12, Medium 18, Large 24, Huge 30; intensity 0.4), and the directional beam, alongside electricity and darkness thresholds. The hidden lamp shares the visible anchor's collision footprint and selection box, with an empty collision mask. The matching selection box keeps the blue electric-coverage outline aligned with the visible floodlight, while the collision footprint lets a pole power it when any part overlaps the pole's supply area. Helper management is event-driven; there is no tick polling or periodic entity scan. The extra anchor adds entity and save-state overhead.
+New placements use an electric-energy-interface proxy with a 1W demand while the item is in the cursor. It provides Factorio's normal electric-pole coverage preview and is fast-replaced on build by one native LampPrototype; no visible anchor or hidden helper remains. The native lamp draws the tier's full power, owns the off/on artwork, darkness switching and directional beam, and uses the matching tier footprint for collision and selection. Since LampPrototype does not support native rotation, each tier has four cardinal variants; the normal Rotate and Reverse Rotate controls swap the selected lamp between them. The matching selection box keeps the blue electric-coverage outline aligned with the floodlight, while the collision footprint lets a pole power it when any part overlaps the pole's supply area.
+
+Legacy electrical and simple-entity anchors remain available for existing saves and blueprints. Those older anchors continue to use event-managed hidden lamp helpers and Always on settings; there is no tick polling or periodic entity scan. New native placements do not create that extra entity or save-state record.
+
+The `experiment/native-lamp-small` branch contains the all-tier implementation and its regression coverage. It remains isolated from `main`; no Mod Portal release is made until the expanded implementation has passed in-game validation.
 
 Editable artwork: [Blender models](../blender/README.md). Rendered sprites and icons are in `graphics/`.
 
@@ -30,6 +34,8 @@ Factorio 2.1.25, fixed-seed maps with 100, 500, or 1,000 Small floodlights. Thre
 | 1000 | 0.088898 | 0.098019 | 0.004271 | 0.004745 | 0.000062 | 0.000084 | 814,145 | 838,652 |
 
 At 1,000 lamps, the update overhead was about 0.0091 ms/tick and the save grew by 24,507 bytes. These are isolated headless results, not graphical measurements or a guarantee for large factories. [Full benchmark run](https://github.com/gbjnewman/pyLights/actions/runs/46814664361).
+
+These measurements cover the earlier anchor/helper implementation through v0.1.14. The all-tier native-lamp experiment has not yet been benchmarked, so no FPS or UPS improvement is claimed for it.
 
 ## Graphics benchmark
 

@@ -283,6 +283,46 @@ local function make_helper_prototype(tier, direction, icon)
   }
 end
 
+-- Single-entity implementation for every tier. LampPrototype supplies native
+-- power accounting, darkness switching and lighting. Factorio lamps are not
+-- rotatable, so each cardinal direction has its own prototype; the runtime
+-- Rotate input swaps between these variants.
+local function make_native_lamp_prototype(tier, direction, item_name, icon)
+  return {
+    type = "lamp",
+    name = item_name .. "-native-" .. direction.name,
+    icon = icon,
+    icon_size = floodlight_icon_size,
+    flags = {"placeable-player", "player-creation", "get-by-unit-number"},
+    is_military_target = false,
+    max_health = tier.health,
+    collision_box = make_collision_box(tier),
+    selection_box = make_selection_box(tier),
+    build_grid_size = tier.footprint % 2 == 0 and 2 or 1,
+    tile_width = tier.footprint == 4 and 4 or nil,
+    tile_height = tier.footprint == 4 and 4 or nil,
+    minable = {
+      mining_time = 0.2,
+      result = item_name
+    },
+    placeable_by = {item = item_name, count = 1},
+    fast_replaceable_group = item_name .. "-native-floodlight",
+    energy_source = {
+      type = "electric",
+      usage_priority = "lamp"
+    },
+    energy_usage_per_tick = tier.power,
+    darkness_for_all_lamps_on = 0.5,
+    darkness_for_all_lamps_off = 0.3,
+    always_on = false,
+    picture_off = make_picture_off(tier, direction),
+    picture_on = make_picture_on(tier, direction),
+    light = make_helper_light(tier, direction),
+    render_layer = "object",
+    secondary_draw_order = 0
+  }
+end
+
 local function make_legacy_anchor_prototype(tier, item_name, icon)
   return {
     type = "simple-entity-with-owner",
@@ -356,6 +396,17 @@ for _, tier in ipairs(tiers) do
   table.insert(prototypes, make_legacy_anchor_prototype(tier, item_name, icon))
   table.insert(prototypes, make_anchor_prototype(tier, item_name, icon))
 
+  local placement_anchor = make_anchor_prototype(tier, item_name, icon)
+  placement_anchor.name = item_name .. "-native-placement-anchor"
+  placement_anchor.fast_replaceable_group = item_name .. "-native-floodlight"
+  local place_result = placement_anchor.name
+  table.insert(prototypes, placement_anchor)
+
+  for _, direction in ipairs(directions) do
+    table.insert(prototypes,
+      make_native_lamp_prototype(tier, direction, item_name, icon))
+  end
+
   table.insert(prototypes, {
     type = "item",
     name = item_name,
@@ -363,7 +414,7 @@ for _, tier in ipairs(tiers) do
     icon_size = floodlight_icon_size,
     subgroup = "circuit-network",
     order = "a[light]-b[pylights]-" .. tier.order,
-    place_result = anchor_name,
+    place_result = place_result,
     stack_size = tier.stack_size
   })
 
@@ -388,6 +439,27 @@ table.insert(prototypes, {
   name = "pylights-open-settings",
   key_sequence = "",
   linked_game_control = "open-gui",
+  action = "lua",
+  consuming = "none"
+})
+
+-- Lamps cannot be rotated by Factorio itself. Intercept the normal controls
+-- only when a placed native floodlight is selected. Cursor placement remains
+-- the rotatable electric interface proxy.
+table.insert(prototypes, {
+  type = "custom-input",
+  name = "pylights-rotate-native-lamp",
+  key_sequence = "",
+  linked_game_control = "rotate",
+  action = "lua",
+  consuming = "none"
+})
+
+table.insert(prototypes, {
+  type = "custom-input",
+  name = "pylights-reverse-rotate-native-lamp",
+  key_sequence = "",
+  linked_game_control = "reverse-rotate",
   action = "lua",
   consuming = "none"
 })
