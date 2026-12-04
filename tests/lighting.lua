@@ -546,9 +546,18 @@ function tests.run(player, migrate_floodlight_research)
 
   -- Verify both linked rotation controls, health preservation, Always on and
   -- the settings GUI for every tier's native lamp.
+  player.cursor_stack.clear()
+  player.opened = nil
+  player.clear_selected_entity()
+
   for tier_index, tier in ipairs(tiers) do
     local native_lamp = native_lamp_cases[tier].north.lamp
     local native_lamp_position = native_lamp_cases[tier].north.position
+    assert(player.is_cursor_empty(),
+      "The cursor is not empty before rotating the native " .. tier .. " lamp")
+    player.update_selected_entity(native_lamp_position)
+    assert(player.selected == native_lamp,
+      "The native " .. tier .. " lamp is not selected at its test position")
     native_lamp.health = 42
     native_lamp.always_on = true
 
