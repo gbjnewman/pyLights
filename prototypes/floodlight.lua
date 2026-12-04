@@ -198,7 +198,7 @@ local function make_helper_light(tier, direction)
   local local_glow = {
     type = "basic",
     shift = head_shift,
-    size = 12 * tier.lamp_picture_scale,
+    size = 24 * tier.lamp_picture_scale,
     intensity = 0.4,
     color = {r = 1, g = 1, b = 1}
   }
