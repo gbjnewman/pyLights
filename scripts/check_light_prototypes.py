@@ -252,7 +252,7 @@ def check():
 
             assert glow.get("type", "basic") == "basic"
             assert close(glow.get("minimum_darkness", 0), 0)
-            expected_glow_size = 12 * spec["sprite_scale"]
+            expected_glow_size = 24 * spec["sprite_scale"]
             assert close(glow["size"], expected_glow_size), (
                 helper_name,
                 glow["size"],
