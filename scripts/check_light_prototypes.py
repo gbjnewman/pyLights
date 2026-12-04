@@ -76,6 +76,25 @@ def close(actual, expected):
     return abs(float(actual) - float(expected)) < 1e-6
 
 
+def bounding_box(value):
+    if isinstance(value, list):
+        points = value
+    elif isinstance(value, dict):
+        points = (value["left_top"], value["right_bottom"])
+    else:
+        raise AssertionError(f"Unexpected bounding box representation: {value!r}")
+
+    return tuple(vector(point) for point in points)
+
+
+def boxes_close(actual, expected):
+    return all(
+        close(actual_component, expected_component)
+        for actual_point, expected_point in zip(actual, expected)
+        for actual_component, expected_component in zip(actual_point, expected_point)
+    )
+
+
 def png_info(path):
     content = path.read_bytes()
     assert content[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]), (
@@ -221,6 +240,18 @@ def check():
         anchor = anchors[anchor_name]
         check_anchor_graphics(anchor, tier)
         assert int(anchor["max_health"]) == spec["health"]
+
+        collision_half_size = spec["footprint"] / 2 - 0.1
+        expected_collision_box = (
+            (-collision_half_size, -collision_half_size),
+            (collision_half_size, collision_half_size),
+        )
+        anchor_collision_box = bounding_box(anchor["collision_box"])
+        assert boxes_close(anchor_collision_box, expected_collision_box), (
+            anchor_name,
+            anchor_collision_box,
+            expected_collision_box,
+        )
         assert int(anchor["build_grid_size"]) == (2 if spec["footprint"] % 2 == 0 else 1)
 
         if spec["footprint"] == 4:
@@ -233,6 +264,12 @@ def check():
 
             helper = lamps[helper_name]
             check_helper_graphics(helper, tier, direction)
+            helper_collision_box = bounding_box(helper["collision_box"])
+            assert boxes_close(helper_collision_box, anchor_collision_box), (
+                helper_name,
+                helper_collision_box,
+                anchor_collision_box,
+            )
             assert helper["energy_usage_per_tick"] == spec["power"]
             assert helper["always_on"] is False
             assert close(helper["darkness_for_all_lamps_on"], 0.5)
@@ -333,6 +370,7 @@ def check():
     print("PASS: all 16 cone centres include forward displacement, lamp-head offsets, and mirrored north/south corrections.")
     print(f"PASS: the global light renderer search distance is {expected} tiles.")
     print("PASS: all 48 directional sprites and four icons exist as 256px RGBA PNGs.")
+    print("PASS: all 16 hidden lamps share the visible floodlight collision footprint for electric coverage.")
     print("PASS: helper entities are non-selectable, non-minable, non-blueprintable, and non-colliding.")
     print("PASS: native rotation, flip, clone, and destruction events are registered.")
     print("PASS: no custom Rotate input, tick polling, or runtime entity searches remain.")
