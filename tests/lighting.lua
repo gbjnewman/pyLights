@@ -432,7 +432,8 @@ local function create_partial_power_coverage_cases(surface, force)
   local native_lamp = assert(surface.create_entity({
     name = "pylights-small-native-north",
     position = native_lamp_position,
-    force = force
+    force = force,
+    snap_to_grid = false
   }), "Could not create the native Small lamp for partial-coverage testing")
   native_lamp.always_on = true
   assert(math.abs(native_lamp.position.x - native_pole.position.x) > supply_area_distance,
