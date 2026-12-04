@@ -20,7 +20,10 @@ local function find_anchor(surface, position, tier)
       {position[1] - 4, position[2] - 4},
       {position[1] + 4, position[2] + 4}
     },
-    name = "pylights-" .. tier .. "-anchor"
+    name = {
+      "pylights-" .. tier .. "-anchor-electric",
+      "pylights-" .. tier .. "-anchor"
+    }
   })
 
   return found[1]
@@ -158,9 +161,14 @@ local function test_event_filters()
     end
 
     for _, tier in ipairs(tiers) do
-      local anchor_name = "pylights-" .. tier .. "-anchor"
-      assert(names[anchor_name],
-        "Event filter is missing " .. anchor_name)
+      local item_name = "pylights-" .. tier
+      for _, anchor_name in ipairs({
+        item_name .. "-anchor",
+        item_name .. "-anchor-electric"
+      }) do
+        assert(names[anchor_name],
+          "Event filter is missing " .. anchor_name)
+      end
     end
   end
 end
@@ -180,12 +188,22 @@ local function test_prototypes()
 
   for _, tier in ipairs(tiers) do
     local item_name = "pylights-" .. tier
-    local anchor_name = item_name .. "-anchor"
+    local legacy_anchor_name = item_name .. "-anchor"
+    local anchor_name = item_name .. "-anchor-electric"
+    local item = assert(prototypes.item[item_name], "Missing player item " .. item_name)
+    local legacy_anchor = assert(prototypes.entity[legacy_anchor_name],
+      "Missing legacy anchor prototype " .. legacy_anchor_name)
+    local anchor = assert(prototypes.entity[anchor_name],
+      "Missing electrical anchor prototype " .. anchor_name)
 
-    assert(prototypes.item[item_name], "Missing player item " .. item_name)
-    assert(prototypes.entity[anchor_name], "Missing anchor prototype " .. anchor_name)
-    assert(prototypes.entity[anchor_name].type == "simple-entity-with-owner",
-      "The visible building is not a simple-entity-with-owner")
+    assert(item.place_result.name == anchor_name,
+      "The item does not place the electrical anchor")
+    assert(legacy_anchor.type == "simple-entity-with-owner",
+      "The legacy anchor prototype changed type")
+    assert(anchor.type == "electric-energy-interface",
+      "The visible placement anchor is not an electric energy interface")
+    assert(anchor.energy_usage > 0,
+      "The visible placement anchor does not register an electrical demand")
 
     for _, direction in ipairs(directions) do
       local helper_name = item_name .. "-lamp-" .. direction.name
@@ -248,7 +266,7 @@ local function create_partial_power_coverage_cases(surface, force)
       y = pole.position.y
     }
     local anchor = assert(surface.create_entity({
-      name = "pylights-" .. tier .. "-anchor",
+      name = "pylights-" .. tier .. "-anchor-electric",
       position = anchor_position,
       force = force,
       snap_to_grid = false
@@ -505,10 +523,10 @@ function tests.run(player, migrate_floodlight_research)
   local script_position = {16, 96}
   create_chunks(surface, script_position)
   local scripted_anchor = assert(surface.create_entity({
-    name = "pylights-small-anchor",
+    name = "pylights-small-anchor-electric",
     position = script_position,
     force = player.force
-  }), "Could not create the script-built anchor")
+  }), "Could not create the script-built electrical anchor")
   script.raise_script_built({entity = scripted_anchor})
   assert_helper(scripted_anchor, "small")
 
@@ -602,7 +620,7 @@ function tests.run(player, migrate_floodlight_research)
   -- constructing a separate robot network or space platform in this scenario.
   local robot_position = {32, 96}
   local robot_anchor = assert(surface.create_entity({
-    name = "pylights-medium-anchor",
+    name = "pylights-medium-anchor-electric",
     position = robot_position,
     force = player.force
   }), "Could not create the robot-built anchor")
@@ -611,7 +629,7 @@ function tests.run(player, migrate_floodlight_research)
 
   local platform_position = {48, 96}
   local platform_anchor = assert(surface.create_entity({
-    name = "pylights-large-anchor",
+    name = "pylights-large-anchor-electric",
     position = platform_position,
     force = player.force
   }), "Could not create the platform-built anchor")
@@ -623,8 +641,8 @@ function tests.run(player, migrate_floodlight_research)
   local ghost_position = {64, 96}
   local ghost = assert(surface.create_entity({
     name = "entity-ghost",
-    inner_name = "pylights-small-anchor",
-    inner_type = "simple-entity-with-owner",
+    inner_name = "pylights-small-anchor-electric",
+    inner_type = "electric-energy-interface",
     position = ghost_position,
     direction = defines.direction.west,
     force = player.force,
@@ -664,8 +682,11 @@ function tests.run(player, migrate_floodlight_research)
 
   for event_index, removal in ipairs(removal_events) do
     local position = {60 + event_index * 12, 96}
+    local anchor_name = event_index == 1
+      and "pylights-small-anchor"
+      or "pylights-small-anchor-electric"
     local anchor = assert(surface.create_entity({
-      name = "pylights-small-anchor",
+      name = anchor_name,
       position = position,
       force = player.force
     }), "Could not create an anchor for removal-event testing")
@@ -804,6 +825,8 @@ function tests.run(player, migrate_floodlight_research)
       for _, case in ipairs(power_coverage_cases) do
         assert(case.solar_panel.is_connected_to_electric_network(),
           "The test solar panel did not join the electric network for " .. case.tier)
+        assert(case.anchor.is_connected_to_electric_network(),
+          "The " .. case.tier .. " visible electrical anchor did not connect when only its footprint overlaps pole coverage")
         assert(case.helper.is_connected_to_electric_network(),
           "The " .. case.tier .. " hidden lamp did not connect when only its footprint overlaps pole coverage")
       end
