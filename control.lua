@@ -11,13 +11,20 @@ local anchor_names = {}
 local clone_names = {}
 
 for _, tier in ipairs(tiers) do
-  local anchor_name = "pylights-" .. tier .. "-anchor"
-  anchor_tiers[anchor_name] = tier
-  table.insert(anchor_names, anchor_name)
-  table.insert(clone_names, anchor_name)
+  local item_name = "pylights-" .. tier
+  local legacy_anchor_name = item_name .. "-anchor"
+  local electric_anchor_name = item_name .. "-anchor-electric"
+
+  -- Existing saves and blueprints can still contain the original anchor.
+  anchor_tiers[legacy_anchor_name] = tier
+  anchor_tiers[electric_anchor_name] = tier
+  table.insert(anchor_names, legacy_anchor_name)
+  table.insert(anchor_names, electric_anchor_name)
+  table.insert(clone_names, legacy_anchor_name)
+  table.insert(clone_names, electric_anchor_name)
 
   for _, direction in pairs(directions) do
-    table.insert(clone_names, "pylights-" .. tier .. "-lamp-" .. direction)
+    table.insert(clone_names, item_name .. "-lamp-" .. direction)
   end
 end
 
