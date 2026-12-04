@@ -595,6 +595,24 @@ function tests.run(player, migrate_floodlight_research)
   player.opened = nil
   native_settings.destroy()
 
+  local native_ghost_position = {128, 96}
+  local native_ghost = assert(surface.create_entity({
+    name = "entity-ghost",
+    inner_name = "pylights-small-native-west",
+    inner_type = "lamp",
+    position = native_ghost_position,
+    force = player.force,
+    expires = false
+  }), "Could not create a native Small lamp blueprint ghost")
+  local _, revived_native_lamp = native_ghost.revive({raise_revive = true})
+  assert(revived_native_lamp,
+    "The native Small lamp could not be revived from a blueprint ghost")
+  assert(revived_native_lamp.name == "pylights-small-native-west",
+    "Blueprint revival changed the native Small lamp direction")
+  assert(count_helpers(surface, native_ghost_position, "small") == 0,
+    "Blueprint revival created an unnecessary hidden helper")
+  revived_native_lamp.destroy()
+
   assert(count_helpers(surface, native_lamp_position, "small") == 0,
     "Native lamp rotation created a hidden helper")
 
