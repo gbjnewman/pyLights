@@ -3,7 +3,7 @@ local directional_light_size = 2
 local cone_picture_size = 200
 local pixels_per_tile = 32
 local cone_tip_fade_overlap = 0.5
--- The visible electrical interface accounts for 1W of the tier total.
+-- Non-zero only in the placement ghost; runtime sets the visible interface demand to zero.
 local placement_indicator_power_watts = 1
 
 local function make_light_cone(scale)
@@ -40,7 +40,6 @@ local tiers = {
     footprint = 1,
     beam_scale = 2.5,
     power = "5kW",
-    power_watts = 5000,
     health = 100,
     lamp_picture_scale = 0.5,
     lamp_head_pixels = {north = {0, -44}, east = {13, -33}, south = {0, -21}, west = {-13, -32}},
@@ -59,7 +58,6 @@ local tiers = {
     footprint = 2,
     beam_scale = 5,
     power = "20kW",
-    power_watts = 20000,
     health = 150,
     lamp_picture_scale = 0.75,
     lamp_head_pixels = {north = {0, -55}, east = {12, -45}, south = {0, -35}, west = {-12, -45}},
@@ -80,7 +78,6 @@ local tiers = {
     footprint = 3,
     beam_scale = 7.5,
     power = "45kW",
-    power_watts = 45000,
     health = 200,
     lamp_picture_scale = 1,
     lamp_head_pixels = {north = {0, -47}, east = {10, -37}, south = {0, -29}, west = {-10, -38}},
@@ -106,7 +103,6 @@ local tiers = {
     footprint = 4,
     beam_scale = 10,
     power = "110kW",
-    power_watts = 110000,
     health = 300,
     lamp_picture_scale = 1.25,
     lamp_head_pixels = {north = {0, -47}, east = {10, -38}, south = {0, -31}, west = {-11, -40}},
@@ -262,7 +258,7 @@ local function make_helper_prototype(tier, direction, icon)
       type = "electric",
       usage_priority = "lamp"
     },
-    energy_usage_per_tick = (tier.power_watts - placement_indicator_power_watts) .. "W",
+    energy_usage_per_tick = tier.power,
     darkness_for_all_lamps_on = 0.5,
     darkness_for_all_lamps_off = 0.3,
     always_on = false,
