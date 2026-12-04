@@ -437,7 +437,7 @@ def check():
                 if "result" in minable:
                     assert minable["result"] == item_name
                 else:
-                    products = minable.get("products", [])
+                    products = minable.get("results", minable.get("products", []))
                     assert any(product.get("name") == item_name for product in products), (
                         native_name,
                         minable,
