@@ -17,7 +17,6 @@ TIERS = {
         "north_shift_x": 0,
         "south_shift_x": 0,
         "power": "5kW",
-        "power_watts": 5000,
         "health": 100,
     },
     "medium": {
@@ -28,7 +27,6 @@ TIERS = {
         "north_shift_x": -0.25,
         "south_shift_x": 0.25,
         "power": "20kW",
-        "power_watts": 20000,
         "health": 150,
     },
     "large": {
@@ -39,7 +37,6 @@ TIERS = {
         "north_shift_x": -0.375,
         "south_shift_x": 0.375,
         "power": "45kW",
-        "power_watts": 45000,
         "health": 200,
     },
     "huge": {
@@ -50,7 +47,6 @@ TIERS = {
         "north_shift_x": -0.5,
         "south_shift_x": 0.5,
         "power": "110kW",
-        "power_watts": 110000,
         "health": 300,
     },
 }
@@ -296,19 +292,10 @@ def check():
                 helper_collision_box,
                 anchor_collision_box,
             )
-            expected_helper_power = f"{spec['power_watts'] - 1}W"
-            assert helper["energy_usage_per_tick"] == expected_helper_power, (
+            assert helper["energy_usage_per_tick"] == spec["power"], (
                 helper_name,
                 helper["energy_usage_per_tick"],
-                expected_helper_power,
-            )
-            helper_power_watts = int(helper["energy_usage_per_tick"][:-1])
-            anchor_power_watts = int(anchor["energy_usage"][:-1])
-            assert helper_power_watts + anchor_power_watts == spec["power_watts"], (
-                tier,
-                helper_power_watts,
-                anchor_power_watts,
-                spec["power_watts"],
+                spec["power"],
             )
             assert helper["always_on"] is False
             assert close(helper["darkness_for_all_lamps_on"], 0.5)
@@ -410,7 +397,7 @@ def check():
     print(f"PASS: the global light renderer search distance is {expected} tiles.")
     print("PASS: all 48 directional sprites and four icons exist as 256px RGBA PNGs.")
     print("PASS: all four visible placement anchors are electrical consumers and retain legacy anchor prototypes.")
-    print("PASS: the 1W placement-preview demand plus hidden-lamp demand preserves each tier's exact total power.")
+    print("PASS: each placement anchor has an electrical preview demand; the hidden lamp retains the tier's full rated power.")
     print("PASS: all 16 hidden lamps share the visible floodlight collision footprint for electric coverage.")
     print("PASS: helper entities are non-selectable, non-minable, non-blueprintable, and non-colliding.")
     print("PASS: native rotation, flip, clone, and destruction events are registered.")
