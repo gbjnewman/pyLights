@@ -1,0 +1,12 @@
+{
+  "name": "pylights-placement-preview-test",
+  "version": "0.1.0",
+  "title": "pyLights Placement Preview Test",
+  "author": "pybren",
+  "factorio_version": "2.1",
+  "dependencies": [
+    "base >= 2.1.0",
+    "pylights >= 0.1.15"
+  ],
+  "description": "Temporary diagnostic items for testing electric-pole placement coverage previews."
+}
