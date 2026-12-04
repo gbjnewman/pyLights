@@ -7,17 +7,26 @@ local directions = {
 
 local tiers = {"small", "medium", "large", "huge"}
 local anchor_tiers = {}
+local electric_anchor_names = {}
 local anchor_names = {}
 local clone_names = {}
 
 for _, tier in ipairs(tiers) do
-  local anchor_name = "pylights-" .. tier .. "-anchor"
-  anchor_tiers[anchor_name] = tier
-  table.insert(anchor_names, anchor_name)
-  table.insert(clone_names, anchor_name)
+  local item_name = "pylights-" .. tier
+  local legacy_anchor_name = item_name .. "-anchor"
+  local electric_anchor_name = item_name .. "-anchor-electric"
+
+  -- Keep the original anchor prototype for existing saves and blueprints.
+  anchor_tiers[legacy_anchor_name] = tier
+  anchor_tiers[electric_anchor_name] = tier
+  electric_anchor_names[electric_anchor_name] = true
+  table.insert(anchor_names, legacy_anchor_name)
+  table.insert(anchor_names, electric_anchor_name)
+  table.insert(clone_names, legacy_anchor_name)
+  table.insert(clone_names, electric_anchor_name)
 
   for _, direction in pairs(directions) do
-    table.insert(clone_names, "pylights-" .. tier .. "-lamp-" .. direction)
+    table.insert(clone_names, item_name .. "-lamp-" .. direction)
   end
 end
 
@@ -82,6 +91,12 @@ end
 local function sync_helper(anchor, player_index)
   if not (anchor and anchor.valid and anchor.unit_number) then
     return
+  end
+
+  -- The interface only needs a demand while it is a placement ghost. The
+  -- hidden native lamp is the sole consumer after the anchor is built.
+  if electric_anchor_names[anchor.name] then
+    anchor.power_usage = 0
   end
 
   local tier = anchor_tiers[anchor.name]
