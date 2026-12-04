@@ -311,8 +311,8 @@ local function test_prototypes()
         assert(not native_lamp.supports_direction,
           "Native Small lamp unexpectedly supports engine rotation")
         assert(math.abs(native_lamp.get_max_energy_usage() - 5000 / 60) < 0.01)
-        assert(native_lamp.darkness_for_all_lamps_on == 0.5)
-        assert(native_lamp.darkness_for_all_lamps_off == 0.3)
+        assert(math.abs(native_lamp.darkness_for_all_lamps_on - 0.5) < 0.001)
+        assert(math.abs(native_lamp.darkness_for_all_lamps_off - 0.3) < 0.001)
         assert(native_lamp.fast_replaceable_group == "pylights-small-native-floodlight")
       end
     end
