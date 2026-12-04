@@ -433,8 +433,21 @@ def check():
                 assert native["always_on"] is False
                 assert close(native["darkness_for_all_lamps_on"], 0.5)
                 assert close(native["darkness_for_all_lamps_off"], 0.3)
-                assert native["minable"]["result"] == item_name
-                assert native["placeable_by"] == {"item": item_name, "count": 1}
+                minable = native["minable"]
+                if "result" in minable:
+                    assert minable["result"] == item_name
+                else:
+                    products = minable.get("products", [])
+                    assert any(product.get("name") == item_name for product in products), (
+                        native_name,
+                        minable,
+                    )
+
+                placeable_by = native["placeable_by"]
+                if isinstance(placeable_by, list):
+                    assert {"item": item_name, "count": 1} in placeable_by
+                else:
+                    assert placeable_by == {"item": item_name, "count": 1}
                 assert native["fast_replaceable_group"] == (
                     f"{item_name}-native-floodlight"
                 )
