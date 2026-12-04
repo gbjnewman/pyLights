@@ -410,6 +410,43 @@ local function create_partial_power_coverage_cases(surface, force)
     })
   end
 
+  -- The experimental Small lamp must also connect when only its footprint,
+  -- rather than its centre, overlaps the pole supply area.
+  local native_pole_position = {x = 160, y = 224}
+  create_chunks(surface, {native_pole_position.x, native_pole_position.y})
+  local native_pole = assert(surface.create_entity({
+    name = "small-electric-pole",
+    position = native_pole_position,
+    force = force
+  }), "Could not create the native Small test pole")
+  local native_solar_panel = assert(surface.create_entity({
+    name = "solar-panel",
+    position = {native_pole.position.x, native_pole.position.y + 2},
+    force = force
+  }), "Could not create the native Small test solar panel")
+  local native_collision_half_size = footprints.small / 2 - 0.1
+  local native_lamp_position = {
+    x = native_pole.position.x + supply_area_distance + native_collision_half_size - 0.2,
+    y = native_pole.position.y
+  }
+  local native_lamp = assert(surface.create_entity({
+    name = "pylights-small-native-north",
+    position = native_lamp_position,
+    force = force
+  }), "Could not create the native Small lamp for partial-coverage testing")
+  native_lamp.always_on = true
+  assert(math.abs(native_lamp.position.x - native_pole.position.x) > supply_area_distance,
+    "The native Small lamp centre is not outside pole coverage")
+  assert(math.abs(native_lamp.position.x - native_pole.position.x)
+    - native_collision_half_size < supply_area_distance,
+    "The native Small lamp footprint does not overlap pole coverage")
+
+  cases.native_small = {
+    pole = native_pole,
+    solar_panel = native_solar_panel,
+    lamp = native_lamp
+  }
+
   return cases
 end
 
@@ -1012,6 +1049,11 @@ function tests.run(player, migrate_floodlight_research)
           "The " .. case.tier .. " hidden lamp did not connect when only its footprint overlaps pole coverage")
       end
 
+      assert(power_coverage_cases.native_small.solar_panel.is_connected_to_electric_network(),
+        "The native Small test solar panel did not join the electric network")
+      assert(power_coverage_cases.native_small.lamp.is_connected_to_electric_network(),
+        "The native Small lamp did not connect when only its footprint overlaps pole coverage")
+
       for index, tier in ipairs(tiers) do
         assert(count_helpers(surface, {16 * index, 128}, tier) == 0,
           "Plain destruction left a private lamp")
@@ -1022,6 +1064,9 @@ function tests.run(player, migrate_floodlight_research)
         case.pole.destroy()
         case.solar_panel.destroy()
       end
+      power_coverage_cases.native_small.lamp.destroy()
+      power_coverage_cases.native_small.pole.destroy()
+      power_coverage_cases.native_small.solar_panel.destroy()
     end)
 
     if not success then
