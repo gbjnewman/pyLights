@@ -202,7 +202,7 @@ local function test_prototypes()
       "The legacy anchor prototype changed type")
     assert(anchor.type == "electric-energy-interface",
       "The visible placement anchor is not an electric energy interface")
-    assert(anchor.energy_usage > 0,
+    assert(anchor.get_max_energy_usage() > 0,
       "The visible placement anchor does not register an electrical demand")
 
     for _, direction in ipairs(directions) do
