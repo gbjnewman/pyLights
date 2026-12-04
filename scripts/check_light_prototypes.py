@@ -155,7 +155,7 @@ def check_anchor_graphics(anchor, tier):
         base_path = (
             f"__pylights__/graphics/entity/floodlight/{tier}/{direction}"
         )
-        layers = anchor["picture"][direction].get("layers")
+        layers = anchor["pictures"][direction].get("layers")
         assert layers is not None, f"Missing anchor picture layers: {tier}-{direction}"
         assert len(layers) == 2, f"Expected body and shadow layers: {tier}-{direction}"
 
@@ -221,7 +221,8 @@ def check():
     extended = len(sys.argv) < 3 or sys.argv[2] == "on"
     expected = 128 if extended else 20
     assert light_search_distance == expected, (light_search_distance, expected)
-    anchors = data["simple-entity-with-owner"]
+    anchors = data["electric-energy-interface"]
+    legacy_anchors = data["simple-entity-with-owner"]
     lamps = data["lamp"]
     items = data["item"]
     recipes = data["recipe"]
@@ -231,12 +232,16 @@ def check():
 
     for tier, spec in TIERS.items():
         item_name = f"pylights-{tier}"
-        anchor_name = f"{item_name}-anchor"
+        legacy_anchor_name = f"{item_name}-anchor"
+        anchor_name = f"{item_name}-anchor-electric"
         expected_icon = f"__pylights__/graphics/icons/floodlight-{tier}.png"
 
         assert item_name in items, f"Missing item: {item_name}"
         assert item_name in recipes, f"Missing recipe: {item_name}"
-        assert anchor_name in anchors, f"Missing visible anchor: {anchor_name}"
+        assert legacy_anchor_name in legacy_anchors, (
+            f"Missing legacy anchor for existing saves/blueprints: {legacy_anchor_name}"
+        )
+        assert anchor_name in anchors, f"Missing electrical placement anchor: {anchor_name}"
         assert items[item_name]["place_result"] == anchor_name
         assert items[item_name]["icon"] == expected_icon
         assert int(items[item_name]["icon_size"]) == ICON_SIZE
@@ -244,8 +249,13 @@ def check():
         assert int(recipes[item_name]["icon_size"]) == ICON_SIZE
 
         anchor = anchors[anchor_name]
+        legacy_anchor = legacy_anchors[legacy_anchor_name]
         check_anchor_graphics(anchor, tier)
         assert int(anchor["max_health"]) == spec["health"]
+        assert anchor["energy_source"]["type"] == "electric"
+        assert anchor["energy_source"]["usage_priority"] == "secondary-input"
+        assert anchor["energy_source"]["buffer_capacity"] == "1J"
+        assert anchor["energy_usage"] == "1W"
 
         collision_half_size = spec["footprint"] / 2 - 0.1
         expected_collision_box = (
@@ -258,6 +268,12 @@ def check():
             anchor_collision_box,
             expected_collision_box,
         )
+        legacy_collision_box = bounding_box(legacy_anchor["collision_box"])
+        assert boxes_close(legacy_collision_box, expected_collision_box), (
+            legacy_anchor_name,
+            legacy_collision_box,
+            expected_collision_box,
+        )
 
         selection_half_size = spec["footprint"] / 2
         expected_selection_box = (
@@ -268,6 +284,12 @@ def check():
         assert boxes_close(anchor_selection_box, expected_selection_box), (
             anchor_name,
             anchor_selection_box,
+            expected_selection_box,
+        )
+        legacy_selection_box = bounding_box(legacy_anchor["selection_box"])
+        assert boxes_close(legacy_selection_box, expected_selection_box), (
+            legacy_anchor_name,
+            legacy_selection_box,
             expected_selection_box,
         )
 
@@ -387,7 +409,7 @@ def check():
     assert "find_entities_filtered" not in control
     assert "player.update_selected_entity(event.cursor_position)" in control
 
-    print("PASS: four player-facing items place native-rotatable anchors.")
+    print("PASS: four player-facing items place electrical preview anchors; legacy anchors remain available.")
     print("PASS: four anchor prototypes use the correct cardinal off and shadow artwork.")
     print("PASS: all 16 internal lamp helpers use the matching lit artwork.")
     print("PASS: all 16 helpers retain tier power, darkness thresholds, cone scales, and cardinal orientations.")
@@ -396,6 +418,7 @@ def check():
     print(f"PASS: the global light renderer search distance is {expected} tiles.")
     print("PASS: all 48 directional sprites and four icons exist as 256px RGBA PNGs.")
     print("PASS: all 16 hidden lamps share the visible floodlight collision and selection boxes.")
+    print("PASS: placement anchors have a 1W preview demand and retain legacy prototypes.")
     print("PASS: helper entities are non-selectable, non-minable, non-blueprintable, and non-colliding.")
     print("PASS: native rotation, flip, clone, and destruction events are registered.")
     print("PASS: no custom Rotate input, tick polling, or runtime entity searches remain.")
