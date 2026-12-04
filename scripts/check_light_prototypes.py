@@ -80,7 +80,10 @@ def bounding_box(value):
     if isinstance(value, list):
         points = value
     elif isinstance(value, dict):
-        points = (value["left_top"], value["right_bottom"])
+        if "left_top" in value and "right_bottom" in value:
+            points = (value["left_top"], value["right_bottom"])
+        else:
+            points = (value["1"], value["2"])
     else:
         raise AssertionError(f"Unexpected bounding box representation: {value!r}")
 
@@ -88,10 +91,13 @@ def bounding_box(value):
 
 
 def boxes_close(actual, expected):
-    return all(
-        close(actual_component, expected_component)
+    return len(actual) == len(expected) == 2 and all(
+        len(actual_point) == len(expected_point) == 2
+        and all(
+            close(actual_component, expected_component)
+            for actual_component, expected_component in zip(actual_point, expected_point)
+        )
         for actual_point, expected_point in zip(actual, expected)
-        for actual_component, expected_component in zip(actual_point, expected_point)
     )
 
 
