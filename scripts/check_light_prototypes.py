@@ -302,7 +302,14 @@ def check():
                 helper["energy_usage_per_tick"],
                 expected_helper_power,
             )
-            assert spec["power_watts"] == spec["power_watts"] - 1 + 1
+            helper_power_watts = int(helper["energy_usage_per_tick"][:-1])
+            anchor_power_watts = int(anchor["energy_usage"][:-1])
+            assert helper_power_watts + anchor_power_watts == spec["power_watts"], (
+                tier,
+                helper_power_watts,
+                anchor_power_watts,
+                spec["power_watts"],
+            )
             assert helper["always_on"] is False
             assert close(helper["darkness_for_all_lamps_on"], 0.5)
             assert close(helper["darkness_for_all_lamps_off"], 0.3)
