@@ -15,15 +15,20 @@ local function create_chunks(surface, position)
 end
 
 local function find_anchor(surface, position, tier)
+  local names = {
+    "pylights-" .. tier .. "-anchor-electric",
+    "pylights-" .. tier .. "-anchor"
+  }
+  if tier == "small" then
+    table.insert(names, "pylights-small-native-placement-anchor")
+  end
+
   local found = surface.find_entities_filtered({
     area = {
       {position[1] - 4, position[2] - 4},
       {position[1] + 4, position[2] + 4}
     },
-    name = {
-      "pylights-" .. tier .. "-anchor-electric",
-      "pylights-" .. tier .. "-anchor"
-    }
+    name = names
   })
 
   return found[1]
@@ -532,6 +537,26 @@ function tests.run(player, migrate_floodlight_research)
     "Reverse Rotate did not restore the previous native lamp direction")
   assert(native_lamp_north.always_on,
     "Reverse rotation did not preserve Always on")
+
+  invoke_handler("pylights-open-settings", {
+    player_index = player.index,
+    cursor_position = native_lamp_position,
+    in_gui = false
+  })
+  local native_settings = assert(player.gui.screen["pylights-settings-frame"],
+    "The native Small lamp did not open the settings panel")
+  local native_always_on = assert(native_settings["pylights-settings-always-on"],
+    "The native lamp settings panel has no Always on checkbox")
+  native_always_on.state = false
+  invoke_handler(defines.events.on_gui_checked_state_changed, {
+    element = native_always_on,
+    player_index = player.index
+  })
+  assert(not native_lamp_north.always_on,
+    "The native lamp GUI did not update Always on")
+  player.opened = nil
+  native_settings.destroy()
+
   assert(count_helpers(surface, native_lamp_position, "small") == 0,
     "Native lamp rotation created a hidden helper")
 
