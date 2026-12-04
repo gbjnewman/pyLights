@@ -258,6 +258,19 @@ def check():
             anchor_collision_box,
             expected_collision_box,
         )
+
+        selection_half_size = spec["footprint"] / 2
+        expected_selection_box = (
+            (-selection_half_size, -selection_half_size),
+            (selection_half_size, selection_half_size),
+        )
+        anchor_selection_box = bounding_box(anchor["selection_box"])
+        assert boxes_close(anchor_selection_box, expected_selection_box), (
+            anchor_name,
+            anchor_selection_box,
+            expected_selection_box,
+        )
+
         assert int(anchor["build_grid_size"]) == (2 if spec["footprint"] % 2 == 0 else 1)
 
         if spec["footprint"] == 4:
@@ -275,6 +288,12 @@ def check():
                 helper_name,
                 helper_collision_box,
                 anchor_collision_box,
+            )
+            helper_selection_box = bounding_box(helper["selection_box"])
+            assert boxes_close(helper_selection_box, anchor_selection_box), (
+                helper_name,
+                helper_selection_box,
+                anchor_selection_box,
             )
             assert helper["energy_usage_per_tick"] == spec["power"]
             assert helper["always_on"] is False
@@ -376,7 +395,7 @@ def check():
     print("PASS: all 16 cone centres include forward displacement, lamp-head offsets, and mirrored north/south corrections.")
     print(f"PASS: the global light renderer search distance is {expected} tiles.")
     print("PASS: all 48 directional sprites and four icons exist as 256px RGBA PNGs.")
-    print("PASS: all 16 hidden lamps share the visible floodlight collision footprint for electric coverage.")
+    print("PASS: all 16 hidden lamps share the visible floodlight collision and selection boxes.")
     print("PASS: helper entities are non-selectable, non-minable, non-blueprintable, and non-colliding.")
     print("PASS: native rotation, flip, clone, and destruction events are registered.")
     print("PASS: no custom Rotate input, tick polling, or runtime entity searches remain.")

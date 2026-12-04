@@ -228,6 +228,15 @@ local function make_collision_box(tier)
   }
 end
 
+local function make_selection_box(tier)
+  local half_size = tier.footprint / 2
+
+  return {
+    {-half_size, -half_size},
+    {half_size, half_size}
+  }
+end
+
 local function make_helper_prototype(tier, direction, icon)
   return {
     type = "lamp",
@@ -250,7 +259,7 @@ local function make_helper_prototype(tier, direction, icon)
     is_military_target = false,
     max_health = 1,
     collision_box = make_collision_box(tier),
-    selection_box = {{0, 0}, {0, 0}},
+    selection_box = make_selection_box(tier),
     collision_mask = {layers = {}},
     energy_source = {
       type = "electric",
@@ -274,8 +283,6 @@ local function make_helper_prototype(tier, direction, icon)
 end
 
 local function make_anchor_prototype(tier, item_name, icon)
-  local half_size = tier.footprint / 2
-
   return {
     type = "simple-entity-with-owner",
     name = item_name .. "-anchor",
@@ -285,10 +292,7 @@ local function make_anchor_prototype(tier, item_name, icon)
     is_military_target = false,
     max_health = tier.health,
     collision_box = make_collision_box(tier),
-    selection_box = {
-      {-half_size, -half_size},
-      {half_size, half_size}
-    },
+    selection_box = make_selection_box(tier),
     build_grid_size = tier.footprint % 2 == 0 and 2 or 1,
     tile_width = tier.footprint == 4 and 4 or nil,
     tile_height = tier.footprint == 4 and 4 or nil,
