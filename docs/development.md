@@ -2,7 +2,7 @@
 
 ## Implementation
 
-Each rotatable floodlight anchor uses an internal native lamp helper. Each helper provides a soft point glow (size 6, intensity 0.4) at the lamp head and the directional beam, alongside electricity and darkness thresholds. Helper management is event-driven; there is no tick polling or periodic entity scan. The extra anchor adds entity and save-state overhead.
+Each rotatable floodlight anchor uses an internal native lamp helper. Each helper provides a soft point glow at the lamp head, scaled with the rendered lamp artwork (Small 6, Medium 9, Large 12, Huge 15; intensity 0.4), and the directional beam, alongside electricity and darkness thresholds. Helper management is event-driven; there is no tick polling or periodic entity scan. The extra anchor adds entity and save-state overhead.
 
 Editable artwork: [Blender models](../blender/README.md). Rendered sprites and icons are in `graphics/`.
 
