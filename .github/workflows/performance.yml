@@ -3,7 +3,7 @@ name: Factorio Performance Benchmark
 on:
   push:
     branches:
-      - implementation/native-rotatable-floodlights
+      - main
     paths:
       - ".github/workflows/performance.yml"
       - "control.lua"
@@ -16,19 +16,19 @@ permissions:
 
 jobs:
   benchmark:
-    name: Factorio 2.1.25 entity overhead benchmark
+    name: Factorio 2.1.25 native vs legacy simulation benchmark
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
-      - name: Check out repository
+      - name: Check out native implementation
         uses: actions/checkout@v7
 
-      - name: Check out previous implementation
+      - name: Check out pre-native implementation
         uses: actions/checkout@v7
         with:
-          ref: 441e7d11add00d0171cfff35d8de38c0327967ad
-          path: benchmark-baseline
+          ref: 543dedd6a7ac461d6c058d95b1552355d0579d00
+          path: benchmark-legacy
 
       - name: Cache Factorio headless
         id: factorio-cache
@@ -50,6 +50,7 @@ jobs:
           mkdir -p factorio-benchmark-data-dir/mods
           mkdir -p factorio-benchmark-data-dir/saves
           mkdir -p benchmark-results
+          printf 'native_commit=%s\nlegacy_commit=%s\n' "$GITHUB_SHA" "543dedd6a7ac461d6c058d95b1552355d0579d00" > benchmark-results/metadata.txt
           cat > factorio-benchmark-data-dir/mods/mod-list.json <<'JSON'
           {
             "mods": [
@@ -61,7 +62,7 @@ jobs:
           cat > factorio-benchmark-data-dir/server-settings.json <<'JSON'
           {
             "name": "pyLights performance benchmark",
-            "description": "Temporary headless entity-overhead benchmark",
+            "description": "Native lamp versus legacy anchor/helper simulation benchmark",
             "tags": [],
             "max_players": 1,
             "visibility": {"public": false, "lan": false},
@@ -97,95 +98,103 @@ jobs:
         run: |
           mkdir -p factorio-benchmark-data-dir/scenarios
 
-          for mode in baseline new; do
-            if [ "$mode" = baseline ]; then
-              ln -sfn "$GITHUB_WORKSPACE/benchmark-baseline" factorio-benchmark-data-dir/mods/pylights
+          for mode in legacy native; do
+            if [ "$mode" = legacy ]; then
+              ln -sfn "$GITHUB_WORKSPACE/benchmark-legacy" factorio-benchmark-data-dir/mods/pylights
             else
               ln -sfn "$GITHUB_WORKSPACE" factorio-benchmark-data-dir/mods/pylights
             fi
-            for count in 100 500 1000; do
-              scenario_name="pylights-benchmark-$mode-$count"
-              scenario_dir="factorio-benchmark-data-dir/scenarios/$scenario_name"
-              mkdir -p "$scenario_dir"
 
-              sed \
-                -e "s/local mode = \"baseline\"/local mode = \"$mode\"/" \
-                -e "s/local count = 100/local count = $count/" \
-                tests/benchmark-scenario/control.lua > "$scenario_dir/control.lua"
+            for tier in small medium large huge; do
+              for count in 100 500 1000; do
+                scenario_name="pylights-benchmark-$mode-$tier-$count"
+                scenario_dir="factorio-benchmark-data-dir/scenarios/$scenario_name"
+                mkdir -p "$scenario_dir"
 
-              echo "Creating $mode save with $count floodlights"
-              save_name="pylights-benchmark-$mode-$count"
-              save_path="$PWD/factorio-benchmark-data-dir/saves/$save_name.zip"
+                sed \
+                  -e "s/local mode = \"legacy\"/local mode = \"$mode\"/" \
+                  -e "s/local tier = \"small\"/local tier = \"$tier\"/" \
+                  -e "s/local count = 100/local count = $count/" \
+                  tests/benchmark-scenario/control.lua > "$scenario_dir/control.lua"
 
-              stdin_fifo="$PWD/factorio-benchmark-data-dir/server-stdin"
-              rm -f "$stdin_fifo"
-              mkfifo "$stdin_fifo"
-              tail -f /dev/null > "$stdin_fifo" &
-              stdin_pid=$!
+                echo "Creating $mode $tier save with $count floodlights"
+                save_name="pylights-benchmark-$mode-$tier-$count"
+                save_path="$PWD/factorio-benchmark-data-dir/saves/$save_name.zip"
 
-              factorio \
-                --executable-path "$HOME/factorio/bin/x64/" \
-                --mod-directory "$PWD/factorio-benchmark-data-dir/mods" \
-                -c "$PWD/factorio-benchmark-data-dir/config.ini" \
-                --server-settings "$PWD/factorio-benchmark-data-dir/server-settings.json" \
-                --map-gen-seed 123456 \
-                --start-server-load-scenario "$scenario_name" \
-                < "$stdin_fifo" \
-                > "benchmark-results/create-$mode-$count.log" 2>&1 &
-              server_pid=$!
+                stdin_fifo="$PWD/factorio-benchmark-data-dir/server-stdin"
+                rm -f "$stdin_fifo"
+                mkfifo "$stdin_fifo"
+                tail -f /dev/null > "$stdin_fifo" &
+                stdin_pid=$!
 
-              for attempt in $(seq 1 30); do
-                if [ -s "$save_path" ]; then
-                  break
-                fi
+                factorio \
+                  --executable-path "$HOME/factorio/bin/x64/" \
+                  --mod-directory "$PWD/factorio-benchmark-data-dir/mods" \
+                  -c "$PWD/factorio-benchmark-data-dir/config.ini" \
+                  --server-settings "$PWD/factorio-benchmark-data-dir/server-settings.json" \
+                  --map-gen-seed 123456 \
+                  --start-server-load-scenario "$scenario_name" \
+                  < "$stdin_fifo" \
+                  > "benchmark-results/create-$mode-$tier-$count.log" 2>&1 &
+                server_pid=$!
 
-                if ! kill -0 "$server_pid" 2>/dev/null; then
-                  break
+                for attempt in $(seq 1 60); do
+                  if [ -s "$save_path" ]; then
+                    break
+                  fi
+
+                  if ! kill -0 "$server_pid" 2>/dev/null; then
+                    break
+                  fi
+
+                  sleep 1
+                done
+
+                if [ ! -s "$save_path" ]; then
+                  cat "benchmark-results/create-$mode-$tier-$count.log"
+                  kill "$server_pid" "$stdin_pid" 2>/dev/null || true
+                  wait "$server_pid" 2>/dev/null || true
+                  wait "$stdin_pid" 2>/dev/null || true
+                  rm -f "$stdin_fifo"
+                  exit 1
                 fi
 
                 sleep 1
-              done
-
-              if [ ! -s "$save_path" ]; then
-                cat "benchmark-results/create-$mode-$count.log"
                 kill "$server_pid" "$stdin_pid" 2>/dev/null || true
                 wait "$server_pid" 2>/dev/null || true
                 wait "$stdin_pid" 2>/dev/null || true
                 rm -f "$stdin_fifo"
-                exit 1
-              fi
-
-              sleep 1
-              kill "$server_pid" "$stdin_pid" 2>/dev/null || true
-              wait "$server_pid" 2>/dev/null || true
-              wait "$stdin_pid" 2>/dev/null || true
-              rm -f "$stdin_fifo"
+              done
             done
           done
+
           find factorio-benchmark-data-dir/saves -maxdepth 1 -type f -print
 
-      - name: Benchmark baseline and anchor/helper implementations
+      - name: Benchmark legacy and native implementations
         run: |
-          for mode in baseline new; do
-            if [ "$mode" = baseline ]; then
-              ln -sfn "$GITHUB_WORKSPACE/benchmark-baseline" factorio-benchmark-data-dir/mods/pylights
+          for mode in legacy native; do
+            if [ "$mode" = legacy ]; then
+              ln -sfn "$GITHUB_WORKSPACE/benchmark-legacy" factorio-benchmark-data-dir/mods/pylights
             else
               ln -sfn "$GITHUB_WORKSPACE" factorio-benchmark-data-dir/mods/pylights
             fi
-            for count in 100 500 1000; do
-              save="$PWD/factorio-benchmark-data-dir/saves/pylights-benchmark-$mode-$count.zip"
-              test -s "$save"
 
-              echo "Benchmarking $mode with $count floodlights"
-              factorio \
-                --executable-path "$HOME/factorio/bin/x64/" \
-                --mod-directory "$PWD/factorio-benchmark-data-dir/mods" \
-                -c "$PWD/factorio-benchmark-data-dir/config.ini" \
-                --benchmark "$save" \
-                --benchmark-ticks 3600 \
-                --benchmark-runs 3 \
-                --benchmark-verbose all \
-                > "benchmark-results/$mode-$count.log" 2>&1
+            for tier in small medium large huge; do
+              for count in 100 500 1000; do
+                save="$PWD/factorio-benchmark-data-dir/saves/pylights-benchmark-$mode-$tier-$count.zip"
+                test -s "$save"
+
+                echo "Benchmarking $mode $tier with $count floodlights"
+                factorio \
+                  --executable-path "$HOME/factorio/bin/x64/" \
+                  --mod-directory "$PWD/factorio-benchmark-data-dir/mods" \
+                  -c "$PWD/factorio-benchmark-data-dir/config.ini" \
+                  --benchmark "$save" \
+                  --benchmark-ticks 3600 \
+                  --benchmark-runs 3 \
+                  --benchmark-verbose all \
+                  > "benchmark-results/$mode-$tier-$count.log" 2>&1
+              done
             done
           done
 
@@ -196,26 +205,98 @@ jobs:
           import pathlib
           import statistics
 
-          print("mode,count,samples,whole_update_ms,entity_update_ms,script_update_ms,save_bytes")
-          for mode in ("baseline", "new"):
-              for count in (100, 500, 1000):
-                  path = pathlib.Path(f"benchmark-results/{mode}-{count}.log")
-                  lines = path.read_text().splitlines()
-                  header = next(line for line in lines if line.startswith("tick,timestamp,"))
-                  rows = list(csv.DictReader([header] + [line for line in lines if line.split(",")[0].startswith("t") and line.split(",")[0][1:].isdigit() and len(line.split(",")) == len(header.split(","))]))
-                  assert len(rows) == 10800, (mode, count, len(rows))
-                  assert [int(row["tick"][1:]) for row in rows] == list(range(3600)) * 3
-                  timings = [statistics.mean(float(row[key]) for row in rows) / 1e6 for key in ("wholeUpdate", "entityUpdate", "scriptUpdate")]
-                  save = pathlib.Path(f"factorio-benchmark-data-dir/saves/pylights-benchmark-{mode}-{count}.zip")
-                  print(f"{mode},{count},{len(rows)}," + ",".join(f"{value:.6f}" for value in timings) + f",{save.stat().st_size}")
+          tiers = ("small", "medium", "large", "huge")
+          counts = (100, 500, 1000)
+          modes = ("legacy", "native")
+          records = {}
+
+          def benchmark_rows(path):
+              lines = path.read_text().splitlines()
+              header = next(line for line in lines if line.startswith("tick,timestamp,"))
+              width = len(header.split(","))
+              samples = [
+                  line for line in lines
+                  if line.split(",")[0].startswith("t")
+                  and line.split(",")[0][1:].isdigit()
+                  and len(line.split(",")) == width
+              ]
+              rows = list(csv.DictReader([header] + samples))
+              assert len(rows) == 10800, (path, len(rows))
+              ticks = [int(row["tick"][1:]) for row in rows]
+              assert ticks == list(range(3600)) * 3, (path, ticks[:5], ticks[-5:])
+              return rows
+
+          with pathlib.Path("benchmark-results/summary.csv").open("w", newline="") as output:
+              writer = csv.writer(output)
+              writer.writerow([
+                  "mode", "tier", "count", "samples",
+                  "whole_update_ms", "entity_update_ms", "script_update_ms",
+                  "save_bytes"
+              ])
+
+              for mode in modes:
+                  for tier in tiers:
+                      for count in counts:
+                          path = pathlib.Path(f"benchmark-results/{mode}-{tier}-{count}.log")
+                          rows = benchmark_rows(path)
+                          timings = [
+                              statistics.mean(float(row[key]) for row in rows) / 1e6
+                              for key in ("wholeUpdate", "entityUpdate", "scriptUpdate")
+                          ]
+                          save = pathlib.Path(
+                              f"factorio-benchmark-data-dir/saves/"
+                              f"pylights-benchmark-{mode}-{tier}-{count}.zip"
+                          )
+                          save_bytes = save.stat().st_size
+                          records[(mode, tier, count)] = (*timings, save_bytes)
+                          writer.writerow([
+                              mode, tier, count, len(rows),
+                              *(f"{value:.6f}" for value in timings),
+                              save_bytes
+                          ])
+
+          with pathlib.Path("benchmark-results/comparison.csv").open("w", newline="") as output:
+              writer = csv.writer(output)
+              writer.writerow([
+                  "tier", "count",
+                  "legacy_whole_ms", "native_whole_ms", "whole_delta_percent",
+                  "legacy_entity_ms", "native_entity_ms", "entity_delta_percent",
+                  "legacy_script_ms", "native_script_ms", "script_delta_percent",
+                  "legacy_save_bytes", "native_save_bytes", "save_delta_bytes",
+                  "save_delta_percent"
+              ])
+
+              for tier in tiers:
+                  for count in counts:
+                      legacy = records[("legacy", tier, count)]
+                      native = records[("native", tier, count)]
+
+                      def delta_percent(before, after):
+                          return (after / before - 1) * 100 if before else 0.0
+
+                      writer.writerow([
+                          tier, count,
+                          f"{legacy[0]:.6f}", f"{native[0]:.6f}",
+                          f"{delta_percent(legacy[0], native[0]):.2f}",
+                          f"{legacy[1]:.6f}", f"{native[1]:.6f}",
+                          f"{delta_percent(legacy[1], native[1]):.2f}",
+                          f"{legacy[2]:.6f}", f"{native[2]:.6f}",
+                          f"{delta_percent(legacy[2], native[2]):.2f}",
+                          legacy[3], native[3], native[3] - legacy[3],
+                          f"{delta_percent(legacy[3], native[3]):.2f}"
+                      ])
+
+          print(pathlib.Path("benchmark-results/summary.csv").read_text())
+          print(pathlib.Path("benchmark-results/comparison.csv").read_text())
           PY
 
       - name: Upload benchmark results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pylights-performance-benchmark
+          name: pylights-native-vs-legacy-performance-${{ github.sha }}
           path: |
             benchmark-results/
             factorio-benchmark-data-dir/saves/*.zip
           if-no-files-found: warn
+          retention-days: 30
