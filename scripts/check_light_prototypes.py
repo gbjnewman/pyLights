@@ -241,8 +241,13 @@ def check():
         assert legacy_anchor_name in legacy_anchors, (
             f"Missing legacy anchor for existing saves/blueprints: {legacy_anchor_name}"
         )
-        assert anchor_name in anchors, f"Missing electrical placement anchor: {anchor_name}"
-        assert items[item_name]["place_result"] == anchor_name
+        assert anchor_name in anchors, f"Missing legacy electrical anchor: {anchor_name}"
+        expected_place_result = (
+            f"{item_name}-native-placement-anchor"
+            if tier == "small"
+            else anchor_name
+        )
+        assert items[item_name]["place_result"] == expected_place_result
         assert items[item_name]["icon"] == expected_icon
         assert int(items[item_name]["icon_size"]) == ICON_SIZE
         assert recipes[item_name]["icon"] == expected_icon
@@ -256,6 +261,16 @@ def check():
         assert anchor["energy_source"]["usage_priority"] == "secondary-input"
         assert anchor["energy_source"]["buffer_capacity"] == "1J"
         assert anchor["energy_usage"] == "1W"
+
+        if tier == "small":
+            placement_anchor_name = f"{item_name}-native-placement-anchor"
+            assert placement_anchor_name in anchors
+            placement_anchor = anchors[placement_anchor_name]
+            check_anchor_graphics(placement_anchor, tier)
+            assert placement_anchor["energy_usage"] == "1W"
+            assert placement_anchor["fast_replaceable_group"] == (
+                f"{item_name}-native-floodlight"
+            )
 
         collision_half_size = spec["footprint"] / 2 - 0.1
         expected_collision_box = (
@@ -389,6 +404,51 @@ def check():
 
             checked_helpers += 1
 
+            if tier == "small":
+                native_name = f"{item_name}-native-{direction}"
+                assert native_name in lamps, f"Missing native floodlight lamp: {native_name}"
+                native = lamps[native_name]
+                off_layers = native["picture_off"].get("layers")
+                assert off_layers is not None and len(off_layers) == 2
+                base_path = (
+                    f"__pylights__/graphics/entity/floodlight/{tier}/{direction}"
+                )
+                check_sprite(
+                    off_layers[0],
+                    f"{base_path}-off.png",
+                    spec["sprite_scale"],
+                )
+                check_sprite(
+                    off_layers[1],
+                    f"{base_path}-shadow.png",
+                    spec["sprite_scale"],
+                    draw_as_shadow=True,
+                )
+                check_sprite(
+                    native["picture_on"],
+                    f"{base_path}-on.png",
+                    spec["sprite_scale"],
+                )
+                assert native["energy_usage_per_tick"] == spec["power"]
+                assert native["always_on"] is False
+                assert close(native["darkness_for_all_lamps_on"], 0.5)
+                assert close(native["darkness_for_all_lamps_off"], 0.3)
+                assert native["minable"]["result"] == item_name
+                assert native["placeable_by"] == {"item": item_name, "count": 1}
+                assert native["fast_replaceable_group"] == (
+                    f"{item_name}-native-floodlight"
+                )
+                assert "get-by-unit-number" in native["flags"]
+                assert boxes_close(
+                    bounding_box(native["collision_box"]),
+                    anchor_collision_box,
+                )
+                assert boxes_close(
+                    bounding_box(native["selection_box"]),
+                    anchor_selection_box,
+                )
+                assert native["light"] == helper["light"]
+
     assert checked_helpers == 16, (
         f"Expected 16 lamp helpers, found {checked_helpers}"
     )
@@ -398,6 +458,15 @@ def check():
     settings_input = custom_inputs["pylights-open-settings"]
     assert settings_input["key_sequence"] == ""
     assert settings_input["linked_game_control"] == "open-gui"
+
+    for name, control_name in (
+        ("pylights-rotate-native-lamp", "rotate"),
+        ("pylights-reverse-rotate-native-lamp", "reverse-rotate"),
+    ):
+        rotate_input = custom_inputs[name]
+        assert rotate_input["key_sequence"] == ""
+        assert rotate_input["linked_game_control"] == control_name
+        assert rotate_input["consuming"] == "none"
 
     control = (repository_root / "control.lua").read_text(encoding="utf-8")
     assert "on_player_rotated_entity" in control
@@ -409,7 +478,8 @@ def check():
     assert "find_entities_filtered" not in control
     assert "player.update_selected_entity(event.cursor_position)" in control
 
-    print("PASS: four player-facing items place electrical preview anchors; legacy anchors remain available.")
+    print("PASS: Small uses an electrical placement proxy and four native lamp variants; other tiers retain their existing anchors.")
+    print("PASS: the native Small lamp variants use the matching on/off artwork, tier power, darkness thresholds, and directional lights.")
     print("PASS: four anchor prototypes use the correct cardinal off and shadow artwork.")
     print("PASS: all 16 internal lamp helpers use the matching lit artwork.")
     print("PASS: all 16 helpers retain tier power, darkness thresholds, cone scales, and cardinal orientations.")
@@ -421,7 +491,8 @@ def check():
     print("PASS: placement anchors have a 1W preview demand and retain legacy prototypes.")
     print("PASS: helper entities are non-selectable, non-minable, non-blueprintable, and non-colliding.")
     print("PASS: native rotation, flip, clone, and destruction events are registered.")
-    print("PASS: no custom Rotate input, tick polling, or runtime entity searches remain.")
+    print("PASS: native Small lamp rotation is linked to Factorio's Rotate controls without a custom key binding.")
+    print("PASS: no tick polling or runtime entity searches remain.")
     print("PASS: floodlight settings use Factorio's linked Open GUI control.")
 
 
