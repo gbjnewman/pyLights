@@ -3,8 +3,6 @@ local directional_light_size = 2
 local cone_picture_size = 200
 local pixels_per_tile = 32
 local cone_tip_fade_overlap = 0.5
--- Non-zero only in the placement ghost; runtime sets the visible interface demand to zero.
-local placement_indicator_power_watts = 1
 
 local function make_light_cone(scale)
   return {
@@ -275,8 +273,7 @@ local function make_helper_prototype(tier, direction, icon)
   }
 end
 
--- Keep the original entity prototype for existing saves and blueprints.
-local function make_legacy_anchor_prototype(tier, item_name, icon)
+local function make_anchor_prototype(tier, item_name, icon)
   local half_size = tier.footprint / 2
 
   return {
@@ -307,59 +304,17 @@ local function make_legacy_anchor_prototype(tier, item_name, icon)
   }
 end
 
--- New placements use an electrical interface so Factorio can show pole
--- coverage while the item is in the cursor. The hidden lamp remains the
--- light renderer and consumes the rest of the tier's unchanged power total.
-local function make_anchor_prototype(tier, item_name, icon)
-  local half_size = tier.footprint / 2
-
-  return {
-    type = "electric-energy-interface",
-    name = item_name .. "-anchor-electric",
-    icon = icon,
-    icon_size = floodlight_icon_size,
-    flags = {"placeable-player", "player-creation"},
-    is_military_target = false,
-    max_health = tier.health,
-    collision_box = make_collision_box(tier),
-    selection_box = {
-      {-half_size, -half_size},
-      {half_size, half_size}
-    },
-    build_grid_size = tier.footprint % 2 == 0 and 2 or 1,
-    tile_width = tier.footprint == 4 and 4 or nil,
-    tile_height = tier.footprint == 4 and 4 or nil,
-    minable = {
-      mining_time = 0.2,
-      result = item_name
-    },
-    placeable_by = {item = item_name, count = 1},
-    pictures = make_anchor_picture(tier),
-    energy_source = {
-      type = "electric",
-      usage_priority = "secondary-input",
-      buffer_capacity = "1J",
-      render_no_power_icon = false,
-      render_no_network_icon = false
-    },
-    energy_usage = placement_indicator_power_watts .. "W",
-    gui_mode = "none",
-    render_layer = "object"
-  }
-end
-
 local prototypes = {}
 
 for _, tier in ipairs(tiers) do
   local item_name = "pylights-" .. tier.name
-  local anchor_name = item_name .. "-anchor-electric"
+  local anchor_name = item_name .. "-anchor"
   local icon = "__pylights__/graphics/icons/floodlight-" .. tier.name .. ".png"
 
   for _, direction in ipairs(directions) do
     table.insert(prototypes, make_helper_prototype(tier, direction, icon))
   end
 
-  table.insert(prototypes, make_legacy_anchor_prototype(tier, item_name, icon))
   table.insert(prototypes, make_anchor_prototype(tier, item_name, icon))
 
   table.insert(prototypes, {
