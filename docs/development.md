@@ -2,7 +2,7 @@
 
 ## Implementation
 
-Each rotatable floodlight anchor uses an internal native lamp helper. Each helper provides a soft point glow at the lamp head, scaled with the rendered lamp artwork (Small 12, Medium 18, Large 24, Huge 30; intensity 0.4), and the directional beam, alongside electricity and darkness thresholds. The hidden lamp shares the visible anchor's collision footprint, with an empty collision mask, so a pole can power the floodlight when any part of its footprint overlaps the pole's supply area. Helper management is event-driven; there is no tick polling or periodic entity scan. The extra anchor adds entity and save-state overhead.
+Each rotatable floodlight anchor uses an internal native lamp helper. Each helper provides a soft point glow at the lamp head, scaled with the rendered lamp artwork (Small 12, Medium 18, Large 24, Huge 30; intensity 0.4), and the directional beam, alongside electricity and darkness thresholds. The hidden lamp shares the visible anchor's collision footprint and selection box, with an empty collision mask. The matching selection box keeps the blue electric-coverage outline aligned with the visible floodlight, while the collision footprint lets a pole power it when any part overlaps the pole's supply area. Helper management is event-driven; there is no tick polling or periodic entity scan. The extra anchor adds entity and save-state overhead.
 
 Editable artwork: [Blender models](../blender/README.md). Rendered sprites and icons are in `graphics/`.
 
