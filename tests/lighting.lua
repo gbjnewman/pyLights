@@ -212,8 +212,8 @@ local function test_prototypes()
       local glow = lights[1]
       assert(glow.type == "basic",
         "The first helper light must be an omnidirectional point glow")
-      assert(glow.minimum_darkness == 0.3,
-        "The local glow darkness threshold changed")
+      assert(not glow.minimum_darkness or glow.minimum_darkness == 0,
+        "The local glow must follow the lamp's Always on setting")
       assert(glow.size == 4 and glow.intensity == 0.4,
         "The local glow size or intensity changed")
 
