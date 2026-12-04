@@ -35,6 +35,8 @@ Factorio 2.1.25, fixed-seed maps with 100, 500, or 1,000 Small floodlights. Thre
 
 At 1,000 lamps, the update overhead was about 0.0091 ms/tick and the save grew by 24,507 bytes. These are isolated headless results, not graphical measurements or a guarantee for large factories. [Full benchmark run](https://github.com/gbjnewman/pyLights/actions/runs/46814664361).
 
+These measurements cover the earlier anchor/helper implementation through v0.1.14. The all-tier native-lamp experiment has not yet been benchmarked, so no FPS or UPS improvement is claimed for it.
+
 ## Graphics benchmark
 
 The optional extended light rendering distance raises the global search limit from the base game's 20 tiles to at least 128, retaining greater values from other mods. This prevents the Huge beams disappearing when their source is off-screen. The setting is enabled by default and can be disabled in startup settings.
