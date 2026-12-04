@@ -3,6 +3,8 @@ local directional_light_size = 2
 local cone_picture_size = 200
 local pixels_per_tile = 32
 local cone_tip_fade_overlap = 0.5
+-- The visible electrical interface accounts for 1W of the tier total.
+local placement_indicator_power_watts = 1
 
 local function make_light_cone(scale)
   return {
@@ -38,6 +40,7 @@ local tiers = {
     footprint = 1,
     beam_scale = 2.5,
     power = "5kW",
+    power_watts = 5000,
     health = 100,
     lamp_picture_scale = 0.5,
     lamp_head_pixels = {north = {0, -44}, east = {13, -33}, south = {0, -21}, west = {-13, -32}},
@@ -56,6 +59,7 @@ local tiers = {
     footprint = 2,
     beam_scale = 5,
     power = "20kW",
+    power_watts = 20000,
     health = 150,
     lamp_picture_scale = 0.75,
     lamp_head_pixels = {north = {0, -55}, east = {12, -45}, south = {0, -35}, west = {-12, -45}},
@@ -76,6 +80,7 @@ local tiers = {
     footprint = 3,
     beam_scale = 7.5,
     power = "45kW",
+    power_watts = 45000,
     health = 200,
     lamp_picture_scale = 1,
     lamp_head_pixels = {north = {0, -47}, east = {10, -37}, south = {0, -29}, west = {-10, -38}},
@@ -101,6 +106,7 @@ local tiers = {
     footprint = 4,
     beam_scale = 10,
     power = "110kW",
+    power_watts = 110000,
     health = 300,
     lamp_picture_scale = 1.25,
     lamp_head_pixels = {north = {0, -47}, east = {10, -38}, south = {0, -31}, west = {-11, -40}},
@@ -256,7 +262,7 @@ local function make_helper_prototype(tier, direction, icon)
       type = "electric",
       usage_priority = "lamp"
     },
-    energy_usage_per_tick = tier.power,
+    energy_usage_per_tick = (tier.power_watts - placement_indicator_power_watts) .. "W",
     darkness_for_all_lamps_on = 0.5,
     darkness_for_all_lamps_off = 0.3,
     always_on = false,
@@ -273,7 +279,8 @@ local function make_helper_prototype(tier, direction, icon)
   }
 end
 
-local function make_anchor_prototype(tier, item_name, icon)
+-- Keep the original entity prototype for existing saves and blueprints.
+local function make_legacy_anchor_prototype(tier, item_name, icon)
   local half_size = tier.footprint / 2
 
   return {
@@ -304,17 +311,59 @@ local function make_anchor_prototype(tier, item_name, icon)
   }
 end
 
+-- New placements use an electrical interface so Factorio can show pole
+-- coverage while the item is in the cursor. The hidden lamp remains the
+-- light renderer and consumes the rest of the tier's unchanged power total.
+local function make_anchor_prototype(tier, item_name, icon)
+  local half_size = tier.footprint / 2
+
+  return {
+    type = "electric-energy-interface",
+    name = item_name .. "-anchor-electric",
+    icon = icon,
+    icon_size = floodlight_icon_size,
+    flags = {"placeable-player", "player-creation"},
+    is_military_target = false,
+    max_health = tier.health,
+    collision_box = make_collision_box(tier),
+    selection_box = {
+      {-half_size, -half_size},
+      {half_size, half_size}
+    },
+    build_grid_size = tier.footprint % 2 == 0 and 2 or 1,
+    tile_width = tier.footprint == 4 and 4 or nil,
+    tile_height = tier.footprint == 4 and 4 or nil,
+    minable = {
+      mining_time = 0.2,
+      result = item_name
+    },
+    placeable_by = {item = item_name, count = 1},
+    pictures = make_anchor_picture(tier),
+    energy_source = {
+      type = "electric",
+      usage_priority = "secondary-input",
+      buffer_capacity = "1J",
+      render_no_power_icon = false,
+      render_no_network_icon = false
+    },
+    energy_usage = placement_indicator_power_watts .. "W",
+    gui_mode = "none",
+    render_layer = "object"
+  }
+end
+
 local prototypes = {}
 
 for _, tier in ipairs(tiers) do
   local item_name = "pylights-" .. tier.name
-  local anchor_name = item_name .. "-anchor"
+  local anchor_name = item_name .. "-anchor-electric"
   local icon = "__pylights__/graphics/icons/floodlight-" .. tier.name .. ".png"
 
   for _, direction in ipairs(directions) do
     table.insert(prototypes, make_helper_prototype(tier, direction, icon))
   end
 
+  table.insert(prototypes, make_legacy_anchor_prototype(tier, item_name, icon))
   table.insert(prototypes, make_anchor_prototype(tier, item_name, icon))
 
   table.insert(prototypes, {
