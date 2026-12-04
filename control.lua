@@ -34,19 +34,23 @@ for _, tier in ipairs(tiers) do
   end
 end
 
--- Small is the first single-entity trial. Its electrical interface exists only
--- for placement preview; successful builds are replaced by a native lamp.
-local native_placement_anchor = "pylights-small-native-placement-anchor"
-placement_anchor_tiers[native_placement_anchor] = "small"
-anchor_tiers[native_placement_anchor] = "small"
-electric_anchor_names[native_placement_anchor] = true
-table.insert(anchor_names, native_placement_anchor)
-table.insert(clone_names, native_placement_anchor)
+-- Each tier uses an electrical interface only for placement preview; successful
+-- builds are replaced by one native lamp with the matching tier and direction.
+for _, tier in ipairs(tiers) do
+  local item_name = "pylights-" .. tier
+  local placement_anchor = item_name .. "-native-placement-anchor"
 
-for index, direction in ipairs(native_lamp_directions) do
-  local name = "pylights-small-native-" .. direction
-  native_lamp_indices[name] = index
-  native_lamp_names[name] = true
+  placement_anchor_tiers[placement_anchor] = tier
+  anchor_tiers[placement_anchor] = tier
+  electric_anchor_names[placement_anchor] = true
+  table.insert(anchor_names, placement_anchor)
+  table.insert(clone_names, placement_anchor)
+
+  for index, direction in ipairs(native_lamp_directions) do
+    local name = item_name .. "-native-" .. direction
+    native_lamp_indices[name] = {tier = tier, index = index}
+    native_lamp_names[name] = true
+  end
 end
 
 local function make_name_filters(names)
@@ -112,8 +116,9 @@ local function sync_helper(anchor, player_index)
     return
   end
 
-  -- The interface only needs a demand while it is a placement ghost. The
-  -- hidden native lamp is the sole consumer after the anchor is built.
+  -- Legacy electrical anchors are zeroed after construction; their hidden
+  -- lamp helper is the sole consumer. Native placement proxies are replaced
+  -- before this path runs.
   if electric_anchor_names[anchor.name] then
     anchor.power_usage = 0
   end
@@ -362,14 +367,15 @@ local function rotate_native_lamp(event, step)
 
   player.update_selected_entity(event.cursor_position)
   local lamp = player.selected
-  local current_index = lamp and native_lamp_indices[lamp.name]
+  local lamp_variant = lamp and native_lamp_indices[lamp.name]
 
-  if not current_index then
+  if not lamp_variant then
     return
   end
 
-  local next_index = (current_index - 1 + step) % #native_lamp_directions + 1
-  local next_name = "pylights-small-native-" .. native_lamp_directions[next_index]
+  local next_index = (lamp_variant.index - 1 + step) % #native_lamp_directions + 1
+  local next_name = "pylights-" .. lamp_variant.tier
+    .. "-native-" .. native_lamp_directions[next_index]
   local health = lamp.health
   local always_on = lamp.always_on
   local minable_flag = lamp.minable_flag

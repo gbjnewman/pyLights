@@ -283,10 +283,10 @@ local function make_helper_prototype(tier, direction, icon)
   }
 end
 
--- Experimental single-entity implementation for the Small tier. LampPrototype
--- supplies native power accounting, darkness switching and lighting. Factorio
--- lamps are not rotatable, so each cardinal direction has its own prototype;
--- the runtime Rotate input swaps between these variants.
+-- Single-entity implementation for every tier. LampPrototype supplies native
+-- power accounting, darkness switching and lighting. Factorio lamps are not
+-- rotatable, so each cardinal direction has its own prototype; the runtime
+-- Rotate input swaps between these variants.
 local function make_native_lamp_prototype(tier, direction, item_name, icon)
   return {
     type = "lamp",
@@ -396,19 +396,15 @@ for _, tier in ipairs(tiers) do
   table.insert(prototypes, make_legacy_anchor_prototype(tier, item_name, icon))
   table.insert(prototypes, make_anchor_prototype(tier, item_name, icon))
 
-  local place_result = anchor_name
+  local placement_anchor = make_anchor_prototype(tier, item_name, icon)
+  placement_anchor.name = item_name .. "-native-placement-anchor"
+  placement_anchor.fast_replaceable_group = item_name .. "-native-floodlight"
+  local place_result = placement_anchor.name
+  table.insert(prototypes, placement_anchor)
 
-  if tier.name == "small" then
-    local placement_anchor = make_anchor_prototype(tier, item_name, icon)
-    placement_anchor.name = item_name .. "-native-placement-anchor"
-    placement_anchor.fast_replaceable_group = item_name .. "-native-floodlight"
-    place_result = placement_anchor.name
-    table.insert(prototypes, placement_anchor)
-
-    for _, direction in ipairs(directions) do
-      table.insert(prototypes,
-        make_native_lamp_prototype(tier, direction, item_name, icon))
-    end
+  for _, direction in ipairs(directions) do
+    table.insert(prototypes,
+      make_native_lamp_prototype(tier, direction, item_name, icon))
   end
 
   table.insert(prototypes, {
@@ -448,8 +444,8 @@ table.insert(prototypes, {
 })
 
 -- Lamps cannot be rotated by Factorio itself. Intercept the normal controls
--- only when a placed native Small floodlight is selected. Cursor placement
--- remains the rotatable electric interface proxy.
+-- only when a placed native floodlight is selected. Cursor placement remains
+-- the rotatable electric interface proxy.
 table.insert(prototypes, {
   type = "custom-input",
   name = "pylights-rotate-native-lamp",
