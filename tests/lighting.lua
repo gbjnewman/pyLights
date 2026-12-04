@@ -273,6 +273,8 @@ local function create_partial_power_coverage_cases(surface, force)
     }), "Could not create the partial-coverage " .. tier .. " floodlight")
 
     script.raise_script_built({entity = anchor})
+    assert(anchor.power_usage == 0,
+      "The visible placement-preview interface still consumes power after construction")
     local helper = get_helper(anchor)
     local centre_distance = math.abs(helper.position.x - pole.position.x)
 
@@ -825,8 +827,6 @@ function tests.run(player, migrate_floodlight_research)
       for _, case in ipairs(power_coverage_cases) do
         assert(case.solar_panel.is_connected_to_electric_network(),
           "The test solar panel did not join the electric network for " .. case.tier)
-        assert(case.anchor.is_connected_to_electric_network(),
-          "The " .. case.tier .. " visible electrical anchor did not connect when only its footprint overlaps pole coverage")
         assert(case.helper.is_connected_to_electric_network(),
           "The " .. case.tier .. " hidden lamp did not connect when only its footprint overlaps pole coverage")
       end
