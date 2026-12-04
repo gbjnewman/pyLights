@@ -238,14 +238,14 @@ local function create_partial_power_coverage_cases(surface, force)
     -- overlaps the pole supply area without colliding with the pole itself.
     local solar_panel = assert(surface.create_entity({
       name = "solar-panel",
-      position = {pole_position.x, pole_position.y + 2},
+      position = {pole.position.x, pole.position.y + 2},
       force = force
     }), "Could not create the test solar panel for " .. tier)
 
     local collision_half_size = footprints[tier] / 2 - 0.1
     local anchor_position = {
-      x = pole_position.x + supply_area_distance + collision_half_size - 0.2,
-      y = pole_position.y
+      x = pole.position.x + supply_area_distance + collision_half_size - 0.2,
+      y = pole.position.y
     }
     local anchor = assert(surface.create_entity({
       name = "pylights-" .. tier .. "-anchor",
@@ -259,7 +259,8 @@ local function create_partial_power_coverage_cases(surface, force)
     local centre_distance = math.abs(helper.position.x - pole.position.x)
 
     assert(centre_distance > supply_area_distance,
-      "The " .. tier .. " power test does not put the hidden lamp centre outside pole coverage")
+      "The " .. tier .. " power test does not put the hidden lamp centre outside pole coverage (centre distance "
+        .. tostring(centre_distance) .. ", supply distance " .. tostring(supply_area_distance) .. ")")
     assert(centre_distance - collision_half_size < supply_area_distance,
       "The " .. tier .. " power test does not overlap the floodlight footprint with pole coverage")
 
