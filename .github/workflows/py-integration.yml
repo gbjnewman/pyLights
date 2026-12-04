@@ -26,6 +26,7 @@ on:
       - "scripts/package_mod.py"
       - "prototypes/**"
       - "scripts/check_recipe_unlocks.py"
+      - "scripts/check_light_prototypes.py"
       - "scripts/check_technology_locale.py"
       - "scripts/prepare_py_source_test.py"
       - ".github/workflows/py-integration.yml"

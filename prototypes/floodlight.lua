@@ -192,13 +192,13 @@ local function make_helper_light(tier, direction)
     head[2] * sprite_to_tiles
   }
 
-  -- Match the player's soft local light, but keep the radius deliberately
-  -- small so floodlights add a subtle pool rather than broad ambient lighting.
+  -- Scale the local glow with the rendered lamp artwork:
+  -- Small 6, Medium 9, Large 12, Huge 15.
   -- Leave minimum_darkness unset so Always on also keeps this glow active by day.
   local local_glow = {
     type = "basic",
     shift = head_shift,
-    size = 6,
+    size = 12 * tier.lamp_picture_scale,
     intensity = 0.4,
     color = {r = 1, g = 1, b = 1}
   }
