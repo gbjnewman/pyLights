@@ -7,6 +7,7 @@ local directions = {
 
 local tiers = {"small", "medium", "large", "huge"}
 local anchor_tiers = {}
+local electric_anchor_names = {}
 local anchor_names = {}
 local clone_names = {}
 
@@ -18,6 +19,7 @@ for _, tier in ipairs(tiers) do
   -- Existing saves and blueprints can still contain the original anchor.
   anchor_tiers[legacy_anchor_name] = tier
   anchor_tiers[electric_anchor_name] = tier
+  electric_anchor_names[electric_anchor_name] = true
   table.insert(anchor_names, legacy_anchor_name)
   table.insert(anchor_names, electric_anchor_name)
   table.insert(clone_names, legacy_anchor_name)
@@ -89,6 +91,13 @@ end
 local function sync_helper(anchor, player_index)
   if not (anchor and anchor.valid and anchor.unit_number) then
     return
+  end
+
+  -- The electric prototype makes Factorio show pole coverage in the cursor.
+  -- The hidden lamp is the actual consumer after placement, so remove the
+  -- visible interface's preview-only demand immediately.
+  if electric_anchor_names[anchor.name] then
+    anchor.power_usage = 0
   end
 
   local tier = anchor_tiers[anchor.name]
