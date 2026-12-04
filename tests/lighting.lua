@@ -599,7 +599,7 @@ function tests.run(player, migrate_floodlight_research)
       assert(count_helpers(surface, position, tier) == 1,
         "Placement did not create exactly one helper for " .. tier)
 
-      if index == 1 then
+      if tier == "medium" and placement_direction.value == defines.direction.north then
         local build_actions = player.undo_redo_stack.get_undo_item(1)
         assert(#build_actions == 2,
           "Helper creation was not grouped with placement undo")
@@ -612,7 +612,9 @@ function tests.run(player, migrate_floodlight_research)
         assert(count_helpers(surface, position, tier) == 1,
           "Rotation created duplicate helpers for " .. tier)
 
-        if index == 1 and rotation_index == 1 then
+        if tier == "medium"
+          and placement_direction.value == defines.direction.north
+          and rotation_index == 1 then
           local rotation_actions = player.undo_redo_stack.get_undo_item(1)
           assert(#rotation_actions == 3,
             "Helper replacement was not grouped with rotation undo")
