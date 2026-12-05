@@ -27,6 +27,8 @@ If publication failed before the version and tag were recorded, rerun the origin
 
 ## Update listing information
 
-Edit [description](../portal/description.md), [FAQ](../portal/faq.md) and [metadata](../portal/metadata.json). The title and summary come from `info.json`.
+The repository files are the source of truth for the listing: edit [description](../portal/description.md), [FAQ](../portal/faq.md) and [metadata](../portal/metadata.json). The title and short summary come from `info.json`. The README and in-game mod description should use the same player-facing wording.
+
+If you edit the listing directly on the Mod Portal, copy those changes back into these repository files before running a sync. The sync sends repository content to the Portal; it does not import Portal edits.
 
 Run [Update Mod Portal information](https://github.com/gbjnewman/pyLights/actions/workflows/portal-info.yml) on `main`; preview first and enable `apply` to update. Optionally specify a PNG or JPEG under `portal/` to add to the gallery. This does not increment the version or upload a ZIP.

@@ -14,8 +14,8 @@ Four directional electric floodlights for Factorio 2.1, designed for large facto
 - Floodlights switch off automatically in daylight. Open a placed floodlight's settings with your normal Open GUI control and enable **Always on** to keep it illuminated.
 - Extended light rendering distance keeps long beams visible when the lamp is off-screen. Disable it in startup mod settings if it affects FPS, then restart Factorio.
 
-Works with standalone Factorio, standard Pyanodon and Pyanodon Hard Mode. When Pyanodon is installed, floodlight recipes and research follow its progression. Existing floodlights remain supported when upgrading. Space-platform placement and removal have not been verified.
+Works with standalone Factorio, standard Pyanodon and Pyanodon Hard Mode. When the full Pyanodon modpack is installed, floodlight recipes and research use its progression. Actual space-platform placement and removal have not been verified.
 
-Source code and development details: [GitHub](https://github.com/gbjnewman/pyLights).
+Source code, bug reports and development details: [GitHub](https://github.com/gbjnewman/pyLights).
 
 Licensed under MIT.

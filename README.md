@@ -3,7 +3,7 @@
 [![Factorio Tests](https://github.com/gbjnewman/pyLights/actions/workflows/test.yml/badge.svg)](https://github.com/gbjnewman/pyLights/actions/workflows/test.yml)
 [![Pyanodon integration](https://github.com/gbjnewman/pyLights/actions/workflows/py-integration.yml/badge.svg)](https://github.com/gbjnewman/pyLights/actions/workflows/py-integration.yml)
 
-Directional electric floodlights for Factorio 2.1, built for large factories and ribbon worlds.
+Directional floodlights for Factorio 2.1, designed for large factories and ribbon worlds.
 
 | Floodlight | Footprint | Power while illuminated |
 | --- | ---: | ---: |
@@ -12,20 +12,12 @@ Directional electric floodlights for Factorio 2.1, built for large factories and
 | Large | 3×3 | 45 kW |
 | Huge | 4×4 | 110 kW |
 
-Each size has its own Floodlighting technology, separate from electric energy distribution. All four sizes can face north, east, south or west.
+- Research the four Floodlighting technologies to unlock each size independently of electric energy distribution.
+- Rotate floodlights before or after placement with Factorio's normal Rotate and Reverse Rotate controls.
+- Floodlights switch off automatically in daylight. Open a placed floodlight's settings with your normal Open GUI control and enable **Always on** to keep it illuminated.
+- Extended light rendering distance keeps long beams visible when the lamp is off-screen. Disable it in startup mod settings if it affects FPS, then restart Factorio.
 
-## Using floodlights
-
-- Rotate before or after placement with Factorio's normal Rotate and Reverse Rotate controls.
-- Open a placed floodlight's settings with your normal Open GUI control. Enable **Always on** to keep it illuminated during daylight.
-- Floodlights otherwise switch off automatically when there is enough daylight.
-- **Extended light rendering distance** keeps long beams visible when the lamp is off-screen. It is enabled by default; if it affects performance, disable it in startup mod settings and restart Factorio.
-
-Power figures are the demand while the lamp is illuminated.
-
-## Compatibility
-
-Works with standalone Factorio 2.1, Pyanodon and Pyanodon Hard Mode. Space-platform placement and removal have not been verified.
+Works with standalone Factorio, standard Pyanodon and Pyanodon Hard Mode. When the full Pyanodon modpack is installed, floodlight recipes and research use its progression. Actual space-platform placement and removal have not been verified.
 
 ## Installation
 
