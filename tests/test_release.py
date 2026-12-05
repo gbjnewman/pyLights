@@ -250,6 +250,18 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn('      - "tests/upgrade-scenario/**"', workflow)
         self.assertIn('      - "scripts/check_save_upgrade.py"', workflow)
 
+    def test_release_workflow_passes_the_previous_version_to_both_checks(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github/workflows/release.yml").read_text()
+        self.assertIn('git show "$source^:info.json"', workflow)
+        self.assertEqual(
+            workflow.count("baseline_version: ${{ needs.prepare.outputs.baseline_version }}"),
+            2,
+        )
+        for path in (".github/workflows/test.yml", ".github/workflows/py-integration.yml"):
+            candidate_workflow = (root / path).read_text()
+            self.assertIn('--baseline-version "$BASELINE_VERSION"', candidate_workflow)
+
 
 class PackageTests(unittest.TestCase):
     def test_complete_archive_and_missing_or_modified_asset(self):
