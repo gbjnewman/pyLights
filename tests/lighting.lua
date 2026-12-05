@@ -275,15 +275,16 @@ local function test_prototypes()
       "The legacy anchor prototype changed type")
     assert(anchor.type == "electric-energy-interface",
       "The visible placement anchor is not an electric energy interface")
-    assert(anchor.get_max_energy_usage() > 0,
-      "The visible placement anchor does not register an electrical demand")
+    assert(math.abs(anchor.get_max_energy_usage() - 1 / 60) < 0.01,
+      "The legacy electrical anchor compatibility demand changed")
 
     local placement_anchor = assert(
       prototypes.entity[item_name .. "-native-placement-anchor"],
       "Missing native " .. tier .. " placement proxy"
     )
     assert(placement_anchor.type == "electric-energy-interface")
-    assert(placement_anchor.get_max_energy_usage() > 0)
+    assert(math.abs(placement_anchor.get_max_energy_usage() - power_watts[tier] / 60) < 0.01,
+      "The native " .. tier .. " placement proxy has the wrong power demand")
     assert(placement_anchor.fast_replaceable_group == item_name .. "-native-floodlight")
 
     for _, direction in ipairs(directions) do

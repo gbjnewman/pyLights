@@ -3,7 +3,7 @@ local directional_light_size = 2
 local cone_picture_size = 200
 local pixels_per_tile = 32
 local cone_tip_fade_overlap = 0.5
-local placement_indicator_power_watts = 1
+local legacy_anchor_power_watts = 1
 
 local function make_light_cone(scale)
   return {
@@ -349,7 +349,7 @@ local function make_legacy_anchor_prototype(tier, item_name, icon)
   }
 end
 
-local function make_anchor_prototype(tier, item_name, icon)
+local function make_anchor_prototype(tier, item_name, icon, energy_usage)
   return {
     type = "electric-energy-interface",
     name = item_name .. "-anchor-electric",
@@ -376,7 +376,7 @@ local function make_anchor_prototype(tier, item_name, icon)
       render_no_power_icon = false,
       render_no_network_icon = false
     },
-    energy_usage = placement_indicator_power_watts .. "W",
+    energy_usage = energy_usage,
     gui_mode = "none",
     render_layer = "object"
   }
@@ -394,9 +394,10 @@ for _, tier in ipairs(tiers) do
   end
 
   table.insert(prototypes, make_legacy_anchor_prototype(tier, item_name, icon))
-  table.insert(prototypes, make_anchor_prototype(tier, item_name, icon))
+  table.insert(prototypes, make_anchor_prototype(
+    tier, item_name, icon, legacy_anchor_power_watts .. "W"))
 
-  local placement_anchor = make_anchor_prototype(tier, item_name, icon)
+  local placement_anchor = make_anchor_prototype(tier, item_name, icon, tier.power)
   placement_anchor.name = item_name .. "-native-placement-anchor"
   placement_anchor.fast_replaceable_group = item_name .. "-native-floodlight"
   local place_result = placement_anchor.name

@@ -262,7 +262,7 @@ def check():
         assert placement_anchor_name in anchors
         placement_anchor = anchors[placement_anchor_name]
         check_anchor_graphics(placement_anchor, tier)
-        assert placement_anchor["energy_usage"] == "1W"
+        assert placement_anchor["energy_usage"] == spec["power"]
         assert placement_anchor["fast_replaceable_group"] == (
             f"{item_name}-native-floodlight"
         )
@@ -518,7 +518,7 @@ def check():
     print(f"PASS: the global light renderer search distance is {expected} tiles.")
     print("PASS: all 48 directional sprites and four icons exist as 256px RGBA PNGs.")
     print("PASS: all 16 hidden lamps share the visible floodlight collision and selection boxes.")
-    print("PASS: placement anchors have a 1W preview demand and retain legacy prototypes.")
+    print("PASS: legacy electrical anchors retain their 1W compatibility demand; native placement proxies match each tier's rated power.")
     print("PASS: helper entities are non-selectable, non-minable, non-blueprintable, and non-colliding.")
     print("PASS: native rotation, flip, clone, and destruction events are registered.")
     print("PASS: all native lamp tiers use Factorio's Rotate controls without a custom key binding.")
