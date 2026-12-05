@@ -1,4 +1,13 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.16
+Date: 2026-12-05
+
+  Changes:
+    - Newly placed floodlights now use one native directional lamp.
+    - Existing floodlights and their Always on settings are preserved when upgrading.
+    - Correct power reporting in the placement preview for all four sizes.
+
+---------------------------------------------------------------------------------------------------
 Version: 0.1.15
 Date: 2026-12-02
 

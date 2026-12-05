@@ -1,3 +1,0 @@
-Newly placed floodlights now use one native directional lamp.
-Existing floodlights and their Always on settings are preserved when upgrading.
-Correct power reporting in the placement preview for all four sizes.
