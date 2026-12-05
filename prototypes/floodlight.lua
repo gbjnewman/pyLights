@@ -349,7 +349,7 @@ local function make_legacy_anchor_prototype(tier, item_name, icon)
   }
 end
 
-local function make_anchor_prototype(tier, item_name, icon, energy_usage)
+local function make_anchor_prototype(tier, item_name, icon, energy_usage, buffer_capacity)
   return {
     type = "electric-energy-interface",
     name = item_name .. "-anchor-electric",
@@ -372,7 +372,7 @@ local function make_anchor_prototype(tier, item_name, icon, energy_usage)
     energy_source = {
       type = "electric",
       usage_priority = "secondary-input",
-      buffer_capacity = "1J",
+      buffer_capacity = buffer_capacity,
       render_no_power_icon = false,
       render_no_network_icon = false
     },
@@ -395,9 +395,13 @@ for _, tier in ipairs(tiers) do
 
   table.insert(prototypes, make_legacy_anchor_prototype(tier, item_name, icon))
   table.insert(prototypes, make_anchor_prototype(
-    tier, item_name, icon, legacy_anchor_power_watts .. "W"))
+    tier, item_name, icon, legacy_anchor_power_watts .. "W", "1J"))
 
-  local placement_anchor = make_anchor_prototype(tier, item_name, icon, tier.power)
+  -- The proxy needs enough stored energy to sustain its rated load. A one-second
+  -- buffer avoids the 60 W-per-joule cap imposed by the old 1 J buffer.
+  local placement_buffer_capacity = tier.power:gsub("W$", "J")
+  local placement_anchor = make_anchor_prototype(
+    tier, item_name, icon, tier.power, placement_buffer_capacity)
   placement_anchor.name = item_name .. "-native-placement-anchor"
   placement_anchor.fast_replaceable_group = item_name .. "-native-floodlight"
   local place_result = placement_anchor.name

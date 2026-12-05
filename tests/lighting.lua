@@ -285,6 +285,11 @@ local function test_prototypes()
     assert(placement_anchor.type == "electric-energy-interface")
     assert(math.abs(placement_anchor.get_max_energy_usage() - power_watts[tier] / 60) < 0.01,
       "The native " .. tier .. " placement proxy has the wrong power demand")
+    assert(placement_anchor.electric_energy_source_prototype ~= nil,
+      "The native " .. tier .. " placement proxy has no electric energy source")
+    assert(math.abs(placement_anchor.electric_energy_source_prototype.buffer_capacity
+      - power_watts[tier]) < 0.01,
+      "The native " .. tier .. " placement proxy buffer is not one second of rated power")
     assert(placement_anchor.fast_replaceable_group == item_name .. "-native-floodlight")
 
     for _, direction in ipairs(directions) do
@@ -320,6 +325,23 @@ local function test_prototypes()
       assert(next(helper_prototype.collision_mask.layers) == nil,
         "The helper has a collision mask")
     end
+  end
+end
+
+local function test_placement_proxy_runtime_buffers(surface, force)
+  for index, tier in ipairs(tiers) do
+    local position = {x = 256 + (index - 1) * 8, y = 256}
+    create_chunks(surface, position)
+
+    local proxy = assert(surface.create_entity({
+      name = "pylights-" .. tier .. "-native-placement-anchor",
+      position = position,
+      force = force
+    }), "Could not create the " .. tier .. " placement proxy for buffer testing")
+
+    assert(math.abs(proxy.electric_buffer_size - power_watts[tier]) < 0.01,
+      "The runtime " .. tier .. " placement proxy has the wrong energy buffer")
+    proxy.destroy()
   end
 end
 
@@ -514,6 +536,8 @@ function tests.run(player, migrate_floodlight_research)
   surface.force_generate_chunk_requests()
   assert(player.teleport({0, 0}, surface),
     "Could not move the test player to the empty test surface")
+
+  test_placement_proxy_runtime_buffers(surface, player.force)
 
   local power_coverage_cases =
     create_partial_power_coverage_cases(surface, player.force)
