@@ -87,7 +87,7 @@ jobs:
         run: |
           test_dir="$RUNNER_TEMP/pylights-py-test"
           "$HOME/factorio/bin/x64/factorio" --mod-directory "$test_dir/mods" -c "$test_dir/config.ini" --test-scenario base/freeplay --test-arg pylights --test-ticks 600
-      - name: Verify actual save upgrade from published v0.1.14
+      - name: Verify actual save upgrade from published v0.1.15
         if: inputs.candidate_artifact != ''
         run: |
           zip=$(find dist -maxdepth 1 -name "pylights_*.zip")

@@ -2,22 +2,25 @@
 
 ## Implementation
 
-New placements use an electric-energy-interface proxy configured with the same tier-rated power demand as the finished floodlight and a one-second energy buffer at that load. The buffer is required for the interface to sustain its configured draw; the earlier 1 J buffer capped the displayed consumption at 60 W. It provides Factorio's normal electric-pole coverage preview and is fast-replaced on build by one native LampPrototype; no extra permanent consumer remains. The native lamp draws the tier's full power, owns the off/on artwork, darkness switching and directional beam, and uses the matching tier footprint for collision and selection. Since LampPrototype does not support native rotation, each tier has four cardinal variants; the normal Rotate and Reverse Rotate controls swap the selected lamp between them. The matching selection box keeps the blue electric-coverage outline aligned with the floodlight, while the collision footprint lets a pole power it when any part overlaps the pole's supply area.
+New placements use an electric-energy-interface proxy configured with the floodlight's tier-rated power demand and a one-second energy buffer at that load. The buffer lets the interface sustain its configured draw; the previous 1 J buffer capped displayed consumption at 60 W. The proxy provides Factorio's normal electric-pole coverage preview and is fast-replaced on build by one native lamp. No extra permanent consumer or hidden lamp helper is created for new placements.
 
-Legacy electrical and simple-entity anchors remain available for existing saves and blueprints. Those older anchors continue to use event-managed hidden lamp helpers and Always on settings; there is no tick polling or periodic entity scan. New native placements do not create that extra entity or save-state record.
+The native lamp owns the off/on artwork, darkness switching, directional beam, collision footprint and selection box. Each size has four cardinal variants because Factorio's lamp prototype does not support native rotation; the normal Rotate and Reverse Rotate controls switch between them. The proxy and finished lamp share the same footprint, keeping the blue electric-coverage outline aligned with the building.
 
-The all-tier native implementation is merged into `main` (merge commit [`eb8f104`](https://github.com/gbjnewman/pyLights/commit/eb8f10427ff3514098b82edb21f2989223c8665f)). All four tiers have passed in-game validation and the automated Factorio regression suite. Mod Portal publication is a separate release step.
+Legacy electrical and simple-entity anchors remain available for existing saves and blueprints. They continue to use event-managed hidden lamp helpers and the Always on setting. New placements do not use that helper architecture or its associated save-state records.
+
+The all-tier native implementation is merged into `main` (merge commit [`eb8f104`](https://github.com/gbjnewman/pyLights/commit/eb8f10427ff3514098b82edb21f2989223c8665f)). All four tiers have passed in-game validation and the automated Factorio regression suite.
 
 Editable artwork: [Blender models](../blender/README.md). Rendered sprites and icons are in `graphics/`.
 
 ## Tests
 
-- [Factorio regression suite](https://github.com/gbjnewman/pyLights/actions/workflows/test.yml): prototypes, recipes, artwork, placement proxies, all 16 native lamp variants, placement, rotation, cloning, cleanup, settings, partial electric-pole coverage for all four footprints, legacy anchor compatibility, blueprint revival, and packaged ZIP validation.
-- [Pyanodon integration](https://github.com/gbjnewman/pyLights/actions/workflows/py-integration.yml): standard Py and PyHM with pinned public Lua sources. The private graphics packages are replaced with test-only placeholders for the headless engine. This does not validate graphical rendering. Release candidates also run an actual save upgrade from the published v0.1.14 in all three configurations.
+- [Factorio regression suite](https://github.com/gbjnewman/pyLights/actions/workflows/test.yml): prototypes, recipes, artwork, placement proxies and their runtime buffers, all 16 native lamp variants, placement, rotation, cloning, cleanup, settings, partial electric-pole coverage for all four footprints, legacy anchor compatibility, blueprint revival and packaged ZIP validation.
+- [Pyanodon integration](https://github.com/gbjnewman/pyLights/actions/workflows/py-integration.yml): standard Py and PyHM with pinned public Lua sources. Private graphics packages are replaced with test-only placeholders for the headless engine; this does not validate graphical rendering.
+- Release candidates are tested against the latest published v0.1.15 save in standalone, Py and PyHM. The regression suite also exercises the earlier v0.1.14 research migration.
 - [Performance benchmark](https://github.com/gbjnewman/pyLights/actions/workflows/performance.yml): simulation overhead on isolated maps.
-- In-game PyHM testing confirmed beam alignment in all 16 tier/direction combinations, power loss, Always on, robot placement and removal, undo/redo, save/reload, and Huge off-screen coverage. Space-platform placement and removal are deferred.
+- In-game PyHM testing confirmed beam alignment in all 16 tier/direction combinations, power loss, Always on, robot placement and removal, undo/redo, save/reload and Huge off-screen coverage. Space-platform placement and removal are deferred.
 
-Run the automation unit tests with:
+Run the release automation unit tests with:
 
 ```sh
 python -m unittest discover -s tests -p 'test_release*.py'
@@ -25,25 +28,25 @@ python -m unittest discover -s tests -p 'test_release*.py'
 
 ## Simulation benchmark
 
-Factorio 2.1.25 headless compares the pre-native anchor/helper implementation at [`543dedd`](https://github.com/gbjnewman/pyLights/commit/543dedd6a7ac461d6c058d95b1552355d0579d00) with the native implementation merged in [`eb8f104`](https://github.com/gbjnewman/pyLights/commit/eb8f10427ff3514098b82edb21f2989223c8665f). Each of the four tiers was tested at 100, 500 and 1,000 lamps, with three 3,600-tick runs per case. All 24 cases completed with 10,800 measured ticks each.
+Factorio 2.1.25 headless compares the pre-native anchor/helper implementation at [`543dedd`](https://github.com/gbjnewman/pyLights/commit/543dedd6a7ac461d6c058d95b1552355d0579d00) with the native implementation. Each of the four tiers was tested at 100, 500 and 1,000 lamps, with three 3,600-tick runs per case. All 24 cases completed with 10,800 measured ticks each.
 
 The cases use the same fixed map seed (123456), substation layout and 1 GW power supply. The runner was Ubuntu 26.04 with an Intel Xeon Platinum 8573C (4 cores, 16 GB RAM). Timings are average milliseconds per tick; save sizes are compressed bytes. The table averages each count across all four tiers.
 
 | Lamps per tier | Whole update: legacy → native (ms) | Change | Entity update: legacy → native (ms) | Change | Save: legacy → native (B) | Change |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 0.113733 → 0.108227 | −4.8% | 0.006729 → 0.005297 | −21.3% | 807,157 → 802,314 | −4,843 (−0.6%) |
-| 500 | 0.117732 → 0.110400 | −6.2% | 0.011564 → 0.005473 | −52.7% | 828,785 → 809,072 | −19,713 (−2.4%) |
-| 1,000 | 0.126920 → 0.110902 | −12.6% | 0.019346 → 0.005493 | −71.6% | 847,796 → 815,371 | −32,425 (−3.8%) |
+| 100 | 0.070034 → 0.071352 | +1.9% | 0.003150 → 0.002520 | −20.0% | 807,182 → 802,372 | −4,810 (−0.6%) |
+| 500 | 0.073057 → 0.070436 | −3.6% | 0.005907 → 0.002557 | −56.7% | 828,794 → 809,256 | −19,538 (−2.4%) |
+| 1,000 | 0.077772 → 0.070367 | −9.5% | 0.011248 → 0.002543 | −77.4% | 847,901 → 815,318 | −32,583 (−3.8%) |
 
-At 1,000 lamps, all four tiers improved: whole-update time fell by 10.4–13.8%, and entity-update time fell by 69.8–72.5%. The compressed save was about 32.4 KB smaller. Script-update time remained negligible (about 0.00008–0.00010 ms/tick) with no consistent change.
+At 1,000 lamps, all four tiers improved: whole-update time fell by 7.8–11.6%, and entity-update time fell by 76.8–77.9%. The compressed save was about 32.6 KB smaller. Script-update time remained negligible (0.000039–0.000061 ms/tick), with no consistent change.
 
-The result supports the architectural change: each new floodlight is one native lamp instead of a visible anchor plus a hidden lamp helper and associated script storage. The largest measured case saves about 16 microseconds of total simulation update time per tick and 13.9 microseconds of entity-update time per tick.
+The result supports the architectural change: new floodlights are one native lamp instead of a visible anchor plus a hidden lamp helper and associated script storage. In the largest measured case, total simulation update time fell by about 7.4 microseconds per tick and entity-update time by about 8.7 microseconds per tick.
 
-This is a steady-state simulation benchmark: the scenario creates the final entities directly, so it does not time one-off placement-proxy replacement or rotation. Headless Factorio does not render the sprites or lighting, so these results say nothing about GPU frame time or FPS. The isolated map also does not represent a full Py factory; the absolute whole-update saving is small relative to Factorio's 16.67 ms tick budget and should not be presented as a guaranteed UPS increase. [Full benchmark run and downloadable raw results](https://github.com/gbjnewman/pyLights/actions/runs/47345271187).
+This is a steady-state simulation benchmark: the scenario creates the final entities directly, so it does not time one-off placement-proxy replacement or rotation. Headless Factorio does not render sprites or lighting, so these results say nothing about GPU frame time or FPS. At 100 lamps, average whole-update time was 1.9% higher with the native implementation; at 500 and 1,000 lamps it was lower. The isolated map does not represent a full Py factory, and these results should not be presented as a guaranteed UPS increase. [Latest benchmark run](https://github.com/gbjnewman/pyLights/actions/runs/47480553313) · [Raw benchmark results](https://github.com/gbjnewman/pyLights/actions/runs/47480553313/artifacts/15914904830).
 
 ## Graphics benchmark
 
-The optional extended light rendering distance raises the global search limit from the base game's 20 tiles to at least 128, retaining greater values from other mods. This prevents the Huge beams disappearing when their source is off-screen. The setting is enabled by default and can be disabled in startup settings.
+The optional extended light rendering distance raises the global search limit from the base game's 20 tiles to at least 128, retaining greater values from other mods. This prevents Huge beams disappearing when their source is off-screen. The setting is enabled by default and can be disabled in startup settings.
 
 Run with the full Factorio client:
 
@@ -64,4 +67,4 @@ Measured on Windows 11, Direct3D 11, Ryzen 5 7600X, Radeon RX 9070 XT, 1920×108
 | GPU light composition (ms) | 0.0576 | 0.0579 |
 | Median CPU frame time (ms) | 16.5466 | 16.5370 |
 
-Steady throughput was approximately 60 FPS in both cases. The untrimmed disabled run measured 47.94 FPS because of a single 7.29-second interruption; excluding it and the first 120 frames gives 59.62 versus 60.00 FPS. This does not establish that the setting improves FPS. The underlying architecture's rendering overhead has not been isolated; results do not establish worst-case costs or performance on lower-end hardware. [Raw graphics benchmark results](https://github.com/gbjnewman/pyLights/tree/9cd9c77b41b308299e5a753160807e1f1624e6ec/graphics-benchmark-results-2).
+Steady throughput was approximately 60 FPS in both cases. The untrimmed disabled run measured 47.94 FPS because of a single 7.29-second interruption; excluding it and the first 120 frames gives 59.62 versus 60.00 FPS. This does not establish that the setting improves FPS. The underlying architecture's rendering overhead has not been isolated; results do not establish worst-case costs or performance on lower-end hardware. [Graphics benchmark results](https://github.com/gbjnewman/pyLights/tree/9cd9c77b41b308299e5a753160807e1f1624e6ec/graphics-benchmark-results-2).

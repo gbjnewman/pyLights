@@ -1,10 +1,18 @@
+**How do I keep a floodlight on during the day?**
+
+Open the placed floodlight's settings with Factorio's normal Open GUI control and enable **Always on**.
+
 **Why does my long floodlight beam disappear?**
 
-Enable Extended light rendering distance in startup mod settings and restart Factorio. Turning this setting off restores the engine's normal behavior and can cause distant beams to disappear.
+Enable Extended light rendering distance in startup mod settings and restart Factorio. Turning this setting off restores the engine's normal search distance, so distant beams may disappear.
 
 **Does pyLights require Pyanodon?**
 
-No. Standalone Factorio, Pyanodon and Hard Mode have been tested.
+No. Standalone Factorio, standard Pyanodon and Pyanodon Hard Mode are supported.
+
+**Will existing floodlights keep working after an update?**
+
+Yes. Existing floodlights and their settings remain supported. New placements use native directional lamps.
 
 **Does it support space platforms?**
 

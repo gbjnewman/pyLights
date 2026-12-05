@@ -1,4 +1,4 @@
-"""Create an isolated save using the real v0.1.14 ZIP, then test the candidate."""
+"""Create an isolated save using the real v0.1.15 ZIP, then test the candidate."""
 
 import hashlib
 import json
@@ -13,9 +13,9 @@ from pathlib import Path
 from urllib.request import urlretrieve
 
 ROOT = Path(__file__).resolve().parents[1]
-BASELINE = "pylights_0.1.14.zip"
-BASELINE_SHA256 = "aaed915b122fc7dd41c7133a1ee44064d59db732f17ee8ebf5c62b80dc9907b0"
-BASELINE_URL = "https://github.com/gbjnewman/pyLights/releases/download/v0.1.14/" + BASELINE
+BASELINE = "pylights_0.1.15.zip"
+BASELINE_SHA256 = "a04c64f32eca2880f44ac7a5ad30bdf1643c992abc921ffcedf1345f150a3b52"
+BASELINE_URL = "https://github.com/gbjnewman/pyLights/releases/download/v0.1.15/" + BASELINE
 
 
 def run(factorio, work, candidate, baseline):
@@ -68,9 +68,9 @@ def run(factorio, work, candidate, baseline):
         subprocess.run(common + [
             "--test-save", str(save), "--test-arg", "pylights-upgrade", "--test-ticks", "600",
         ], stdout=output, stderr=subprocess.STDOUT, check=True, timeout=180)
-    if "pyLights actual v0.1.14 save upgrade passed" not in (work / "upgrade-load.log").read_text():
+    if "pyLights actual v0.1.15 save upgrade passed" not in (work / "upgrade-load.log").read_text():
         raise RuntimeError("Upgrade verification did not complete")
-    print("PASS: real published v0.1.14 save upgraded to " + candidate.stem)
+    print("PASS: real published v0.1.15 save upgraded to " + candidate.stem)
 
 
 if __name__ == "__main__":

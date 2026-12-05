@@ -27,7 +27,7 @@ jobs:
       - name: Preview or apply portal information
         env:
           APPLY: ${{ inputs.apply }}
-          FACTORIO_MOD_EDIT_API_KEY: ${{ secrets.FACTORIO_MOD_EDIT_API_KEY }}
+          FACTORIO_MOD_EDIT_API_KEY: ${{ secrets.FACTORIO_MOD_PORTAL_EDIT_API_KEY || secrets.FACTORIO_MOD_EDIT_API_KEY }}
           IMAGE: ${{ inputs.gallery_image }}
         run: |
           test "$GITHUB_REF" = refs/heads/main

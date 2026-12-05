@@ -199,6 +199,16 @@ class PortalTests(unittest.TestCase):
             mod_portal.request_json("https://example.invalid/other", key="fake-secret")
 
 
+class WorkflowTests(unittest.TestCase):
+    def test_portal_information_workflow_accepts_documented_and_legacy_edit_keys(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github/workflows/portal-info.yml").read_text()
+        self.assertIn(
+            "secrets.FACTORIO_MOD_PORTAL_EDIT_API_KEY || secrets.FACTORIO_MOD_EDIT_API_KEY",
+            workflow,
+        )
+
+
 class PackageTests(unittest.TestCase):
     def test_complete_archive_and_missing_or_modified_asset(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -1,0 +1,4 @@
+Use native directional lamps for new floodlight placements.
+Remove hidden lamp helper entities from new placements.
+Preserve existing floodlights and their settings when upgrading.
+Correct placement-preview power reporting so each tier displays its full rated demand.
