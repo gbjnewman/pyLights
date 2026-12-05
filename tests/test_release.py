@@ -248,6 +248,7 @@ class WorkflowTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         workflow = (root / ".github/workflows/py-integration.yml").read_text()
         self.assertIn('      - "tests/upgrade-scenario/**"', workflow)
+        self.assertIn('      - "scripts/check_save_upgrade.py"', workflow)
 
 
 class PackageTests(unittest.TestCase):

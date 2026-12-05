@@ -33,6 +33,7 @@ on:
       - "scripts/check_light_prototypes.py"
       - "scripts/check_technology_locale.py"
       - "scripts/prepare_py_source_test.py"
+      - "scripts/check_save_upgrade.py"
       - ".github/workflows/py-integration.yml"
 
 permissions:
