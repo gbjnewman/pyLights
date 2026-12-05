@@ -54,6 +54,7 @@ jobs:
     outputs:
       version: ${{ steps.candidate.outputs.version }}
       source: ${{ steps.candidate.outputs.source }}
+      baseline_version: ${{ steps.candidate.outputs.baseline_version }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -77,12 +78,14 @@ jobs:
             test -z "$NOTES" || { echo "Retries cannot change release notes" >&2; exit 1; }
             version="$base"
             source=$(git rev-parse "v$version^{commit}")
+            base_version=$(git show "$source^:info.json" | python -c 'import json,sys; print(json.load(sys.stdin)["version"])')
             git worktree add --detach "$RUNNER_TEMP/recorded-release" "$source"
             python "$RUNNER_TEMP/recorded-release/scripts/package_mod.py"
             mkdir -p dist
             cp "$RUNNER_TEMP/recorded-release/dist/pylights_$version.zip" dist/
           else
             # Refuse another increment while a previous release is incomplete.
+            base_version="$base"
             python scripts/mod_portal.py check-base "$base"
             mkdir -p "$RUNNER_TEMP/published"
             gh release download "v$base" --repo "$GITHUB_REPOSITORY" --pattern "pylights_$base.zip" --dir "$RUNNER_TEMP/published"
@@ -110,6 +113,7 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "source=$source" >> "$GITHUB_OUTPUT"
+          echo "baseline_version=$base_version" >> "$GITHUB_OUTPUT"
           echo "Candidate: $version (portal: $status, GitHub: $github_status)" >> "$GITHUB_STEP_SUMMARY"
       - name: Store candidate ZIP
         uses: actions/upload-artifact@v4
@@ -124,6 +128,7 @@ jobs:
     with:
       candidate_artifact: release-candidate
       candidate_ref: ${{ needs.prepare.outputs.source }}
+      baseline_version: ${{ needs.prepare.outputs.baseline_version }}
 
   pyanodon:
     needs: prepare
@@ -131,6 +136,7 @@ jobs:
     with:
       candidate_artifact: release-candidate
       candidate_ref: ${{ needs.prepare.outputs.source }}
+      baseline_version: ${{ needs.prepare.outputs.baseline_version }}
 
   publish:
     needs: [prepare, standalone, pyanodon]

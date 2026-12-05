@@ -16,7 +16,7 @@ Editable artwork: [Blender models](../blender/README.md). Rendered sprites and i
 
 - [Factorio regression suite](https://github.com/gbjnewman/pyLights/actions/workflows/test.yml): prototypes, recipes, artwork, placement proxies and their runtime buffers, all 16 native lamp variants, placement, rotation, cloning, cleanup, settings, partial electric-pole coverage for all four footprints, legacy anchor compatibility, blueprint revival and packaged ZIP validation.
 - [Pyanodon integration](https://github.com/gbjnewman/pyLights/actions/workflows/py-integration.yml): standard Py and PyHM with pinned public Lua sources. Private graphics packages are replaced with test-only placeholders for the headless engine; this does not validate graphical rendering.
-- Release candidates are tested against the latest published v0.1.15 save in standalone, Py and PyHM. The regression suite also exercises the earlier v0.1.14 research migration.
+- Release candidates are tested against the latest published save in standalone, Py and PyHM. The regression suite also exercises the earlier v0.1.14 research migration.
 - [Performance benchmark](https://github.com/gbjnewman/pyLights/actions/workflows/performance.yml): simulation overhead on isolated maps.
 - In-game PyHM testing confirmed beam alignment in all 16 tier/direction combinations, power loss, Always on, robot placement and removal, undo/redo, save/reload and Huge off-screen coverage. Space-platform placement and removal are deferred.
 

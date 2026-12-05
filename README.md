@@ -35,7 +35,7 @@ Install from the [Factorio Mod Portal](https://mods.factorio.com/mod/pylights), 
 
 - [Development and performance tests](docs/development.md)
 - [Release and Mod Portal workflows](docs/releases.md)
-- [Open issues and deferred work](TODO.md)
+- [Deferred work](TODO.md)
 
 ## License
 

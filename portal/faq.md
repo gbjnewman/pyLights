@@ -4,7 +4,7 @@ Open the placed floodlight's settings with Factorio's normal Open GUI control an
 
 **Why does my long floodlight beam disappear?**
 
-Enable Extended light rendering distance in startup mod settings and restart Factorio. Turning this setting off restores the engine's normal search distance, so distant beams may disappear.
+Enable Extended light rendering distance in startup mod settings and restart Factorio. Turning this setting off leaves Factorio's existing light search distance unchanged, so distant beams may disappear.
 
 **Does pyLights require Pyanodon?**
 

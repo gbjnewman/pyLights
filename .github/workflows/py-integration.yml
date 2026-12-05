@@ -10,6 +10,9 @@ on:
       candidate_ref:
         type: string
         default: ""
+      baseline_version:
+        type: string
+        default: ""
   pull_request:
   push:
     paths:
@@ -23,6 +26,7 @@ on:
       - "locale/**"
       - "graphics/**"
       - "tests/lighting.lua"
+      - "tests/upgrade-scenario/**"
       - "scripts/package_mod.py"
       - "prototypes/**"
       - "scripts/check_recipe_unlocks.py"
@@ -87,11 +91,14 @@ jobs:
         run: |
           test_dir="$RUNNER_TEMP/pylights-py-test"
           "$HOME/factorio/bin/x64/factorio" --mod-directory "$test_dir/mods" -c "$test_dir/config.ini" --test-scenario base/freeplay --test-arg pylights --test-ticks 600
-      - name: Verify actual save upgrade from published v0.1.15
+      - name: Verify actual save upgrade from the previous published release
         if: inputs.candidate_artifact != ''
+        env:
+          BASELINE_VERSION: ${{ inputs.baseline_version }}
         run: |
+          test -n "$BASELINE_VERSION"
           zip=$(find dist -maxdepth 1 -name "pylights_*.zip")
-          python scripts/check_save_upgrade.py "$HOME/factorio/bin/x64/factorio" "$RUNNER_TEMP/pylights-py-test" "$zip"
+          python scripts/check_save_upgrade.py "$HOME/factorio/bin/x64/factorio" "$RUNNER_TEMP/pylights-py-test" "$zip" --baseline-version "$BASELINE_VERSION"
 
       - name: Upload logs
         if: always()

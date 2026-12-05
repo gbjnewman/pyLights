@@ -15,6 +15,7 @@ from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import github_release
+import check_save_upgrade
 import mod_portal
 import package_mod
 import prepare_release
@@ -199,6 +200,41 @@ class PortalTests(unittest.TestCase):
             mod_portal.request_json("https://example.invalid/other", key="fake-secret")
 
 
+class SaveUpgradeTests(unittest.TestCase):
+    def test_baseline_metadata_uses_the_requested_published_release(self):
+        digest = "a" * 64
+        payload = {
+            "tag_name": "v0.1.15",
+            "draft": False,
+            "assets": [{
+                "name": "pylights_0.1.15.zip",
+                "digest": "sha256:" + digest,
+            }],
+        }
+        response = io.BytesIO(json.dumps(payload).encode())
+        with patch.object(check_save_upgrade, "urlopen", return_value=response) as api:
+            result = check_save_upgrade.published_baseline("0.1.15")
+        self.assertEqual(result, (
+            "pylights_0.1.15.zip",
+            digest,
+            "https://github.com/gbjnewman/pyLights/releases/download/v0.1.15/pylights_0.1.15.zip",
+        ))
+        self.assertEqual(
+            api.call_args.args[0].full_url,
+            "https://api.github.com/repos/gbjnewman/pyLights/releases/tags/v0.1.15",
+        )
+
+    def test_baseline_metadata_rejects_unverifiable_release_assets(self):
+        response = io.BytesIO(json.dumps({
+            "tag_name": "v0.1.15",
+            "draft": False,
+            "assets": [{"name": "pylights_0.1.15.zip"}],
+        }).encode())
+        with patch.object(check_save_upgrade, "urlopen", return_value=response):
+            with self.assertRaisesRegex(RuntimeError, "SHA-256 digest"):
+                check_save_upgrade.published_baseline("0.1.15")
+
+
 class WorkflowTests(unittest.TestCase):
     def test_portal_information_workflow_accepts_documented_and_legacy_edit_keys(self):
         root = Path(__file__).resolve().parents[1]
@@ -207,6 +243,11 @@ class WorkflowTests(unittest.TestCase):
             "secrets.FACTORIO_MOD_PORTAL_EDIT_API_KEY || secrets.FACTORIO_MOD_EDIT_API_KEY",
             workflow,
         )
+
+    def test_pyanodon_workflow_runs_when_save_upgrade_scenario_changes(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github/workflows/py-integration.yml").read_text()
+        self.assertIn('      - "tests/upgrade-scenario/**"', workflow)
 
 
 class PackageTests(unittest.TestCase):

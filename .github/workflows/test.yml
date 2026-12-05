@@ -12,6 +12,9 @@ on:
       candidate_ref:
         type: string
         default: ""
+      baseline_version:
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -112,11 +115,14 @@ jobs:
           factorio --mod-directory "$test_dir/mods" -c "$test_dir/config.ini" --dump-prototype-locale
           python scripts/check_technology_locale.py "$test_dir/script-output/technology-locale.json"
 
-      - name: Verify actual save upgrade from published v0.1.15
+      - name: Verify actual save upgrade from the previous published release
         if: inputs.candidate_artifact != ''
+        env:
+          BASELINE_VERSION: ${{ inputs.baseline_version }}
         run: |
+          test -n "$BASELINE_VERSION"
           zip=$(find dist -maxdepth 1 -name "pylights_*.zip")
-          python scripts/check_save_upgrade.py "$HOME/factorio/bin/x64/factorio" "$PWD/factorio-test-data-dir" "$zip"
+          python scripts/check_save_upgrade.py "$HOME/factorio/bin/x64/factorio" "$PWD/factorio-test-data-dir" "$zip" --baseline-version "$BASELINE_VERSION"
 
       - name: Upload tested release ZIP
         uses: actions/upload-artifact@v4
