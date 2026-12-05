@@ -2,7 +2,7 @@
 
 ## Implementation
 
-New placements use an electric-energy-interface proxy configured with the floodlight's tier-rated power demand and a one-second energy buffer at that load. The buffer lets the interface sustain its configured draw; the previous 1 J buffer capped displayed consumption at 60 W. The proxy provides Factorio's normal electric-pole coverage preview and is fast-replaced on build by one native lamp. No extra permanent consumer or hidden lamp helper is created for new placements.
+New placements use an electric-energy-interface proxy configured with the floodlight's tier-rated power demand and a one-second energy buffer at that load. The buffer lets the interface sustain its configured draw; the previous 1 J buffer capped displayed consumption at 60 W. The proxy provides Factorio's normal electric-pole coverage preview and is fast-replaced on build by one native lamp. On this normal path, no extra permanent consumer or hidden lamp helper remains. If fast replacement fails, the proxy is zeroed and the legacy helper path remains as a fallback, with the hidden lamp as the sole consumer.
 
 The native lamp owns the off/on artwork, darkness switching, directional beam, collision footprint and selection box. Each size has four cardinal variants because Factorio's lamp prototype does not support native rotation; the normal Rotate and Reverse Rotate controls switch between them. The proxy and finished lamp share the same footprint, keeping the blue electric-coverage outline aligned with the building.
 

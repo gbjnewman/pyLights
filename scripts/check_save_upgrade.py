@@ -7,7 +7,6 @@ import re
 import shutil
 import socket
 import subprocess
-import sys
 import tempfile
 import time
 import zipfile
@@ -34,8 +33,8 @@ def published_baseline(version):
     with urlopen(request, timeout=30) as response:
         release = json.load(response)
 
-    if release.get("tag_name") != f"v{version}" or release.get("draft"):
-        raise RuntimeError(f"GitHub release v{version} is missing or is a draft")
+    if release.get("tag_name") != f"v{version}" or release.get("draft") or release.get("prerelease"):
+        raise RuntimeError(f"GitHub release v{version} is missing, a draft or a prerelease")
 
     assets = [asset for asset in release.get("assets", []) if asset.get("name") == name]
     if len(assets) != 1:
@@ -56,6 +55,10 @@ def run(factorio, work, candidate, baseline, baseline_name, baseline_sha256, bas
     assert installed.is_file() and installed.read_bytes() == candidate.read_bytes()
     assert not (mods / "pylights").exists(), "Only test an isolated candidate installation"
     assert hashlib.sha256(baseline.read_bytes()).hexdigest() == baseline_sha256
+    with zipfile.ZipFile(baseline) as archive:
+        baseline_info = json.loads(archive.read(f"pylights_{baseline_version}/info.json"))
+    if baseline_info.get("name") != "pylights" or baseline_info.get("version") != baseline_version:
+        raise RuntimeError("Downloaded baseline archive metadata does not match its published version")
     assert candidate.name != baseline_name
     scenario = work / "scenarios" / "pylights-upgrade"
     shutil.copytree(ROOT / "tests/upgrade-scenario", scenario)
