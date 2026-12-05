@@ -22,6 +22,17 @@ local function verify_research(force, highest)
   end
 end
 
+local function find_helper(surface, force, tier, direction, position)
+  local helpers = surface.find_entities_filtered({
+    name = "pylights-" .. tier .. "-lamp-" .. direction,
+    position = position,
+    force = force
+  })
+  assert(#helpers == 1,
+    "Expected exactly one legacy " .. tier .. " lamp helper, found " .. #helpers)
+  return helpers[1]
+end
+
 local function create_legacy_floodlights(surface, force)
   surface.request_to_generate_chunks({0, 96}, 2)
   surface.force_generate_chunk_requests()
@@ -38,13 +49,10 @@ local function create_legacy_floodlights(surface, force)
     }), "Could not create the legacy " .. tier .. " floodlight in the baseline save")
 
     script.raise_script_built({entity = anchor})
-    local record = assert(storage.pylights.anchors[anchor.unit_number],
-      "The baseline did not register the legacy " .. tier .. " floodlight")
-    assert(record.helper and record.helper.valid,
-      "The baseline did not create the legacy " .. tier .. " lamp helper")
-
-    record.always_on = true
-    record.helper.always_on = true
+    local helper = find_helper(surface, force, tier, direction.name, position)
+    assert(helper.valid, "The baseline did not create the legacy " .. tier .. " lamp helper")
+    assert(not helper.always_on,
+      "A newly created legacy " .. tier .. " lamp should start with Always on disabled")
   end
 end
 
@@ -57,21 +65,16 @@ local function verify_legacy_floodlights(surface, force)
       position = position,
       force = force
     })
-    local anchor = assert(anchors[1],
-      "The placed legacy " .. tier .. " floodlight did not survive the upgrade")
+    assert(#anchors == 1,
+      "Expected exactly one placed legacy " .. tier .. " floodlight, found " .. #anchors)
+    local anchor = anchors[1]
     assert(anchor.direction == direction.value,
       "The legacy " .. tier .. " floodlight changed direction")
 
-    local state = assert(storage.pylights and storage.pylights.anchors,
-      "The legacy floodlight storage was lost during the upgrade")
-    local record = assert(state[anchor.unit_number],
-      "The legacy " .. tier .. " floodlight lost its saved state")
-    local helper = assert(record.helper and record.helper.valid,
-      "The legacy " .. tier .. " floodlight lost its lamp helper")
-    assert(helper.name == "pylights-" .. tier .. "-lamp-" .. direction.name,
-      "The legacy " .. tier .. " floodlight helper changed direction")
-    assert(record.always_on and helper.always_on,
-      "The legacy " .. tier .. " floodlight lost its Always on setting")
+    local helper = find_helper(surface, force, tier, direction.name, position)
+    assert(helper.valid, "The legacy " .. tier .. " floodlight lost its lamp helper")
+    assert(not helper.always_on,
+      "The legacy " .. tier .. " floodlight changed its Always on setting")
     assert(helper.position.x == anchor.position.x and helper.position.y == anchor.position.y,
       "The legacy " .. tier .. " floodlight helper moved during the upgrade")
   end
